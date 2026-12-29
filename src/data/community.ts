@@ -54,7 +54,8 @@ export interface CommunityEvent {
   audience?: GroupId[] | undefined;
 }
 
-export const eventAudience = (e: Pick<CommunityEvent, "audience" | "groupId">): GroupId[] => e.audience?.length ? e.audience : [e.groupId];
+export const eventAudience = (e: Pick<CommunityEvent, "audience" | "groupId">): GroupId[] =>
+  e.audience?.length ? e.audience : [e.groupId];
 
 /** Fixed reference moment so server and browser derive the same states. */
 export const referenceNow = new Date("2026-09-29T08:00:00-03:00");
@@ -93,7 +94,12 @@ export const member = {
 
 const people = {
   mariana: { name: "Mariana Souza", initials: "MS", phone: "(11) 98840-1256" },
-  lucia: { name: "Lúcia Ferraz", initials: "LF", phone: "(11) 97422-8110", photo: "lucia" as const },
+  lucia: {
+    name: "Lúcia Ferraz",
+    initials: "LF",
+    phone: "(11) 97422-8110",
+    photo: "lucia" as const,
+  },
   sergio: { name: "Sérgio Antunes", initials: "SA", phone: "(11) 98812-4477" },
   bia: { name: "Beatriz Nogueira", initials: "BN", phone: "(11) 98155-3308" },
   tiago: { name: "Tiago Reis", initials: "TR", phone: "(11) 99774-5162" },
@@ -103,12 +109,39 @@ const people = {
 };
 
 export const groups: Record<GroupId, CommunityGroup> = {
-  comunidade: { id: "comunidade", name: "Comunidade", description: "Encontros e informações para todos." },
-  jovens: { id: "jovens", name: "Jovens", description: "Música, amizade e encontros para compartilhar a vida." },
-  coral: { id: "coral", name: "Coral", description: "Vozes que se encontram para ensaiar e cantar juntas.", participates: true },
-  acolhimento: { id: "acolhimento", name: "Acolhimento", description: "Boas-vindas e cuidado com quem chega à comunidade." },
-  oracao: { id: "oracao", name: "Oração", description: "Momentos de fé, escuta e oração em comunidade.", participates: true },
-  convivencia: { id: "convivencia", name: "Convivência", description: "Conversas, oficinas e refeições para estar perto.", participates: true },
+  comunidade: {
+    id: "comunidade",
+    name: "Comunidade",
+    description: "Encontros e informações para todos.",
+  },
+  jovens: {
+    id: "jovens",
+    name: "Jovens",
+    description: "Música, amizade e encontros para compartilhar a vida.",
+  },
+  coral: {
+    id: "coral",
+    name: "Coral",
+    description: "Vozes que se encontram para ensaiar e cantar juntas.",
+    participates: true,
+  },
+  acolhimento: {
+    id: "acolhimento",
+    name: "Acolhimento",
+    description: "Boas-vindas e cuidado com quem chega à comunidade.",
+  },
+  oracao: {
+    id: "oracao",
+    name: "Oração",
+    description: "Momentos de fé, escuta e oração em comunidade.",
+    participates: true,
+  },
+  convivencia: {
+    id: "convivencia",
+    name: "Convivência",
+    description: "Conversas, oficinas e refeições para estar perto.",
+    participates: true,
+  },
 };
 
 export const seedEvents: CommunityEvent[] = [
@@ -153,7 +186,9 @@ export const seedEvents: CommunityEvent[] = [
       "Traga uma vasilha para levar a massa para casa.",
       "Crianças são bem-vindas, com acompanhamento.",
     ],
-    contacts: [{ name: "Dona Lúcia Ferraz", role: "Anfitriã", phone: "(11) 97422-8110", photo: "lucia" }],
+    contacts: [
+      { name: "Dona Lúcia Ferraz", role: "Anfitriã", phone: "(11) 97422-8110", photo: "lucia" },
+    ],
   },
   {
     id: "circulo-oracao",
@@ -199,7 +234,14 @@ export const seedEvents: CommunityEvent[] = [
     groupId: "convivencia",
     status: "open",
     capacity: 6,
-    confirmedPeople: [people.lucia, people.sergio, people.bia, people.tiago, people.rosa, people.paulo],
+    confirmedPeople: [
+      people.lucia,
+      people.sergio,
+      people.bia,
+      people.tiago,
+      people.rosa,
+      people.paulo,
+    ],
     confirmationAccess: "none",
     guidance: ["Cada família leva seu refrigerante ou suco; a comida fica por conta da equipe."],
     contacts: [{ name: "Cida Moreira", role: "Coordenação", phone: "(11) 99601-2233" }],

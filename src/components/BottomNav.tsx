@@ -24,7 +24,7 @@ export function BottomNav() {
                 "tap-target h-11 gap-1.5 rounded-full px-3 text-xs font-bold sm:gap-2 sm:px-4 sm:text-sm",
                 pathname === to
                   ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Link to={to} aria-current={pathname === to ? "page" : undefined}>

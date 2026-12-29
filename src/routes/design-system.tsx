@@ -1,6 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Check, CheckCircle2, ChevronDown, Clock, Copy, MessageCircle, Pencil, Users, X, XCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Copy,
+  MessageCircle,
+  Pencil,
+  Users,
+  X,
+  XCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminMenu } from "@/components/AdminMenu";
 import { EventCard } from "@/components/EventCard";
@@ -17,9 +29,16 @@ export const Route = createFileRoute("/design-system")({
   head: () => ({
     meta: [
       { title: "Design System · Comunidade Vila Serena" },
-      { name: "description", content: "Catálogo visual de cores, tipografia, espaçamentos e componentes do app de encontros." },
+      {
+        name: "description",
+        content:
+          "Catálogo visual de cores, tipografia, espaçamentos e componentes do app de encontros.",
+      },
       { property: "og:title", content: "Design System · Comunidade Vila Serena" },
-      { property: "og:description", content: "Identidade visual e componentes nomeados do app de encontros comunitários." },
+      {
+        property: "og:description",
+        content: "Identidade visual e componentes nomeados do app de encontros comunitários.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -29,12 +48,30 @@ export const Route = createFileRoute("/design-system")({
 });
 
 const principles = [
-  ["Acolhedor e legível para todas as idades", "Textos grandes, contraste confortável, alvos de toque de no mínimo 44px e linguagem simples."],
-  ["O membro em primeiro lugar", "A tela mostra primeiro o que o participante precisa fazer. Ferramentas de gestão ficam discretas."],
-  ["Uma ação, um lugar", "Situações parecidas usam o mesmo recurso: confirmar/cancelar presença e participar/sair do grupo seguem o mesmo padrão."],
-  ["Sem surpresas no layout", "Expandir, confirmar ou abrir menus nunca faz a tela pular nem perder a posição."],
-  ["Conversa acontece no WhatsApp", "O botão verde do WhatsApp é sempre a última ação de uma gaveta de pessoa ou grupo."],
-  ["Privacidade por padrão", "Nomes e quantidades de confirmados só aparecem para quem tem autorização."],
+  [
+    "Acolhedor e legível para todas as idades",
+    "Textos grandes, contraste confortável, alvos de toque de no mínimo 44px e linguagem simples.",
+  ],
+  [
+    "O membro em primeiro lugar",
+    "A tela mostra primeiro o que o participante precisa fazer. Ferramentas de gestão ficam discretas.",
+  ],
+  [
+    "Uma ação, um lugar",
+    "Situações parecidas usam o mesmo recurso: confirmar/cancelar presença e participar/sair do grupo seguem o mesmo padrão.",
+  ],
+  [
+    "Sem surpresas no layout",
+    "Expandir, confirmar ou abrir menus nunca faz a tela pular nem perder a posição.",
+  ],
+  [
+    "Conversa acontece no WhatsApp",
+    "O botão verde do WhatsApp é sempre a última ação de uma gaveta de pessoa ou grupo.",
+  ],
+  [
+    "Privacidade por padrão",
+    "Nomes e quantidades de confirmados só aparecem para quem tem autorização.",
+  ],
 ] as const;
 
 const sections = [
@@ -53,7 +90,17 @@ const sections = [
   ["gavetas", "Gavetas"],
 ] as const;
 
-function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  intro,
+  children,
+}: {
+  id: string;
+  title: string;
+  intro?: string;
+  children: ReactNode;
+}) {
   return (
     <section id={id} className="scroll-mt-20 border-t border-border/70 pt-8">
       <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
@@ -67,9 +114,18 @@ function AccordionDemo() {
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="tap-target flex h-11 w-full items-center justify-between rounded-xl px-1 text-sm font-bold text-foreground">
-        <span className="flex items-center gap-2"><Users className="h-5 w-5 text-muted-foreground" /> Confirmados · 5</span>
-        <ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="tap-target flex h-11 w-full items-center justify-between rounded-xl px-1 text-sm font-bold text-foreground"
+      >
+        <span className="flex items-center gap-2">
+          <Users className="h-5 w-5 text-muted-foreground" /> Confirmados · 5
+        </span>
+        <ChevronDown
+          className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
         <div className="animate-in fade-in slide-in-from-top-1 px-1 pb-1 text-sm text-muted-foreground duration-200">
@@ -84,19 +140,51 @@ function InlineConfirmDemo() {
   const [asking, setAsking] = useState(false);
   const [confirmed, setConfirmed] = useState(true);
   if (!confirmed) {
-    return <Button onClick={() => setConfirmed(true)} className="tap-target h-11 w-full rounded-xl text-base font-bold">Confirmar presença</Button>;
+    return (
+      <Button
+        onClick={() => setConfirmed(true)}
+        className="tap-target h-11 w-full rounded-xl text-base font-bold"
+      >
+        Confirmar presença
+      </Button>
+    );
   }
   return (
     <div className="space-y-1">
-      <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-accent/15 text-sm font-bold text-accent"><CheckCircle2 className="h-5 w-5" /> Presença confirmada</div>
+      <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-accent/15 text-sm font-bold text-accent">
+        <CheckCircle2 className="h-5 w-5" /> Presença confirmada
+      </div>
       {!asking ? (
-        <Button variant="ghost" onClick={() => setAsking(true)} className="tap-target h-10 w-full rounded-xl text-sm font-bold text-muted-foreground hover:text-foreground">Cancelar minha presença</Button>
+        <Button
+          variant="ghost"
+          onClick={() => setAsking(true)}
+          className="tap-target h-10 w-full rounded-xl text-sm font-bold text-muted-foreground hover:text-foreground"
+        >
+          Cancelar minha presença
+        </Button>
       ) : (
         <div className="animate-in fade-in slide-in-from-top-1 mt-1 pt-1 duration-200">
-          <p className="text-center text-sm font-semibold text-foreground">Quer mesmo cancelar sua presença?</p>
+          <p className="text-center text-sm font-semibold text-foreground">
+            Quer mesmo cancelar sua presença?
+          </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <Button variant="ghost" onClick={() => setAsking(false)} className="tap-target h-11 rounded-xl bg-secondary px-3 text-sm font-bold text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]">Manter presença</Button>
-            <Button variant="ghost" onClick={() => { setAsking(false); setConfirmed(false); }} className="tap-target h-11 rounded-xl bg-destructive/12 px-3 text-sm font-bold text-destructive active:scale-[0.98]">Sim, cancelar</Button>
+            <Button
+              variant="ghost"
+              onClick={() => setAsking(false)}
+              className="tap-target h-11 rounded-xl bg-secondary px-3 text-sm font-bold text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]"
+            >
+              Manter presença
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setAsking(false);
+                setConfirmed(false);
+              }}
+              className="tap-target h-11 rounded-xl bg-destructive/12 px-3 text-sm font-bold text-destructive active:scale-[0.98]"
+            >
+              Sim, cancelar
+            </Button>
           </div>
         </div>
       )}
@@ -105,16 +193,38 @@ function InlineConfirmDemo() {
 }
 
 /** Ficha técnica: nome oficial + identificador + uso + regra. */
-function Spec({ name, code, use, rule, children }: { name: string; code: string; use: string; rule?: string; children?: ReactNode }) {
+function Spec({
+  name,
+  code,
+  use,
+  rule,
+  children,
+}: {
+  name: string;
+  code: string;
+  use: string;
+  rule?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="rounded-2xl border border-border/80 bg-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-base font-extrabold">{name}</h3>
-        <code className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-bold text-secondary-foreground">{code}</code>
+        <code className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-bold text-secondary-foreground">
+          {code}
+        </code>
       </div>
       {children && <div className="mt-4">{children}</div>}
-      <p className="mt-3 text-sm text-muted-foreground"><span className="font-bold text-foreground/80">Uso: </span>{use}</p>
-      {rule && <p className="mt-1 text-sm text-muted-foreground"><span className="font-bold text-foreground/80">Regra: </span>{rule}</p>}
+      <p className="mt-3 text-sm text-muted-foreground">
+        <span className="font-bold text-foreground/80">Uso: </span>
+        {use}
+      </p>
+      {rule && (
+        <p className="mt-1 text-sm text-muted-foreground">
+          <span className="font-bold text-foreground/80">Regra: </span>
+          {rule}
+        </p>
+      )}
     </div>
   );
 }
@@ -157,7 +267,12 @@ const spacing = [
   ["Espaçamento L", "space-4 · 16px", 16, "Entre cards; margem lateral da tela; topo do conteúdo"],
   ["Espaçamento XL", "space-5 · 20px", 20, "Recuo interno lateral dos cards"],
   ["Espaçamento 2XL", "space-6 · 24px", 24, "Entre dias da timeline"],
-  ["Respiro inferior", "pb-36 · 144px", 144, "Folga final para o menu flutuante não cobrir o último card"],
+  [
+    "Respiro inferior",
+    "pb-36 · 144px",
+    144,
+    "Folga final para o menu flutuante não cobrir o último card",
+  ],
 ] as const;
 
 const layoutRules = [
@@ -179,8 +294,19 @@ const radii = [
   ["Canto redondo", "rounded-full", "rounded-full", "Avatares, chips, menu inferior"],
 ] as const;
 
-const lucia: PersonProfile = { name: "Lúcia Andrade", initials: "LA", phone: "(11) 98877-2210", role: "Responsável pelo Acolhimento", photo: "lucia" };
-const noPhoto: PersonProfile = { name: "Rafael Moreira", initials: "RM", phone: "(11) 97766-1122", role: "Coral" };
+const lucia: PersonProfile = {
+  name: "Lúcia Andrade",
+  initials: "LA",
+  phone: "(11) 98877-2210",
+  role: "Responsável pelo Acolhimento",
+  photo: "lucia",
+};
+const noPhoto: PersonProfile = {
+  name: "Rafael Moreira",
+  initials: "RM",
+  phone: "(11) 97766-1122",
+  role: "Coral",
+};
 
 function DesignSystemPage() {
   const [profile, setProfile] = useState<PersonProfile | null>(null);
@@ -189,14 +315,17 @@ function DesignSystemPage() {
   const [checked, setChecked] = useState(true);
   const [unchecked, setUnchecked] = useState(false);
   const sampleOpen = seedEvents.find((e) => e.cover) ?? seedEvents[0]!;
-  const sampleCompact = seedEvents.find((e) => !e.cover && e.id !== sampleOpen.id) ?? seedEvents[1]!;
+  const sampleCompact =
+    seedEvents.find((e) => !e.cover && e.id !== sampleOpen.id) ?? seedEvents[1]!;
 
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-border/70 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
           <Button asChild variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-full">
-            <Link to="/" aria-label="Voltar para Encontros"><ArrowLeft className="h-5 w-5" /></Link>
+            <Link to="/" aria-label="Voltar para Encontros">
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
           </Button>
           <div className="min-w-0">
             <p className="font-display text-lg font-semibold leading-tight">Design System</p>
@@ -209,18 +338,27 @@ function DesignSystemPage() {
         <div>
           <h1 className="font-display text-2xl font-semibold leading-tight">Guia visual</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Use os nomes em negrito para pedir ajustes ou novas telas. Ex.: “use o Espaçamento L entre os blocos” ou “card com Canto L”.
+            Use os nomes em negrito para pedir ajustes ou novas telas. Ex.: “use o Espaçamento L
+            entre os blocos” ou “card com Canto L”.
           </p>
           <nav aria-label="Seções" className="mt-4 flex flex-wrap gap-2">
             {sections.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="tap-target inline-flex items-center rounded-full bg-secondary px-4 text-sm font-bold text-secondary-foreground hover:bg-secondary/80">
+              <a
+                key={id}
+                href={`#${id}`}
+                className="tap-target inline-flex items-center rounded-full bg-secondary px-4 text-sm font-bold text-secondary-foreground hover:bg-secondary/80"
+              >
                 {label}
               </a>
             ))}
           </nav>
         </div>
 
-        <Section id="principios" title="Princípios de design" intro="Decisões que orientam toda nova tela. Este guia não é só um catálogo: explica por que fazemos assim.">
+        <Section
+          id="principios"
+          title="Princípios de design"
+          intro="Decisões que orientam toda nova tela. Este guia não é só um catálogo: explica por que fazemos assim."
+        >
           {principles.map(([title, text]) => (
             <div key={title} className="rounded-2xl border border-border/80 bg-card p-4">
               <h3 className="text-base font-extrabold">{title}</h3>
@@ -229,7 +367,11 @@ function DesignSystemPage() {
           ))}
         </Section>
 
-        <Section id="admin" title="Ações administrativas" intro="Quem administra encontra suas ferramentas sempre no mesmo lugar, sem atrapalhar quem só participa.">
+        <Section
+          id="admin"
+          title="Ações administrativas"
+          intro="Quem administra encontra suas ferramentas sempre no mesmo lugar, sem atrapalhar quem só participa."
+        >
           <Spec
             name="Engrenagem administrativa"
             code="AdminMenu"
@@ -265,10 +407,17 @@ function DesignSystemPage() {
           />
         </Section>
 
-        <Section id="cores" title="Cores" intro="Paleta quente e acolhedora. Cada cor tem uma função — não usar cores fora desta lista.">
+        <Section
+          id="cores"
+          title="Cores"
+          intro="Paleta quente e acolhedora. Cada cor tem uma função — não usar cores fora desta lista."
+        >
           <div className="grid grid-cols-2 gap-3">
             {colors.map(([name, token, cls, use]) => (
-              <div key={token} className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+              <div
+                key={token}
+                className="overflow-hidden rounded-2xl border border-border/80 bg-card"
+              >
                 <div className={`h-16 ${cls} border-b border-border/60`} />
                 <div className="p-3">
                   <p className="text-sm font-extrabold">{name}</p>
@@ -278,7 +427,12 @@ function DesignSystemPage() {
               </div>
             ))}
           </div>
-          <Spec name="Cores dos grupos" code="grp-*" use="Ícone e nome do grupo no card." rule="Nunca usar só a cor: sempre ícone + nome.">
+          <Spec
+            name="Cores dos grupos"
+            code="grp-*"
+            use="Ícone e nome do grupo no card."
+            rule="Nunca usar só a cor: sempre ícone + nome."
+          >
             <div className="flex flex-wrap gap-3">
               {groupColors.map(([name, token, cls]) => (
                 <div key={token} className="flex items-center gap-2">
@@ -290,12 +444,18 @@ function DesignSystemPage() {
           </Spec>
         </Section>
 
-        <Section id="tipografia" title="Tipografia" intro="Fraunces para títulos (calor humano). Nunito Sans para leitura (clareza para todas as idades).">
+        <Section
+          id="tipografia"
+          title="Tipografia"
+          intro="Fraunces para títulos (calor humano). Nunito Sans para leitura (clareza para todas as idades)."
+        >
           <div className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card">
             {typeScale.map(([name, code, cls, sample]) => (
               <div key={code} className="p-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{name}</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    {name}
+                  </span>
                   <code className="text-xs font-bold text-primary">{code}</code>
                 </div>
                 <p className={`mt-1 ${cls}`}>{sample}</p>
@@ -304,7 +464,11 @@ function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="espacamentos" title="Espaçamentos" intro="Régua única de distâncias. Prefira sempre estes valores.">
+        <Section
+          id="espacamentos"
+          title="Espaçamentos"
+          intro="Régua única de distâncias. Prefira sempre estes valores."
+        >
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-4">
             {spacing.map(([name, code, px, use]) => (
               <div key={name}>
@@ -312,32 +476,53 @@ function DesignSystemPage() {
                   <span className="text-sm font-extrabold">{name}</span>
                   <code className="text-xs text-muted-foreground">{code}</code>
                 </div>
-                <div className="mt-1 h-3 rounded-sm bg-primary/70" style={{ width: `${Math.min(px, 144) * 1.6}px`, maxWidth: "100%" }} />
+                <div
+                  className="mt-1 h-3 rounded-sm bg-primary/70"
+                  style={{ width: `${Math.min(px, 144) * 1.6}px`, maxWidth: "100%" }}
+                />
                 <p className="mt-1 text-xs text-muted-foreground">{use}</p>
               </div>
             ))}
           </div>
-          <Spec name="Medidas da tela" code="Layout" use="Distâncias oficiais da timeline, referência para as próximas telas.">
+          <Spec
+            name="Medidas da tela"
+            code="Layout"
+            use="Distâncias oficiais da timeline, referência para as próximas telas."
+          >
             <dl className="divide-y divide-border/70 text-sm">
               {layoutRules.map(([name, code, value]) => (
                 <div key={name} className="flex flex-wrap justify-between gap-x-3 py-2">
-                  <dt className="font-bold">{name} <code className="ml-1 text-xs font-normal text-muted-foreground">{code}</code></dt>
+                  <dt className="font-bold">
+                    {name}{" "}
+                    <code className="ml-1 text-xs font-normal text-muted-foreground">{code}</code>
+                  </dt>
                   <dd className="text-muted-foreground">{value}</dd>
                 </div>
               ))}
             </dl>
           </Spec>
-          <Spec name="Área de toque" code="tap-target · 44px" use="Todo botão, linha clicável ou ícone tocável." rule="Mínimo de 44 × 44px, mesmo quando o ícone é menor.">
+          <Spec
+            name="Área de toque"
+            code="tap-target · 44px"
+            use="Todo botão, linha clicável ou ícone tocável."
+            rule="Mínimo de 44 × 44px, mesmo quando o ícone é menor."
+          >
             <div className="flex items-center gap-4">
               <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-dashed border-primary/60">
                 <Clock className="h-5 w-5" />
               </span>
-              <span className="text-sm text-muted-foreground">Ícone de 20px dentro de área de 44px</span>
+              <span className="text-sm text-muted-foreground">
+                Ícone de 20px dentro de área de 44px
+              </span>
             </div>
           </Spec>
         </Section>
 
-        <Section id="cantos" title="Cantos arredondados" intro="Quanto maior a superfície, mais arredondado o canto.">
+        <Section
+          id="cantos"
+          title="Cantos arredondados"
+          intro="Quanto maior a superfície, mais arredondado o canto."
+        >
           <div className="grid grid-cols-2 gap-3">
             {radii.map(([name, code, cls, use]) => (
               <div key={name} className="rounded-2xl border border-border/80 bg-card p-3">
@@ -350,63 +535,165 @@ function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="botoes" title="Botões e estados" intro="Botões e faixas de estado têm a mesma largura e altura (44px) na área de ação do card.">
-          <Spec name="Botão primário" code="PrimaryButton" use="A ação principal da tela ou do card." rule="Apenas um por bloco.">
+        <Section
+          id="botoes"
+          title="Botões e estados"
+          intro="Botões e faixas de estado têm a mesma largura e altura (44px) na área de ação do card."
+        >
+          <Spec
+            name="Botão primário"
+            code="PrimaryButton"
+            use="A ação principal da tela ou do card."
+            rule="Apenas um por bloco."
+          >
             <div className="space-y-2">
-              <Button className="tap-target h-11 w-full rounded-xl text-base font-bold">Confirmar presença</Button>
-              <Button disabled className="tap-target h-11 w-full rounded-xl text-base font-bold">Desabilitado</Button>
+              <Button className="tap-target h-11 w-full rounded-xl text-base font-bold">
+                Confirmar presença
+              </Button>
+              <Button disabled className="tap-target h-11 w-full rounded-xl text-base font-bold">
+                Desabilitado
+              </Button>
             </div>
           </Spec>
-          <Spec name="Botão secundário" code="SecondaryButton" use="Ações de apoio, como “Criar encontro” e “Cancelar”.">
-            <Button variant="ghost" className="h-11 rounded-xl bg-secondary px-4 font-bold text-secondary-foreground hover:bg-secondary/80">Criar encontro</Button>
+          <Spec
+            name="Botão secundário"
+            code="SecondaryButton"
+            use="Ações de apoio, como “Criar encontro” e “Cancelar”."
+          >
+            <Button
+              variant="ghost"
+              className="h-11 rounded-xl bg-secondary px-4 font-bold text-secondary-foreground hover:bg-secondary/80"
+            >
+              Criar encontro
+            </Button>
           </Spec>
-          <Spec name="Botão de texto" code="TextButton" use="Ações discretas e reversíveis." rule="Sem fundo; cor suave que escurece ao tocar.">
-            <Button variant="ghost" className="tap-target h-10 w-full rounded-xl text-sm font-bold text-muted-foreground hover:text-foreground">Cancelar minha presença</Button>
+          <Spec
+            name="Botão de texto"
+            code="TextButton"
+            use="Ações discretas e reversíveis."
+            rule="Sem fundo; cor suave que escurece ao tocar."
+          >
+            <Button
+              variant="ghost"
+              className="tap-target h-10 w-full rounded-xl text-sm font-bold text-muted-foreground hover:text-foreground"
+            >
+              Cancelar minha presença
+            </Button>
           </Spec>
-          <Spec name="Botão WhatsApp" code="WhatsAppButton" use="Única forma de contato com uma pessoa, dentro do perfil.">
+          <Spec
+            name="Botão WhatsApp"
+            code="WhatsAppButton"
+            use="Única forma de contato com uma pessoa, dentro do perfil."
+          >
             <Button className="tap-target h-12 w-full gap-2 rounded-xl bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
               <MessageCircle className="h-5 w-5" /> Conversar no WhatsApp
             </Button>
           </Spec>
-          <Spec name="Faixas de estado" code="StatusBanner" use="Substituem o botão quando não há ação disponível." rule="Confirmado vence lotado/encerrado; cancelado vence tudo.">
+          <Spec
+            name="Faixas de estado"
+            code="StatusBanner"
+            use="Substituem o botão quando não há ação disponível."
+            rule="Confirmado vence lotado/encerrado; cancelado vence tudo."
+          >
             <div className="space-y-2">
-              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-accent/15 text-sm font-bold text-accent"><CheckCircle2 className="h-5 w-5" /> Presença confirmada</div>
-              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary text-sm font-bold text-muted-foreground"><Users className="h-5 w-5" /> Encontro lotado</div>
-              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary text-sm font-bold text-muted-foreground"><Clock className="h-5 w-5" /> Confirmações encerradas</div>
-              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-destructive/12 text-sm font-bold text-destructive"><XCircle className="h-5 w-5" /> Encontro cancelado</div>
+              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-accent/15 text-sm font-bold text-accent">
+                <CheckCircle2 className="h-5 w-5" /> Presença confirmada
+              </div>
+              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary text-sm font-bold text-muted-foreground">
+                <Users className="h-5 w-5" /> Encontro lotado
+              </div>
+              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary text-sm font-bold text-muted-foreground">
+                <Clock className="h-5 w-5" /> Confirmações encerradas
+              </div>
+              <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-destructive/12 text-sm font-bold text-destructive">
+                <XCircle className="h-5 w-5" /> Encontro cancelado
+              </div>
             </div>
           </Spec>
         </Section>
 
-        <Section id="movimento" title="Movimento e microinterações" intro="Animações curtas e suaves. Reutilize sempre estes padrões em situações parecidas.">
-          <Spec name="Acordeom suave" code="AcordeomSuave" use="Abrir e fechar seções (Confirmados, Orientações, Contatos, Criar encontro)." rule="Seta gira 180°; conteúdo desliza em ~200ms; abrir uma seção não fecha as outras nem muda a posição da tela.">
+        <Section
+          id="movimento"
+          title="Movimento e microinterações"
+          intro="Animações curtas e suaves. Reutilize sempre estes padrões em situações parecidas."
+        >
+          <Spec
+            name="Acordeom suave"
+            code="AcordeomSuave"
+            use="Abrir e fechar seções (Confirmados, Orientações, Contatos, Criar encontro)."
+            rule="Seta gira 180°; conteúdo desliza em ~200ms; abrir uma seção não fecha as outras nem muda a posição da tela."
+          >
             <AccordionDemo />
           </Spec>
-          <Spec name="Confirmação inline" code="ConfirmacaoInline" use="Pedir confirmação de uma ação destrutiva no próprio card, como cancelar presença." rule="Sem caixa nem borda: surge abaixo com fade + leve deslize (200ms). Opção segura à esquerda (areia), destrutiva à direita (vermelho suave).">
+          <Spec
+            name="Confirmação inline"
+            code="ConfirmacaoInline"
+            use="Pedir confirmação de uma ação destrutiva no próprio card, como cancelar presença."
+            rule="Sem caixa nem borda: surge abaixo com fade + leve deslize (200ms). Opção segura à esquerda (areia), destrutiva à direita (vermelho suave)."
+          >
             <InlineConfirmDemo />
           </Spec>
         </Section>
 
         <Section id="pessoas" title="Pessoas">
-          <Spec name="Avatar de lista" code="PersonAvatar" use="Listas, chips e cabeçalho. Toque abre o perfil." rule="Redondo, 40px; sem foto mostra iniciais em fundo areia.">
+          <Spec
+            name="Avatar de lista"
+            code="PersonAvatar"
+            use="Listas, chips e cabeçalho. Toque abre o perfil."
+            rule="Redondo, 40px; sem foto mostra iniciais em fundo areia."
+          >
             <div className="flex items-center gap-3">
-              <button onClick={() => setProfile(lucia)} aria-label="Abrir perfil de Lúcia"><img src={luciaPhoto} alt="" className="h-10 w-10 rounded-full object-cover" /></button>
-              <button onClick={() => setProfile(noPhoto)} aria-label="Abrir perfil de Rafael" className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">RM</button>
+              <button onClick={() => setProfile(lucia)} aria-label="Abrir perfil de Lúcia">
+                <img src={luciaPhoto} alt="" className="h-10 w-10 rounded-full object-cover" />
+              </button>
+              <button
+                onClick={() => setProfile(noPhoto)}
+                aria-label="Abrir perfil de Rafael"
+                className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground"
+              >
+                RM
+              </button>
             </div>
           </Spec>
-          <Spec name="Foto do perfil" code="ProfilePhoto" use="Dentro da gaveta de perfil, para reconhecer a pessoa." rule="Quadrada, Canto L, ~160px, sem distorção.">
+          <Spec
+            name="Foto do perfil"
+            code="ProfilePhoto"
+            use="Dentro da gaveta de perfil, para reconhecer a pessoa."
+            rule="Quadrada, Canto L, ~160px, sem distorção."
+          >
             <div className="flex gap-3">
               <img src={luciaPhoto} alt="" className="h-28 w-28 rounded-2xl object-cover" />
-              <div className="grid h-28 w-28 place-items-center rounded-2xl bg-secondary font-display text-3xl font-semibold text-secondary-foreground">RM</div>
+              <div className="grid h-28 w-28 place-items-center rounded-2xl bg-secondary font-display text-3xl font-semibold text-secondary-foreground">
+                RM
+              </div>
             </div>
           </Spec>
-          <Spec name="Chip de organizador" code="OrganizerChip" use="Organizadores selecionados no formulário." rule="Compacto, quebra em linhas; “×” com área de toque confortável.">
+          <Spec
+            name="Chip de organizador"
+            code="OrganizerChip"
+            use="Organizadores selecionados no formulário."
+            rule="Compacto, quebra em linhas; “×” com área de toque confortável."
+          >
             <div className="flex flex-wrap gap-2">
               {[lucia, noPhoto].map((p) => (
-                <span key={p.initials} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-1 pl-1 pr-1 text-sm font-bold">
-                  {p.photo ? <img src={luciaPhoto} alt="" className="h-6 w-6 rounded-full object-cover" /> : <span className="grid h-6 w-6 place-items-center rounded-full bg-secondary text-[10px] font-extrabold">{p.initials}</span>}
+                <span
+                  key={p.initials}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-1 pl-1 pr-1 text-sm font-bold"
+                >
+                  {p.photo ? (
+                    <img src={luciaPhoto} alt="" className="h-6 w-6 rounded-full object-cover" />
+                  ) : (
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-secondary text-[10px] font-extrabold">
+                      {p.initials}
+                    </span>
+                  )}
                   {p.name.split(" ")[0]}
-                  <button aria-label={`Remover ${p.name}`} className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary"><X className="h-4 w-4" /></button>
+                  <button
+                    aria-label={`Remover ${p.name}`}
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </span>
               ))}
             </div>
@@ -414,11 +701,26 @@ function DesignSystemPage() {
         </Section>
 
         <Section id="formularios" title="Formulários">
-          <Spec name="Checkbox terracota" code="TerracottaCheckbox" use="Seleção de pessoas e opções múltiplas." rule="Desmarcado: fundo branco, borda terracota. Marcado: terracota com check branco.">
+          <Spec
+            name="Checkbox terracota"
+            code="TerracottaCheckbox"
+            use="Seleção de pessoas e opções múltiplas."
+            rule="Desmarcado: fundo branco, borda terracota. Marcado: terracota com check branco."
+          >
             <div className="flex gap-6">
-              {[[unchecked, setUnchecked, "Desmarcado"], [checked, setChecked, "Marcado"]].map(([value, set, label]) => (
-                <button key={label as string} onClick={() => (set as (v: boolean) => void)(!(value as boolean))} className="tap-target flex items-center gap-2 text-sm font-bold" aria-pressed={value as boolean}>
-                  <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${value ? "border-primary bg-primary text-primary-foreground" : "border-selection-border bg-selection-surface"}`}>
+              {[
+                [unchecked, setUnchecked, "Desmarcado"],
+                [checked, setChecked, "Marcado"],
+              ].map(([value, set, label]) => (
+                <button
+                  key={label as string}
+                  onClick={() => (set as (v: boolean) => void)(!(value as boolean))}
+                  className="tap-target flex items-center gap-2 text-sm font-bold"
+                  aria-pressed={value as boolean}
+                >
+                  <span
+                    className={`grid h-6 w-6 place-items-center rounded-md border-2 ${value ? "border-primary bg-primary text-primary-foreground" : "border-selection-border bg-selection-surface"}`}
+                  >
                     {value && <Check className="h-4 w-4" strokeWidth={3} />}
                   </span>
                   {label as string}
@@ -426,37 +728,126 @@ function DesignSystemPage() {
               ))}
             </div>
           </Spec>
-          <Spec name="Campo de texto" code="TextField" use="Todos os campos do formulário." rule="Rótulo sempre visível acima; altura 44px; foco terracota.">
-            <label className="block text-sm font-bold">Título
-              <input defaultValue="Oficina de pão caseiro" className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <Spec
+            name="Campo de texto"
+            code="TextField"
+            use="Todos os campos do formulário."
+            rule="Rótulo sempre visível acima; altura 44px; foco terracota."
+          >
+            <label className="block text-sm font-bold">
+              Título
+              <input
+                defaultValue="Oficina de pão caseiro"
+                className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
             </label>
           </Spec>
         </Section>
 
-        <Section id="cards" title="Cards" intro="Componentes reais da timeline, com dados fictícios.">
-          <Spec name="Card de encontro com capa" code="EventCard · cover" use="Encontros com imagem: capa na largura total, altura pela proporção da imagem." />
-          <EventCard event={sampleOpen} onConfirm={() => {}} onCancel={() => {}} onEdit={() => setFormOpen(true)} />
-          <Spec name="Card de encontro compacto" code="EventCard" use="Encontros sem capa não reservam espaço para imagem." />
-          <EventCard event={sampleCompact} onConfirm={() => {}} onCancel={() => {}} onEdit={() => setFormOpen(true)} />
+        <Section
+          id="cards"
+          title="Cards"
+          intro="Componentes reais da timeline, com dados fictícios."
+        >
+          <Spec
+            name="Card de encontro com capa"
+            code="EventCard · cover"
+            use="Encontros com imagem: capa na largura total, altura pela proporção da imagem."
+          />
+          <EventCard
+            event={sampleOpen}
+            onConfirm={() => {}}
+            onCancel={() => {}}
+            onEdit={() => setFormOpen(true)}
+          />
+          <Spec
+            name="Card de encontro compacto"
+            code="EventCard"
+            use="Encontros sem capa não reservam espaço para imagem."
+          />
+          <EventCard
+            event={sampleCompact}
+            onConfirm={() => {}}
+            onCancel={() => {}}
+            onEdit={() => setFormOpen(true)}
+          />
         </Section>
 
-        <Section id="grupos" title="Comunidade e grupos" intro="Componentes reais, compartilhados com a tela Comunidade.">
-          <Spec name="Cabeçalho da comunidade" code="AppHeader" use="O mesmo cabeçalho em Encontros e Comunidade." rule="Preserva identidade, saudação e acesso pelo avatar." />
+        <Section
+          id="grupos"
+          title="Comunidade e grupos"
+          intro="Componentes reais, compartilhados com a tela Comunidade."
+        >
+          <Spec
+            name="Cabeçalho da comunidade"
+            code="AppHeader"
+            use="O mesmo cabeçalho em Encontros e Comunidade."
+            rule="Preserva identidade, saudação e acesso pelo avatar."
+          />
           <AppHeader />
-          <Spec name="Card de grupo" code="GroupCard" use="Item da lista: ícone na cor do grupo, nome e “Você participa”." rule="Sem descrição nem ações; toda a área abre o perfil do grupo." />
+          <Spec
+            name="Card de grupo"
+            code="GroupCard"
+            use="Item da lista: ícone na cor do grupo, nome e “Você participa”."
+            rule="Sem descrição nem ações; toda a área abre o perfil do grupo."
+          />
           <GroupCard group={seedGroups.coral} participates={true} onOpen={(g) => setGroup(g.id)} />
-          <GroupCard group={seedGroups.jovens} participates={false} onOpen={(g) => setGroup(g.id)} />
-          <Spec name="Toda a comunidade" code="GroupCard · comunidade" use="Apresentação geral, separada da busca por grupos." rule="Não oferece entrada ou saída." />
-          <GroupCard group={seedGroups.comunidade} participates={false} onOpen={(g) => setGroup(g.id)} />
-          <Spec name="Apresentação do grupo" code="GroupSheet" use="Perfil do grupo com Pessoas e Gerenciar grupo na mesma gaveta. Toque nos cards acima." rule="Voltar retorna ao perfil; cada formulário salva sozinho e pede confirmação antes de descartar." />
+          <GroupCard
+            group={seedGroups.jovens}
+            participates={false}
+            onOpen={(g) => setGroup(g.id)}
+          />
+          <Spec
+            name="Toda a comunidade"
+            code="GroupCard · comunidade"
+            use="Apresentação geral, separada da busca por grupos."
+            rule="Não oferece entrada ou saída."
+          />
+          <GroupCard
+            group={seedGroups.comunidade}
+            participates={false}
+            onOpen={(g) => setGroup(g.id)}
+          />
+          <Spec
+            name="Apresentação do grupo"
+            code="GroupSheet"
+            use="Perfil do grupo com Pessoas e Gerenciar grupo na mesma gaveta. Toque nos cards acima."
+            rule="Voltar retorna ao perfil; cada formulário salva sozinho e pede confirmação antes de descartar."
+          />
         </Section>
 
-        <Section id="gavetas" title="Gavetas" intro="Painéis que sobem da base da tela, sempre com fundo escurecido.">
-          <Spec name="Gaveta curta" code="BottomSheetShort" use="Perfil de pessoa e conteúdos breves." rule="Altura automática pelo conteúdo.">
-            <Button variant="ghost" onClick={() => setProfile(lucia)} className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80">Abrir exemplo</Button>
+        <Section
+          id="gavetas"
+          title="Gavetas"
+          intro="Painéis que sobem da base da tela, sempre com fundo escurecido."
+        >
+          <Spec
+            name="Gaveta curta"
+            code="BottomSheetShort"
+            use="Perfil de pessoa e conteúdos breves."
+            rule="Altura automática pelo conteúdo."
+          >
+            <Button
+              variant="ghost"
+              onClick={() => setProfile(lucia)}
+              className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+            >
+              Abrir exemplo
+            </Button>
           </Spec>
-          <Spec name="Gaveta longa" code="BottomSheetTall" use="Formulários (criar/editar encontro)." rule="Estágio único de 94% da tela; rolagem interna; Cancelar e Salvar fixos na base.">
-            <Button variant="ghost" onClick={() => setFormOpen(true)} className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80">Abrir exemplo</Button>
+          <Spec
+            name="Gaveta longa"
+            code="BottomSheetTall"
+            use="Formulários (criar/editar encontro)."
+            rule="Estágio único de 94% da tela; rolagem interna; Cancelar e Salvar fixos na base."
+          >
+            <Button
+              variant="ghost"
+              onClick={() => setFormOpen(true)}
+              className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+            >
+              Abrir exemplo
+            </Button>
           </Spec>
         </Section>
       </main>

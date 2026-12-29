@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { seedEvents } from "@/data/community";
-import { copyEvent, eventFromTemplate, seedTemplates, templateFromEvent } from "@/lib/event-templates";
+import {
+  copyEvent,
+  eventFromTemplate,
+  seedTemplates,
+  templateFromEvent,
+} from "@/lib/event-templates";
 
-const event = { ...seedEvents[0]!, deadline: new Date("2026-10-01T12:00:00-03:00"), confirmedPeople: [{ name: "A", initials: "A", phone: "1" }] };
+const event = {
+  ...seedEvents[0]!,
+  deadline: new Date("2026-10-01T12:00:00-03:00"),
+  confirmedPeople: [{ name: "A", initials: "A", phone: "1" }],
+};
 
 describe("modelos e cópias", () => {
   it("copiar encontro limpa prazo e confirmações", () => {

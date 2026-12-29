@@ -102,6 +102,11 @@
   width: 18px;
   height: 18px;
 }
-.cover-crop .ReactCrop__crop-selection { touch-action: none; }
+.cover-crop .ReactCrop__crop-selection {
+  touch-action: none;
+}
 /* The library's wrapper hides overflow; without a height the positioned image becomes invisible. */
-.cover-crop .ReactCrop__child-wrapper { height: 100%; max-height: none; }
+.cover-crop .ReactCrop__child-wrapper {
+  height: 100%;
+  max-height: none;
+}

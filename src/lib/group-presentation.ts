@@ -21,6 +21,10 @@ export const colorSolid: Record<ColorKey, string> = {
 };
 
 export const colorLabels: Record<ColorKey, string> = {
-  primary: "Terracota", jovens: "Laranja", coral: "Azul", acolhimento: "Rosa", oracao: "Verde", convivencia: "Mostarda",
+  primary: "Terracota",
+  jovens: "Laranja",
+  coral: "Azul",
+  acolhimento: "Rosa",
+  oracao: "Verde",
+  convivencia: "Mostarda",
 };
-

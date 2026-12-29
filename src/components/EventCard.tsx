@@ -13,10 +13,13 @@ function HoldToCancelButton({ onCancel }: { onCancel: () => void }) {
   const start = useRef(0);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (frame.current) cancelAnimationFrame(frame.current);
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (frame.current) cancelAnimationFrame(frame.current);
+      if (hintTimer.current) clearTimeout(hintTimer.current);
+    },
+    [],
+  );
 
   const begin = () => {
     if (frame.current) return;
@@ -76,13 +79,25 @@ function HoldToCancelButton({ onCancel }: { onCancel: () => void }) {
       <span
         aria-hidden
         className="absolute inset-y-0 left-0 bg-foreground/25"
-        style={{ width: `${progress * 100}%`, transition: holding ? "none" : "width 200ms ease-out" }}
+        style={{
+          width: `${progress * 100}%`,
+          transition: holding ? "none" : "width 200ms ease-out",
+        }}
       />
       <span className="relative flex items-center justify-center gap-2.5">
-        <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-accent-foreground text-accent animate-in zoom-in-50 duration-200">
+        <span
+          aria-hidden
+          className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-accent-foreground text-accent animate-in zoom-in-50 duration-200"
+        >
           <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
         </span>
-        <span aria-live="polite">{holding ? "Segure para cancelar…" : hint ? "Segure 1s para cancelar" : "Presença confirmada"}</span>
+        <span aria-live="polite">
+          {holding
+            ? "Segure para cancelar…"
+            : hint
+              ? "Segure 1s para cancelar"
+              : "Presença confirmada"}
+        </span>
       </span>
     </button>
   );
@@ -143,7 +158,12 @@ function initials(name: string) {
 }
 
 function ContributionLine({ event }: { event: CommunityEvent }) {
-  const Icon = event.contribution.kind === "gratuito" ? Gift : event.contribution.kind === "voluntario" ? HandHeart : HandCoins;
+  const Icon =
+    event.contribution.kind === "gratuito"
+      ? Gift
+      : event.contribution.kind === "voluntario"
+        ? HandHeart
+        : HandCoins;
   const label =
     event.contribution.kind === "gratuito"
       ? "Gratuito"
@@ -186,10 +206,17 @@ function Disclosure({
         </span>
         <ChevronDown
           aria-hidden
-          className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
+          className={cn(
+            "h-4 w-4 text-muted-foreground transition-transform duration-200",
+            open && "rotate-180",
+          )}
         />
       </Button>
-      {open && <div className="animate-in fade-in slide-in-from-top-1 px-5 pb-4 duration-200">{children}</div>}
+      {open && (
+        <div className="animate-in fade-in slide-in-from-top-1 px-5 pb-4 duration-200">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -243,7 +270,9 @@ export function EventCard({
           <span className="inline-flex items-center gap-2 font-display text-lg font-semibold text-foreground">
             <Clock aria-hidden className="h-5 w-5 text-muted-foreground" />
             {view.date.toLocaleTimeString("pt-BR", {
-              hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo",
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "America/Sao_Paulo",
             })}
           </span>
           {view.canEdit && (
@@ -252,26 +281,37 @@ export function EventCard({
               items={[
                 { label: "Editar encontro", icon: Pencil, onSelect: () => onEdit(view.id) },
                 { label: "Copiar encontro", icon: Copy, onSelect: () => onCopy?.(view.id) },
-                ...(onSaveTemplate ? [{ label: "Salvar como modelo", icon: BookmarkPlus, onSelect: () => onSaveTemplate(view.id) }] : []),
+                ...(onSaveTemplate
+                  ? [
+                      {
+                        label: "Salvar como modelo",
+                        icon: BookmarkPlus,
+                        onSelect: () => onSaveTemplate(view.id),
+                      },
+                    ]
+                  : []),
                 { label: "Gerenciar presença", icon: UserCheck },
               ]}
             />
           )}
         </div>
 
-        <h3
-          className="mt-1 flex items-start gap-2 font-display text-xl font-semibold leading-snug tracking-tight"
-        >
-          <SymbolGlyph symbol={view.symbol ?? group.icon} label={group.name} className={cn("mt-1 h-5 w-5 shrink-0 text-xl", colorText[view.color ?? group.color])} />
+        <h3 className="mt-1 flex items-start gap-2 font-display text-xl font-semibold leading-snug tracking-tight">
+          <SymbolGlyph
+            symbol={view.symbol ?? group.icon}
+            label={group.name}
+            className={cn("mt-1 h-5 w-5 shrink-0 text-xl", colorText[view.color ?? group.color])}
+          />
           <span>{view.title}</span>
         </h3>
 
-
         <div className="mt-2.5 space-y-1.5">
-          {view.location?.trim() && <p className="flex items-start gap-2 text-sm font-semibold text-foreground/80">
-            <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{view.location}</span>
-          </p>}
+          {view.location?.trim() && (
+            <p className="flex items-start gap-2 text-sm font-semibold text-foreground/80">
+              <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{view.location}</span>
+            </p>
+          )}
           {!canceled && <ContributionLine event={view} />}
         </div>
       </div>
@@ -293,7 +333,10 @@ export function EventCard({
             }}
             className="tap-target h-11 w-full gap-2.5 rounded-xl px-4 text-base font-bold active:scale-[0.98]"
           >
-            <span aria-hidden className="h-5 w-5 shrink-0 rounded-md border-2 border-current opacity-90" />
+            <span
+              aria-hidden
+              className="h-5 w-5 shrink-0 rounded-md border-2 border-current opacity-90"
+            />
             Confirmar presença
           </Button>
         ) : state === "paused" ? (
@@ -329,20 +372,34 @@ export function EventCard({
                   <Users aria-hidden className="h-4 w-4 text-muted-foreground" />
                   Confirmados · {countLabel(confirmedPeople.length, view.capacity)}
                 </span>
-                <ChevronDown aria-hidden className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", peopleOpen && "rotate-180")} />
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    "h-4 w-4 text-muted-foreground transition-transform duration-200",
+                    peopleOpen && "rotate-180",
+                  )}
+                />
               </Button>
               {peopleOpen && (
                 <div className="animate-in fade-in slide-in-from-top-1 px-5 pb-4 duration-200">
-                  <p className="mb-3 text-sm font-semibold text-foreground/80">{confirmedPeople.length} {confirmedPeople.length === 1 ? "pessoa confirmada" : "pessoas confirmadas"}
+                  <p className="mb-3 text-sm font-semibold text-foreground/80">
+                    {confirmedPeople.length}{" "}
+                    {confirmedPeople.length === 1 ? "pessoa confirmada" : "pessoas confirmadas"}
                     {view.capacity != null && ` · limite de ${view.capacity}`}
                   </p>
-                  <PeopleList people={confirmedPeople.filter((person) => !person.newcomer)} onSelect={setSelectedPerson} />
+                  <PeopleList
+                    people={confirmedPeople.filter((person) => !person.newcomer)}
+                    onSelect={setSelectedPerson}
+                  />
                   {view.canViewNewcomers && confirmedPeople.some((person) => person.newcomer) && (
                     <div className="mt-4 border-t border-border/70 pt-3">
                       <p className="mb-3 text-sm font-bold text-foreground/80">
                         Novatos · {confirmedPeople.filter((person) => person.newcomer).length}
                       </p>
-                      <PeopleList people={confirmedPeople.filter((person) => person.newcomer)} onSelect={setSelectedPerson} />
+                      <PeopleList
+                        people={confirmedPeople.filter((person) => person.newcomer)}
+                        onSelect={setSelectedPerson}
+                      />
                     </div>
                   )}
                 </div>
@@ -368,7 +425,10 @@ export function EventCard({
             <ul className="space-y-1.5">
               {view.guidance.map((item) => (
                 <li key={item} className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                  <span
+                    aria-hidden
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60"
+                  />
                   {item}
                 </li>
               ))}
@@ -390,19 +450,30 @@ export function EventCard({
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => setSelectedPerson({ ...contact, initials: initials(contact.name) })}
+                  onClick={() =>
+                    setSelectedPerson({ ...contact, initials: initials(contact.name) })
+                  }
                   className="tap-target h-auto w-full justify-start gap-3 rounded-xl p-1 text-left hover:bg-secondary/60"
                   aria-label={`Abrir perfil de ${contact.name}`}
                 >
                   {contact.photo === "lucia" ? (
-                    <img src={luciaPhoto} alt="" loading="lazy" width={512} height={512} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                    <img
+                      src={luciaPhoto}
+                      alt=""
+                      loading="lazy"
+                      width={512}
+                      height={512}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover"
+                    />
                   ) : (
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">
                       {initials(contact.name)}
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-foreground">{contact.name}</span>
+                    <span className="block truncate text-sm font-bold text-foreground">
+                      {contact.name}
+                    </span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {contact.role}
                     </span>
@@ -415,7 +486,10 @@ export function EventCard({
       )}
 
       <div className={cn((view.guidance || view.contacts) && "h-1")} />
-      <PersonProfileSheet person={selectedPerson} onOpenChange={(open) => !open && setSelectedPerson(null)} />
+      <PersonProfileSheet
+        person={selectedPerson}
+        onOpenChange={(open) => !open && setSelectedPerson(null)}
+      />
     </article>
   );
 }
@@ -439,9 +513,19 @@ function PeopleList({
             aria-label={`Abrir perfil de ${person.name}`}
           >
             {person.photo === "lucia" ? (
-              <img src={luciaPhoto} alt="" loading="lazy" width={512} height={512} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+              <img
+                src={luciaPhoto}
+                alt=""
+                loading="lazy"
+                width={512}
+                height={512}
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
             ) : (
-              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">
+              <span
+                aria-hidden
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground"
+              >
                 {person.initials}
               </span>
             )}
@@ -452,4 +536,3 @@ function PeopleList({
     </ul>
   );
 }
-

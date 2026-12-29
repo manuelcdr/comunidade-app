@@ -1,4 +1,3 @@
-
 - Keep sample event dates fixed and format them in the São Paulo timezone so server and browser render the same timeline.
 - Reuse one bottom-sheet person profile for confirmed participants and organization contacts to keep identity interactions consistent.
 - Keep event covers optional and keyed in local event data so cards without artwork reserve no image space.

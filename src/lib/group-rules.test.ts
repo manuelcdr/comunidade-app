@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { accessImpact, applyAccess, effectiveMembers, groupPermissions, isValidWhatsappLink, removeMember, sourceAllowed } from "./group-rules";
+import {
+  accessImpact,
+  applyAccess,
+  effectiveMembers,
+  groupPermissions,
+  isValidWhatsappLink,
+  removeMember,
+  sourceAllowed,
+} from "./group-rules";
 import { everyone, seedGroups } from "./group-store";
 
 const all = seedGroups;
@@ -25,9 +33,19 @@ describe("participação", () => {
     expect(next.coral.responsibles).not.toContain("sergio");
   });
   test("mudança para participação automática informa quem perde vínculos", () => {
-    const impact = accessImpact(all, "coral", { visibility: "public", mode: "groups", sources: ["jovens"] }, people);
+    const impact = accessImpact(
+      all,
+      "coral",
+      { visibility: "public", mode: "groups", sources: ["jovens"] },
+      people,
+    );
     expect(impact.losingRoles).toContain("sergio");
-    const next = applyAccess(all, "coral", { visibility: "public", mode: "groups", sources: ["jovens"] }, people);
+    const next = applyAccess(
+      all,
+      "coral",
+      { visibility: "public", mode: "groups", sources: ["jovens"] },
+      people,
+    );
     expect(next.coral.admins).toEqual([]);
   });
 });
@@ -50,7 +68,12 @@ describe("permissões", () => {
   });
   test("toda a comunidade não oferece ações individuais", () => {
     const p = groupPermissions(all, "comunidade", "mariana", true, people);
-    expect([p.canJoin, p.canLeave, p.editParticipants, p.editAccess]).toEqual([false, false, false, false]);
+    expect([p.canJoin, p.canLeave, p.editParticipants, p.editAccess]).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });
 

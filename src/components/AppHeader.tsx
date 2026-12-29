@@ -11,11 +11,21 @@ export function AppHeader() {
             <HeartHandshake aria-hidden className="h-6 w-6" />
           </span>
           <div className="min-w-0">
-            <p className="truncate font-display text-lg font-semibold leading-tight tracking-tight">{community.name}</p>
-            <p className="text-xs text-muted-foreground">{community.neighborhood} · Olá, {member.name}</p>
+            <p className="truncate font-display text-lg font-semibold leading-tight tracking-tight">
+              {community.name}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {community.neighborhood} · Olá, {member.name}
+            </p>
           </div>
         </div>
-        <Button type="button" variant="ghost" size="icon" aria-label="Meu perfil" className="h-10 w-10 shrink-0 rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground hover:bg-secondary">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Meu perfil"
+          className="h-10 w-10 shrink-0 rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground hover:bg-secondary"
+        >
           {member.initials}
         </Button>
       </div>

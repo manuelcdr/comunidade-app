@@ -34,7 +34,12 @@ export type GroupMap = Record<GroupId, GroupState>;
 
 export const isAutomatic = (mode: ParticipationMode) => mode === "all" || mode === "groups";
 
-export function effectiveMembers(all: GroupMap, id: GroupId, everyone: string[], seen: Set<GroupId> = new Set()): string[] {
+export function effectiveMembers(
+  all: GroupMap,
+  id: GroupId,
+  everyone: string[],
+  seen: Set<GroupId> = new Set(),
+): string[] {
   const group = all[id];
   if (group.mode === "all") return [...everyone];
   if (group.mode !== "groups") return [...new Set(group.members)];
@@ -49,7 +54,12 @@ export function effectiveMembers(all: GroupMap, id: GroupId, everyone: string[],
 }
 
 /** True when `from` derives its participants (directly or indirectly) from `target`. */
-export function dependsOn(all: GroupMap, from: GroupId, target: GroupId, seen: Set<GroupId> = new Set()): boolean {
+export function dependsOn(
+  all: GroupMap,
+  from: GroupId,
+  target: GroupId,
+  seen: Set<GroupId> = new Set(),
+): boolean {
   const group = all[from];
   if (group.mode !== "groups" || seen.has(from)) return false;
   seen.add(from);
@@ -66,17 +76,34 @@ export function normalizeRoles(all: GroupMap, everyone: string[]): GroupMap {
   for (const id of Object.keys(all) as GroupId[]) {
     const members = new Set(effectiveMembers(all, id, everyone));
     const group = all[id];
-    result[id] = { ...group, admins: group.admins.filter((p) => members.has(p)), responsibles: group.responsibles.filter((p) => members.has(p)) };
+    result[id] = {
+      ...group,
+      admins: group.admins.filter((p) => members.has(p)),
+      responsibles: group.responsibles.filter((p) => members.has(p)),
+    };
   }
   return result;
 }
 
-export interface AccessChange { visibility: Visibility; mode: ParticipationMode; sources: GroupId[] }
+export interface AccessChange {
+  visibility: Visibility;
+  mode: ParticipationMode;
+  sources: GroupId[];
+}
 
-export function applyAccess(all: GroupMap, id: GroupId, change: AccessChange, everyone: string[]): GroupMap {
+export function applyAccess(
+  all: GroupMap,
+  id: GroupId,
+  change: AccessChange,
+  everyone: string[],
+): GroupMap {
   const before = all[id];
-  const members = isAutomatic(before.mode) && !isAutomatic(change.mode) ? effectiveMembers(all, id, everyone) : before.members;
-  const sources = change.mode === "groups" ? change.sources.filter((s) => sourceAllowed(all, id, s)) : [];
+  const members =
+    isAutomatic(before.mode) && !isAutomatic(change.mode)
+      ? effectiveMembers(all, id, everyone)
+      : before.members;
+  const sources =
+    change.mode === "groups" ? change.sources.filter((s) => sourceAllowed(all, id, s)) : [];
   return normalizeRoles({ ...all, [id]: { ...before, ...change, sources, members } }, everyone);
 }
 
@@ -85,20 +112,36 @@ export function accessImpact(all: GroupMap, id: GroupId, change: AccessChange, e
   const before = effectiveMembers(all, id, everyone);
   const after = new Set(effectiveMembers(applyAccess(all, id, change, everyone), id, everyone));
   const leaving = before.filter((p) => !after.has(p));
-  const losingRoles = leaving.filter((p) => all[id].admins.includes(p) || all[id].responsibles.includes(p));
+  const losingRoles = leaving.filter(
+    (p) => all[id].admins.includes(p) || all[id].responsibles.includes(p),
+  );
   return { leaving, losingRoles, joining: [...after].filter((p) => !before.includes(p)) };
 }
 
-export function removeMember(all: GroupMap, id: GroupId, person: string, everyone: string[]): GroupMap {
+export function removeMember(
+  all: GroupMap,
+  id: GroupId,
+  person: string,
+  everyone: string[],
+): GroupMap {
   const group = all[id];
-  return normalizeRoles({ ...all, [id]: { ...group, members: group.members.filter((p) => p !== person) } }, everyone);
+  return normalizeRoles(
+    { ...all, [id]: { ...group, members: group.members.filter((p) => p !== person) } },
+    everyone,
+  );
 }
 
 export function isValidWhatsappLink(value: string) {
   return /^https:\/\/chat\.whatsapp\.com\/(invite\/)?[A-Za-z0-9]{8,}\/?$/.test(value.trim());
 }
 
-export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, communityAdmin: boolean, everyone: string[]) {
+export function groupPermissions(
+  all: GroupMap,
+  id: GroupId,
+  viewer: string,
+  communityAdmin: boolean,
+  everyone: string[],
+) {
   const group = all[id];
   const global = id === "comunidade";
   const isMember = effectiveMembers(all, id, everyone).includes(viewer);

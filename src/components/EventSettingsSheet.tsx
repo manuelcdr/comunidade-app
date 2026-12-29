@@ -3,11 +3,24 @@ import type { CommunityEvent, GroupId } from "@/data/community";
 import { groups } from "@/data/community";
 import { fromSpParts, spParts } from "@/lib/sp-date";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function EventSettingsSheet({
   open,
@@ -32,7 +45,9 @@ export function EventSettingsSheet({
               <SlidersHorizontal aria-hidden className="h-6 w-6 text-primary" />
               Mais configurações
             </DrawerTitle>
-            <DrawerDescription>As mudanças entram no rascunho do encontro até você salvar.</DrawerDescription>
+            <DrawerDescription>
+              As mudanças entram no rascunho do encontro até você salvar.
+            </DrawerDescription>
           </DrawerHeader>
 
           <div className="space-y-4 px-5 py-2">
@@ -51,11 +66,18 @@ export function EventSettingsSheet({
             </div>
             <div className="space-y-2">
               <Label>Grupo</Label>
-              <Select value={draft.groupId} onValueChange={(v) => onChange({ groupId: v as GroupId })}>
-                <SelectTrigger className="h-11 rounded-xl bg-card"><SelectValue /></SelectTrigger>
+              <Select
+                value={draft.groupId}
+                onValueChange={(v) => onChange({ groupId: v as GroupId })}
+              >
+                <SelectTrigger className="h-11 rounded-xl bg-card">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {Object.values(groups).map((g) => (
-                    <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -72,7 +94,9 @@ export function EventSettingsSheet({
                 value={draft.capacity ?? ""}
                 onChange={(e) => {
                   const n = parseInt(e.target.value, 10);
-                  onChange({ capacity: Number.isFinite(n) && n > 0 ? Math.min(n, 9999) : undefined });
+                  onChange({
+                    capacity: Number.isFinite(n) && n > 0 ? Math.min(n, 9999) : undefined,
+                  });
                 }}
                 className="h-11 rounded-xl bg-card"
               />
@@ -114,7 +138,10 @@ export function EventSettingsSheet({
                 placeholder="Uma orientação por linha"
                 defaultValue={(draft.guidance ?? []).join("\n")}
                 onChange={(e) => {
-                  const items = e.target.value.split("\n").map((l) => l.trim()).filter(Boolean);
+                  const items = e.target.value
+                    .split("\n")
+                    .map((l) => l.trim())
+                    .filter(Boolean);
                   onChange({ guidance: items.length ? items : undefined });
                 }}
                 className="rounded-xl bg-card"
@@ -123,7 +150,11 @@ export function EventSettingsSheet({
           </div>
 
           <DrawerFooter className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
-            <Button type="button" onClick={() => onOpenChange(false)} className="h-11 rounded-xl font-bold">
+            <Button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-11 rounded-xl font-bold"
+            >
               Pronto
             </Button>
           </DrawerFooter>

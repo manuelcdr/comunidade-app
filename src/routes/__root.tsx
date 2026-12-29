@@ -141,7 +141,6 @@ function RootComponent() {
       <Outlet />
       {isAppPage && <BottomNav />}
       <Toaster position="top-center" />
-
     </QueryClientProvider>
   );
 }

@@ -71,7 +71,10 @@ export function PersonProfileSheet({
           </DrawerDescription>
         </DrawerHeader>
         <DrawerFooter className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-          <Button asChild className="tap-target h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
+          <Button
+            asChild
+            className="tap-target h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90"
+          >
             <a href={whatsappUrl} target="_blank" rel="noreferrer">
               <MessageCircle aria-hidden className="h-5 w-5" />
               Conversar no WhatsApp

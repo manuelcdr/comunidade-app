@@ -10,7 +10,13 @@ describe("busca de grupos", () => {
     expect(findGroups("CONVIVENCIA").map((group) => group.id)).toEqual(["convivencia"]);
   });
   test("mantém toda a comunidade fora dos resultados", () => {
-    expect(findGroups("").map((group) => group.id)).toEqual(["coral", "convivencia", "oracao", "jovens", "acolhimento"]);
+    expect(findGroups("").map((group) => group.id)).toEqual([
+      "coral",
+      "convivencia",
+      "oracao",
+      "jovens",
+      "acolhimento",
+    ]);
     expect(findGroups("comunidade")).toEqual([]);
   });
   test("retorna vazio quando não há correspondência", () => {

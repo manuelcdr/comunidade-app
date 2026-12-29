@@ -30,7 +30,13 @@ import type { GroupId, CommunityEvent } from "@/data/community";
 import { groups, presenceState } from "@/data/community";
 import { fromSpParts, spParts } from "@/lib/sp-date";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { OpenClosedToggle } from "@/components/OpenClosedToggle";
 import { EventSettingsSheet } from "@/components/EventSettingsSheet";
 import { cn } from "@/lib/utils";
@@ -82,7 +88,12 @@ function initials(name: string) {
 }
 
 function ContributionLine({ event }: { event: CommunityEvent }) {
-  const Icon = event.contribution.kind === "gratuito" ? Gift : event.contribution.kind === "voluntario" ? HandHeart : HandCoins;
+  const Icon =
+    event.contribution.kind === "gratuito"
+      ? Gift
+      : event.contribution.kind === "voluntario"
+        ? HandHeart
+        : HandCoins;
   const label =
     event.contribution.kind === "gratuito"
       ? "Gratuito"
@@ -125,10 +136,17 @@ function Disclosure({
         </span>
         <ChevronDown
           aria-hidden
-          className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
+          className={cn(
+            "h-4 w-4 text-muted-foreground transition-transform duration-200",
+            open && "rotate-180",
+          )}
         />
       </Button>
-      {open && <div className="animate-in fade-in slide-in-from-top-1 px-5 pb-4 duration-200">{children}</div>}
+      {open && (
+        <div className="animate-in fade-in slide-in-from-top-1 px-5 pb-4 duration-200">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -184,7 +202,7 @@ export function PreservedInlineEventCard({
       className={cn(
         "overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_oklch(0.4_0.05_60/0.06)] transition-opacity",
         canceled && !editing && "opacity-70",
-        editing && "border-primary/50 ring-2 ring-primary/20"
+        editing && "border-primary/50 ring-2 ring-primary/20",
       )}
     >
       {view.cover && (
@@ -199,10 +217,23 @@ export function PreservedInlineEventCard({
           />
           {editing && (
             <div className="animate-in fade-in absolute bottom-2 right-2 flex gap-2 duration-200">
-              <Button type="button" size="sm" variant="secondary" onClick={() => fileRef.current?.click()} className="h-9 gap-1.5 rounded-full font-bold shadow-sm">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => fileRef.current?.click()}
+                className="h-9 gap-1.5 rounded-full font-bold shadow-sm"
+              >
                 <ImagePlus aria-hidden className="h-4 w-4" /> Trocar
               </Button>
-              <Button type="button" size="sm" variant="secondary" onClick={() => patch({ cover: undefined })} aria-label="Remover capa" className="h-9 w-9 rounded-full p-0 text-destructive shadow-sm">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => patch({ cover: undefined })}
+                aria-label="Remover capa"
+                className="h-9 w-9 rounded-full p-0 text-destructive shadow-sm"
+              >
                 <Trash2 aria-hidden className="h-4 w-4" />
               </Button>
             </div>
@@ -211,7 +242,12 @@ export function PreservedInlineEventCard({
       )}
       {editing && !view.cover && (
         <div className="animate-in fade-in slide-in-from-top-1 px-5 pt-4 duration-200">
-          <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} className="h-11 w-full gap-2 rounded-xl border border-dashed border-border font-bold text-muted-foreground hover:text-foreground">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => fileRef.current?.click()}
+            className="h-11 w-full gap-2 rounded-xl border border-dashed border-border font-bold text-muted-foreground hover:text-foreground"
+          >
             <ImagePlus aria-hidden className="h-5 w-5" /> Adicionar capa
           </Button>
         </div>
@@ -252,7 +288,11 @@ export function PreservedInlineEventCard({
               })
             )}
           </span>
-          {editing && <span className="ml-auto text-xs font-bold uppercase tracking-wide text-primary">Editando</span>}
+          {editing && (
+            <span className="ml-auto text-xs font-bold uppercase tracking-wide text-primary">
+              Editando
+            </span>
+          )}
           {view.canEdit && (
             <Button
               variant="ghost"
@@ -260,17 +300,21 @@ export function PreservedInlineEventCard({
               aria-label={editing ? `Sair da edição de ${event.title}` : `Editar ${event.title}`}
               aria-pressed={editing}
               onClick={() => onToggleEdit?.(view.id)}
-              className={cn("h-11 w-11 rounded-full text-muted-foreground hover:text-foreground", editing && "bg-primary/10 text-primary")}
+              className={cn(
+                "h-11 w-11 rounded-full text-muted-foreground hover:text-foreground",
+                editing && "bg-primary/10 text-primary",
+              )}
             >
               <Settings aria-hidden className="h-5 w-5" />
             </Button>
           )}
         </div>
 
-        <h3
-          className="mt-1 flex items-start gap-2 font-display text-xl font-semibold leading-snug tracking-tight"
-        >
-          <GroupIcon aria-label={group.name} className={cn("mt-1 h-5 w-5 shrink-0", groupTextClass[view.groupId])} />
+        <h3 className="mt-1 flex items-start gap-2 font-display text-xl font-semibold leading-snug tracking-tight">
+          <GroupIcon
+            aria-label={group.name}
+            className={cn("mt-1 h-5 w-5 shrink-0", groupTextClass[view.groupId])}
+          />
           {editing ? (
             <Input
               aria-label="Título"
@@ -280,22 +324,32 @@ export function PreservedInlineEventCard({
               className="h-11 rounded-xl bg-background font-display text-xl font-semibold"
             />
           ) : (
-            <span className={cn(canceled && "line-through decoration-destructive/60 decoration-2")}>{view.title}</span>
+            <span className={cn(canceled && "line-through decoration-destructive/60 decoration-2")}>
+              {view.title}
+            </span>
           )}
         </h3>
-
 
         <div className="mt-2.5 space-y-1.5">
           <p className="flex items-start gap-2 text-sm font-semibold text-foreground/80">
             <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
             {editing ? (
-              <Input aria-label="Local" value={view.location} maxLength={120} onChange={(e) => patch({ location: e.target.value })} className="h-10 rounded-xl bg-background" />
+              <Input
+                aria-label="Local"
+                value={view.location}
+                maxLength={120}
+                onChange={(e) => patch({ location: e.target.value })}
+                className="h-10 rounded-xl bg-background"
+              />
             ) : (
               <span>{view.location}</span>
             )}
           </p>
           {editing ? (
-            <ContributionEditor value={view.contribution} onChange={(contribution) => patch({ contribution })} />
+            <ContributionEditor
+              value={view.contribution}
+              onChange={(contribution) => patch({ contribution })}
+            />
           ) : (
             !canceled && <ContributionLine event={view} />
           )}
@@ -306,7 +360,10 @@ export function PreservedInlineEventCard({
         {editing ? (
           <div className="animate-in fade-in slide-in-from-top-1 space-y-1.5 duration-200">
             <p className="text-sm font-bold text-foreground/80">Confirmações de presença</p>
-            <OpenClosedToggle value={view.confirmationsOpen !== false} onChange={(open) => patch({ confirmationsOpen: open })} />
+            <OpenClosedToggle
+              value={view.confirmationsOpen !== false}
+              onChange={(open) => patch({ confirmationsOpen: open })}
+            />
           </div>
         ) : canceled ? (
           <div className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-destructive/12 px-4 text-sm font-bold text-destructive">
@@ -331,7 +388,9 @@ export function PreservedInlineEventCard({
             )}
             {askingCancel && (
               <div className="animate-in fade-in slide-in-from-top-1 mt-0.5 rounded-xl bg-secondary p-3 duration-200">
-                <p className="text-sm font-semibold text-secondary-foreground">Quer mesmo cancelar sua presença?</p>
+                <p className="text-sm font-semibold text-secondary-foreground">
+                  Quer mesmo cancelar sua presença?
+                </p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <Button
                     type="button"
@@ -397,20 +456,34 @@ export function PreservedInlineEventCard({
                   <Users aria-hidden className="h-4 w-4 text-muted-foreground" />
                   Confirmados · {countLabel(confirmedPeople.length, view.capacity)}
                 </span>
-                <ChevronDown aria-hidden className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", peopleOpen && "rotate-180")} />
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    "h-4 w-4 text-muted-foreground transition-transform duration-200",
+                    peopleOpen && "rotate-180",
+                  )}
+                />
               </Button>
               {peopleOpen && (
                 <div className="animate-in fade-in slide-in-from-top-1 px-5 pb-4 duration-200">
-                  <p className="mb-3 text-sm font-semibold text-foreground/80">{confirmedPeople.length} {confirmedPeople.length === 1 ? "pessoa confirmada" : "pessoas confirmadas"}
+                  <p className="mb-3 text-sm font-semibold text-foreground/80">
+                    {confirmedPeople.length}{" "}
+                    {confirmedPeople.length === 1 ? "pessoa confirmada" : "pessoas confirmadas"}
                     {view.capacity != null && ` · limite de ${view.capacity}`}
                   </p>
-                  <PeopleList people={confirmedPeople.filter((person) => !person.newcomer)} onSelect={setSelectedPerson} />
+                  <PeopleList
+                    people={confirmedPeople.filter((person) => !person.newcomer)}
+                    onSelect={setSelectedPerson}
+                  />
                   {view.canViewNewcomers && confirmedPeople.some((person) => person.newcomer) && (
                     <div className="mt-4 border-t border-border/70 pt-3">
                       <p className="mb-3 text-sm font-bold text-foreground/80">
                         Novatos · {confirmedPeople.filter((person) => person.newcomer).length}
                       </p>
-                      <PeopleList people={confirmedPeople.filter((person) => person.newcomer)} onSelect={setSelectedPerson} />
+                      <PeopleList
+                        people={confirmedPeople.filter((person) => person.newcomer)}
+                        onSelect={setSelectedPerson}
+                      />
                     </div>
                   )}
                 </div>
@@ -436,7 +509,10 @@ export function PreservedInlineEventCard({
             <ul className="space-y-1.5">
               {view.guidance.map((item) => (
                 <li key={item} className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                  <span
+                    aria-hidden
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60"
+                  />
                   {item}
                 </li>
               ))}
@@ -458,19 +534,30 @@ export function PreservedInlineEventCard({
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => setSelectedPerson({ ...contact, initials: initials(contact.name) })}
+                  onClick={() =>
+                    setSelectedPerson({ ...contact, initials: initials(contact.name) })
+                  }
                   className="tap-target h-auto w-full justify-start gap-3 rounded-xl p-1 text-left hover:bg-secondary/60"
                   aria-label={`Abrir perfil de ${contact.name}`}
                 >
                   {contact.photo === "lucia" ? (
-                    <img src={luciaPhoto} alt="" loading="lazy" width={512} height={512} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                    <img
+                      src={luciaPhoto}
+                      alt=""
+                      loading="lazy"
+                      width={512}
+                      height={512}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover"
+                    />
                   ) : (
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">
                       {initials(contact.name)}
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-foreground">{contact.name}</span>
+                    <span className="block truncate text-sm font-bold text-foreground">
+                      {contact.name}
+                    </span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {contact.role} · {contact.phone}
                     </span>
@@ -484,28 +571,48 @@ export function PreservedInlineEventCard({
 
       {editing ? (
         <div className="animate-in fade-in slide-in-from-top-1 space-y-2 border-t border-border/70 px-5 py-4 duration-200">
-          <Button type="button" variant="ghost" onClick={() => setSettingsOpen(true)} className="h-11 w-full gap-2 rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setSettingsOpen(true)}
+            className="h-11 w-full gap-2 rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+          >
             <SlidersHorizontal aria-hidden className="h-4 w-4" /> Mais configurações
           </Button>
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="ghost" onClick={() => onCancelEdit?.()} className="h-11 rounded-xl font-bold">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => onCancelEdit?.()}
+              className="h-11 rounded-xl font-bold"
+            >
               Cancelar
             </Button>
             <Button
               type="button"
               disabled={!draft.title.trim() || !draft.location.trim()}
-              onClick={() => onSave?.({ ...draft, title: draft.title.trim(), location: draft.location.trim() })}
+              onClick={() =>
+                onSave?.({ ...draft, title: draft.title.trim(), location: draft.location.trim() })
+              }
               className="h-11 rounded-xl font-bold"
             >
               Salvar alterações
             </Button>
           </div>
-          <EventSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} draft={draft} onChange={patch} />
+          <EventSettingsSheet
+            open={settingsOpen}
+            onOpenChange={setSettingsOpen}
+            draft={draft}
+            onChange={patch}
+          />
         </div>
       ) : (
         <div className={cn((view.guidance || view.contacts) && "h-1")} />
       )}
-      <PersonProfileSheet person={selectedPerson} onOpenChange={(open) => !open && setSelectedPerson(null)} />
+      <PersonProfileSheet
+        person={selectedPerson}
+        onOpenChange={(open) => !open && setSelectedPerson(null)}
+      />
     </article>
   );
 }
@@ -529,9 +636,19 @@ function PeopleList({
             aria-label={`Abrir perfil de ${person.name}`}
           >
             {person.photo === "lucia" ? (
-              <img src={luciaPhoto} alt="" loading="lazy" width={512} height={512} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+              <img
+                src={luciaPhoto}
+                alt=""
+                loading="lazy"
+                width={512}
+                height={512}
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
             ) : (
-              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">
+              <span
+                aria-hidden
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground"
+              >
                 {person.initials}
               </span>
             )}
@@ -556,10 +673,17 @@ function ContributionEditor({
       <Select
         value={value.kind}
         onValueChange={(kind) =>
-          onChange(kind === "valor" ? { kind: "valor", label: value.kind === "valor" ? value.label : "" } : { kind: kind as "gratuito" | "voluntario" })
+          onChange(
+            kind === "valor"
+              ? { kind: "valor", label: value.kind === "valor" ? value.label : "" }
+              : { kind: kind as "gratuito" | "voluntario" },
+          )
         }
       >
-        <SelectTrigger aria-label="Contribuição" className="h-10 w-auto min-w-36 rounded-xl bg-background text-sm font-semibold">
+        <SelectTrigger
+          aria-label="Contribuição"
+          className="h-10 w-auto min-w-36 rounded-xl bg-background text-sm font-semibold"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
