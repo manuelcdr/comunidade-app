@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 // PAGES_BASE gera a prévia estática do GitHub Pages (ex.: "/comunidade-app/").
-const pagesBase = process.env.PAGES_BASE;
+const pagesBase = process.env["PAGES_BASE"];
 
 export default defineConfig(({ command }) => ({
   base: pagesBase ?? "/",
