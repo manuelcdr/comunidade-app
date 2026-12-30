@@ -26,8 +26,8 @@ import {
   UtensilsCrossed,
   Users,
 } from "lucide-react";
-import type { GroupId, CommunityEvent } from "@/data/community";
-import { groups, presenceState } from "@/data/community";
+import type { GroupId, CommunityEvent } from "@/components/preserved/legacy-community";
+import { groups, presenceState } from "@/components/preserved/legacy-community";
 import { fromSpParts, spParts } from "@/lib/sp-date";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,10 +38,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { OpenClosedToggle } from "@/components/OpenClosedToggle";
-import { EventSettingsSheet } from "@/components/EventSettingsSheet";
+import { EventSettingsSheet } from "@/components/preserved/EventSettingsSheet";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { PersonProfileSheet, type PersonProfile } from "@/components/PersonProfileSheet";
+import {
+  PersonProfileSheet,
+  type PersonProfile,
+} from "@/components/preserved/LegacyPersonProfileSheet";
 import luciaPhoto from "@/assets/participant-lucia.jpg";
 import breadCover from "@/assets/event-bread-workshop.jpg";
 import musicCover from "@/assets/event-youth-music.jpg";

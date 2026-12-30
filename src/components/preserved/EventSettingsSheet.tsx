@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
-import type { CommunityEvent, GroupId } from "@/data/community";
-import { groups } from "@/data/community";
+import type { CommunityEvent, GroupId } from "@/components/preserved/legacy-community";
+import { groups } from "@/components/preserved/legacy-community";
 import { fromSpParts, spParts } from "@/lib/sp-date";
 import { Button } from "@/components/ui/button";
 import {

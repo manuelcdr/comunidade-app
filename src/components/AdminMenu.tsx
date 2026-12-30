@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Settings } from "lucide-react";
-import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,11 +12,10 @@ import {
 export interface AdminMenuItem {
   label: string;
   icon: LucideIcon;
-  /** Omit to show the "in preparation" notice. */
-  onSelect?: () => void;
+  onSelect: () => void;
+  /** Removes or interrupts something: shown apart, in red. */
+  danger?: boolean;
 }
-
-export const notReady = () => toast("Funcionalidade em preparação");
 
 /** Discreet top-right gear that opens an overlay menu of admin actions. */
 export function AdminMenu({ label, items }: { label: string; items: AdminMenuItem[] }) {
@@ -39,13 +38,19 @@ export function AdminMenu({ label, items }: { label: string; items: AdminMenuIte
         collisionPadding={12}
         className="z-[60] min-w-52 rounded-xl border-border p-1 shadow-md"
       >
-        {items.map(({ label: itemLabel, icon: Icon, onSelect }) => (
+        {items.map(({ label: itemLabel, icon: Icon, onSelect, danger }) => (
           <DropdownMenuItem
             key={itemLabel}
-            onSelect={onSelect ?? notReady}
-            className="min-h-11 gap-3 rounded-lg px-3 text-sm font-semibold focus:bg-secondary focus:text-foreground"
+            onSelect={onSelect}
+            className={cn(
+              "min-h-11 gap-3 rounded-lg px-3 text-sm font-semibold focus:bg-secondary focus:text-foreground",
+              danger && "text-destructive focus:text-destructive",
+            )}
           >
-            <Icon aria-hidden className="h-4 w-4 text-muted-foreground" />
+            <Icon
+              aria-hidden
+              className={cn("h-4 w-4", danger ? "text-destructive" : "text-muted-foreground")}
+            />
             {itemLabel}
           </DropdownMenuItem>
         ))}

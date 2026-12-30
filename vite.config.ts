@@ -18,7 +18,12 @@ export default defineConfig(({ command }) => ({
       server: { entry: "server" },
       ...(pagesBase && {
         prerender: { enabled: true, crawlLinks: false },
-        pages: [{ path: "/" }, { path: "/comunidade" }, { path: "/design-system" }],
+        pages: [
+          { path: "/" },
+          { path: "/comunidade" },
+          { path: "/comparar" },
+          { path: "/design-system" },
+        ],
       }),
     }),
     // Gera o Worker da Cloudflare no build.

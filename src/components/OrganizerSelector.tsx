@@ -1,29 +1,12 @@
 import { useState } from "react";
-import { ArrowLeft, Check, RotateCcw, Search, UserPlus, X } from "lucide-react";
-import type { EventContact } from "@/data/community";
-import { normalizeName, peopleDirectory, personKey } from "@/data/organizers";
-import luciaPhoto from "@/assets/participant-lucia.jpg";
+import { ArrowLeft, RotateCcw, Search, UserPlus, X } from "lucide-react";
+import type { EventContact, Person } from "@/data/community";
+import { PersonAvatar } from "@/components/PersonAvatar";
+import { CheckMark, Confirm, SheetFooter } from "@/components/sheet-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
-
-const initialsOf = (person: EventContact) =>
-  peopleDirectory.find((other) => personKey(other) === personKey(person))?.initials ??
-  person.name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("");
+import { useApp } from "@/lib/app-store";
+import { personKey, searchPeople, toContact } from "@/lib/people";
 
 /** Compact summary shown inside the event form. */
 export function OrganizerSelector({
@@ -31,14 +14,15 @@ export function OrganizerSelector({
   onChange,
   defaults,
   personalized,
-  editing,
+  suggestionLabel,
   onOpenPicker,
 }: {
   selected: EventContact[];
   onChange: (contacts: EventContact[], personalized: boolean) => void;
   defaults: EventContact[];
   personalized: boolean;
-  editing: boolean;
+  /** "Usar os responsáveis do grupo", "Usar os do modelo"… */
+  suggestionLabel: string;
   onOpenPicker: () => void;
 }) {
   const [restoreOpen, setRestoreOpen] = useState(false);
@@ -60,20 +44,7 @@ export function OrganizerSelector({
               key={personKey(person)}
               className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-secondary py-0.5 pl-1 text-sm text-secondary-foreground"
             >
-              {person.photo ? (
-                <img
-                  src={luciaPhoto}
-                  alt=""
-                  className="h-6 w-6 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span
-                  aria-hidden
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-card text-[10px] font-bold"
-                >
-                  {initialsOf(person)}
-                </span>
-              )}
+              <PersonAvatar person={person} size="xs" className={person.photo ? "" : "bg-card"} />
               <span className="min-w-0 truncate">{person.name}</span>
               <Button
                 type="button"
@@ -115,23 +86,21 @@ export function OrganizerSelector({
           }}
         >
           <RotateCcw className="h-4 w-4 shrink-0" />
-          Usar organizadores do modelo
+          {suggestionLabel}
         </Button>
       )}
-      <AlertDialog open={restoreOpen} onOpenChange={setRestoreOpen}>
-        <AlertDialogContent className="max-w-sm rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Substituir organizadores?</AlertDialogTitle>
-            <AlertDialogDescription>
-              A seleção atual será substituída pelos organizadores sugeridos no modelo.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Manter seleção</AlertDialogCancel>
-            <AlertDialogAction onClick={restore}>Usar organizadores do modelo</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Confirm
+        open={restoreOpen}
+        title="Trocar os organizadores?"
+        body="A seleção atual será substituída pelos sugeridos."
+        action="Trocar"
+        keep="Manter seleção"
+        onCancel={() => setRestoreOpen(false)}
+        onConfirm={() => {
+          setRestoreOpen(false);
+          restore();
+        }}
+      />
     </section>
   );
 }
@@ -141,24 +110,29 @@ export function OrganizerPicker({
   selected,
   onChange,
   onDone,
+  onBack = onDone,
   title = "Selecionar organizadores",
   subtitle,
-  people = peopleDirectory,
+  people,
   backLabel = "Voltar ao formulário",
   emptyText = "Nenhuma pessoa encontrada.",
 }: {
   selected: EventContact[];
   onChange: (contacts: EventContact[], personalized: boolean) => void;
   onDone: () => void;
+  /** Leaves without applying; by default the arrow does the same as "Concluir". */
+  onBack?: () => void;
   title?: string;
   subtitle?: string;
-  people?: typeof peopleDirectory;
+  /** Who may be chosen; every active person by default. */
+  people?: Person[];
   backLabel?: string;
   emptyText?: string;
 }) {
   const [search, setSearch] = useState("");
-  const results = people.filter((person) =>
-    normalizeName(person.name).includes(normalizeName(search)),
+  const directory = useApp().people;
+  const results = searchPeople(people ?? directory.filter((p) => p.active), search).sort((a, b) =>
+    a.name.localeCompare(b.name, "pt-BR"),
   );
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
@@ -169,7 +143,7 @@ export function OrganizerPicker({
           size="icon"
           className="h-11 w-11 shrink-0"
           aria-label={backLabel}
-          onClick={onDone}
+          onClick={onBack}
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
@@ -191,11 +165,11 @@ export function OrganizerPicker({
           aria-hidden
         />
         <Input
-          aria-label="Buscar pessoa por nome"
-          placeholder="Buscar pessoa por nome"
+          aria-label="Buscar por nome ou telefone"
+          placeholder="Buscar por nome ou telefone"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-11 rounded-xl bg-card pl-9"
+          className="h-11 rounded-xl bg-card pl-9 text-base md:text-base"
         />
       </div>
       <p className="sr-only" role="status">
@@ -225,46 +199,28 @@ export function OrganizerPicker({
                 onChange(
                   checked
                     ? selected.filter((other) => personKey(other) !== personKey(person))
-                    : [...selected, { ...person }],
+                    : [...selected, toContact(person)],
                   true,
                 )
               }
             >
-              {person.photo ? (
-                <img
-                  src={luciaPhoto}
-                  alt=""
-                  className="h-10 w-10 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground"
-                  aria-hidden
-                >
-                  {person.initials}
-                </span>
-              )}
+              <PersonAvatar person={person} />
               <span className="min-w-0 flex-1 whitespace-normal">
                 <span className="block text-sm font-semibold">{person.name}</span>
                 <span className="block text-xs font-normal text-muted-foreground">
                   {person.role}
                 </span>
               </span>
-              <span
-                className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 ${checked ? "border-primary bg-primary text-selection-mark" : "border-selection-border bg-selection-surface"}`}
-                aria-hidden
-              >
-                {checked && <Check className="h-4 w-4" strokeWidth={3} />}
-              </span>
+              <CheckMark on={checked} />
             </Button>
           );
         })}
       </div>
-      <div className="shrink-0 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_12px_-10px_hsl(0_0%_0%/0.25)]">
+      <SheetFooter>
         <Button type="button" className="h-11 w-full rounded-xl font-bold" onClick={onDone}>
           Concluir ({selected.length})
         </Button>
-      </div>
+      </SheetFooter>
     </div>
   );
 }

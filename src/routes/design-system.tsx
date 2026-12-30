@@ -15,11 +15,15 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminMenu } from "@/components/AdminMenu";
-import { EventCard } from "@/components/EventCard";
+import { EventCard, type EventChange } from "@/components/EventCard";
 import { EventFormSheet } from "@/components/EventFormSheet";
-import { PersonProfileSheet, type PersonProfile } from "@/components/PersonProfileSheet";
-import { seedEvents, type GroupId } from "@/data/community";
-import { seedGroups } from "@/lib/group-store";
+import { ControlsFields } from "@/components/ControlsFields";
+import { PersonAvatar } from "@/components/PersonAvatar";
+import { FilterChips } from "@/components/PeopleSheet";
+import { OptionCard, SwitchRow } from "@/components/sheet-parts";
+import { COMMUNITY, defaultControls, type GroupId } from "@/data/community";
+import { appStore, useApp } from "@/lib/app-store";
+import { ui } from "@/lib/ui-store";
 import { GroupCard } from "@/components/GroupCard";
 import { GroupSheet } from "@/components/GroupSheet";
 import { AppHeader } from "@/components/AppHeader";
@@ -85,6 +89,7 @@ const sections = [
   ["movimento", "Movimento"],
   ["pessoas", "Pessoas"],
   ["formularios", "Formulários"],
+  ["escolhas", "Escolhas"],
   ["cards", "Cards"],
   ["grupos", "Grupos"],
   ["gavetas", "Gavetas"],
@@ -294,29 +299,25 @@ const radii = [
   ["Canto redondo", "rounded-full", "rounded-full", "Avatares, chips, menu inferior"],
 ] as const;
 
-const lucia: PersonProfile = {
-  name: "Lúcia Andrade",
-  initials: "LA",
-  phone: "(11) 98877-2210",
-  role: "Responsável pelo Acolhimento",
-  photo: "lucia",
-};
-const noPhoto: PersonProfile = {
-  name: "Rafael Moreira",
-  initials: "RM",
-  phone: "(11) 97766-1122",
-  role: "Coral",
-};
-
 function DesignSystemPage() {
-  const [profile, setProfile] = useState<PersonProfile | null>(null);
+  const { events, groups, people, ready, settings } = useApp();
+  const [controls, setControls] = useState({ ...defaultControls, guests: true });
+  const [option, setOption] = useState<"a" | "b">("a");
+  const [several, setSeveral] = useState(true);
+  const [filter, setFilter] = useState<"all" | "powered">("all");
   const [formOpen, setFormOpen] = useState(false);
   const [group, setGroup] = useState<GroupId | null>(null);
   const [checked, setChecked] = useState(true);
   const [unchecked, setUnchecked] = useState(false);
-  const sampleOpen = seedEvents.find((e) => e.cover) ?? seedEvents[0]!;
-  const sampleCompact =
-    seedEvents.find((e) => !e.cover && e.id !== sampleOpen.id) ?? seedEvents[1]!;
+  const lucia = people.find((p) => p.photo) ?? people[0]!;
+  const noPhoto = people.find((p) => !p.photo) ?? people[0]!;
+  const samples = ready
+    ? [events.find((e) => e.cover), events.find((e) => !e.cover && e.capacity)].filter(
+        (e) => e !== undefined,
+      )
+    : [];
+  const changeSample = (id: string) => (change: EventChange) => appStore.changeEvent(id, change);
+  const powered = Object.values(groups).find((g) => g.accesses.length > 0);
 
   return (
     <div className="min-h-screen">
@@ -383,9 +384,9 @@ function DesignSystemPage() {
                 <AdminMenu
                   label="Exemplo de gestão"
                   items={[
-                    { label: "Editar encontro", icon: Pencil },
-                    { label: "Copiar encontro", icon: Copy },
-                    { label: "Gerenciar presença", icon: Users },
+                    { label: "Editar encontro", icon: Pencil, onSelect: () => {} },
+                    { label: "Copiar encontro", icon: Copy, onSelect: () => {} },
+                    { label: "Presença", icon: Users, onSelect: () => {} },
                   ]}
                 />
               </div>
@@ -397,7 +398,7 @@ function DesignSystemPage() {
             name="Menu contextual"
             code="AdminMenu · itens"
             use="Lista curta de ações que abre sobreposta, próxima da engrenagem."
-            rule="Não desloca a tela. Fecha ao escolher, tocar fora ou Esc. Um menu aberto por vez. Itens com ícone 16px, texto 14px, altura mínima 44px. Ações ainda não disponíveis avisam “Funcionalidade em preparação”. Opções sem permissão ficam ocultas; sem nenhuma opção, a engrenagem some."
+            rule="Não desloca a tela. Fecha ao escolher, tocar fora ou Esc. Um menu aberto por vez. Itens com ícone 16px, texto 14px, altura mínima 44px. Ação sem volta fica por último, em vermelho. Opções sem permissão ficam ocultas; sem nenhuma opção, a engrenagem some."
           />
           <Spec
             name="Separação entre participar e administrar"
@@ -405,6 +406,16 @@ function DesignSystemPage() {
             use="Ações de membro (confirmar presença, participar, WhatsApp) ficam visíveis no corpo; gestão fica só na engrenagem."
             rule="Ser responsável ou organizador de um encontro não dá permissão de editar."
           />
+          <Spec
+            name="Escudo de acessos"
+            code="GroupIcon · shield"
+            use="Marca os grupos que dão acessos aos participantes, com a frase “Dá acesso a…” no card."
+            rule="Só quem administra grupos e acessos vê o escudo e a frase. Para as outras pessoas, o grupo é igual a qualquer outro."
+          >
+            {powered && (
+              <GroupCard group={powered} seeAccesses onOpen={() => setGroup(powered.id)} />
+            )}
+          </Spec>
         </Section>
 
         <Section
@@ -643,11 +654,14 @@ function DesignSystemPage() {
             rule="Redondo, 40px; sem foto mostra iniciais em fundo areia."
           >
             <div className="flex items-center gap-3">
-              <button onClick={() => setProfile(lucia)} aria-label="Abrir perfil de Lúcia">
+              <button
+                onClick={() => ui.openPerson({ personId: lucia.personId })}
+                aria-label="Abrir perfil de Lúcia"
+              >
                 <img src={luciaPhoto} alt="" className="h-10 w-10 rounded-full object-cover" />
               </button>
               <button
-                onClick={() => setProfile(noPhoto)}
+                onClick={() => ui.openPerson({ personId: noPhoto.personId })}
                 aria-label="Abrir perfil de Rafael"
                 className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground"
               >
@@ -745,6 +759,91 @@ function DesignSystemPage() {
         </Section>
 
         <Section
+          id="escolhas"
+          title="Escolhas"
+          intro="Um padrão para cada tipo de escolha, igual em todos os formulários."
+        >
+          <Spec
+            name="Cartão de opção"
+            code="OptionCard"
+            use="Escolher entre alternativas que precisam de explicação."
+            rule="Círculo para uma só escolha, quadrado para várias. Título curto e uma frase de ajuda."
+          >
+            <div className="space-y-2" role="radiogroup" aria-label="Exemplo de escolha única">
+              <OptionCard
+                on={option === "a"}
+                title="Aberta"
+                help="Qualquer pessoa pode entrar ou sair."
+                onSelect={() => setOption("a")}
+              />
+              <OptionCard
+                on={option === "b"}
+                title="Gerenciada"
+                help="Quem administra escolhe os participantes."
+                onSelect={() => setOption("b")}
+              />
+            </div>
+            <div className="mt-3">
+              <OptionCard
+                multiple
+                on={several}
+                title="Ver todos os encontros"
+                help="Exemplo de escolha múltipla."
+                onSelect={() => setSeveral(!several)}
+              />
+            </div>
+          </Spec>
+          <Spec
+            name="Ligar e desligar"
+            code="SwitchRow"
+            use="Recursos com só dois estados."
+            rule="A linha inteira é tocável. O valor vem preenchido pelo nível acima e pode ser mudado."
+          >
+            <SwitchRow
+              title="Convidados"
+              help="Quem confirma pode levar alguém de fora."
+              checked={controls.guests}
+              onChange={(guests) => setControls({ ...controls, guests })}
+            />
+          </Spec>
+          <Spec
+            name="Controles do encontro"
+            code="ControlsFields"
+            use="O mesmo bloco na comunidade, no grupo e no encontro."
+            rule="Comunidade preenche o grupo novo, que preenche o encontro novo. Mudar um padrão nunca altera o que já existe."
+          >
+            <ControlsFields value={controls} modules={settings.modules} onChange={setControls} />
+          </Spec>
+          <Spec
+            name="Filtros"
+            code="FilterChips"
+            use="Reduzir uma lista por uma única característica."
+            rule="Some quando não há o que filtrar."
+          >
+            <FilterChips
+              label="Exemplo de filtros"
+              options={[
+                ["all", "Todos"],
+                ["powered", "Com acessos"],
+              ]}
+              value={filter}
+              onChange={setFilter}
+            />
+          </Spec>
+          <Spec
+            name="Avatar"
+            code="PersonAvatar"
+            use="Foto da pessoa ou suas iniciais."
+            rule="O nome fica sempre ao lado: a foto sozinha não identifica ninguém."
+          >
+            <div className="flex items-center gap-3">
+              <PersonAvatar person={lucia} />
+              <PersonAvatar person={noPhoto} />
+            </div>
+          </Spec>
+        </Section>
+
+        <Section
           id="cards"
           title="Cards"
           intro="Componentes reais da timeline, com dados fictícios."
@@ -754,23 +853,27 @@ function DesignSystemPage() {
             code="EventCard · cover"
             use="Encontros com imagem: capa na largura total, altura pela proporção da imagem."
           />
-          <EventCard
-            event={sampleOpen}
-            onConfirm={() => {}}
-            onCancel={() => {}}
-            onEdit={() => setFormOpen(true)}
-          />
+          {samples[0] && <EventCard event={samples[0]} onChange={changeSample(samples[0].id)} />}
           <Spec
             name="Card de encontro compacto"
             code="EventCard"
             use="Encontros sem capa não reservam espaço para imagem."
           />
-          <EventCard
-            event={sampleCompact}
-            onConfirm={() => {}}
-            onCancel={() => {}}
-            onEdit={() => setFormOpen(true)}
-          />
+          {samples[1] && <EventCard event={samples[1]} onChange={changeSample(samples[1].id)} />}
+          <Spec
+            name="Cancelar presença"
+            code="ConfirmedButton"
+            use="Dois jeitos em teste: segurar por 1 segundo ou tocar e confirmar."
+            rule="A agenda usa um só. A escolha é feita na página de comparação."
+          >
+            <Button
+              asChild
+              variant="ghost"
+              className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+            >
+              <Link to="/comparar">Abrir comparação</Link>
+            </Button>
+          </Spec>
         </Section>
 
         <Section
@@ -791,23 +894,19 @@ function DesignSystemPage() {
             use="Item da lista: ícone na cor do grupo, nome e “Você participa”."
             rule="Sem descrição nem ações; toda a área abre o perfil do grupo."
           />
-          <GroupCard group={seedGroups.coral} participates={true} onOpen={(g) => setGroup(g.id)} />
-          <GroupCard
-            group={seedGroups.jovens}
-            participates={false}
-            onOpen={(g) => setGroup(g.id)}
-          />
+          {groups["coral"] && (
+            <GroupCard group={groups["coral"]} participates onOpen={(g) => setGroup(g.id)} />
+          )}
+          {groups["jovens"] && (
+            <GroupCard group={groups["jovens"]} onOpen={(g) => setGroup(g.id)} />
+          )}
           <Spec
             name="Toda a comunidade"
             code="GroupCard · comunidade"
             use="Apresentação geral, separada da busca por grupos."
             rule="Não oferece entrada ou saída."
           />
-          <GroupCard
-            group={seedGroups.comunidade}
-            participates={false}
-            onOpen={(g) => setGroup(g.id)}
-          />
+          <GroupCard group={groups[COMMUNITY]!} onOpen={(g) => setGroup(g.id)} />
           <Spec
             name="Apresentação do grupo"
             code="GroupSheet"
@@ -829,7 +928,7 @@ function DesignSystemPage() {
           >
             <Button
               variant="ghost"
-              onClick={() => setProfile(lucia)}
+              onClick={() => ui.openPerson({ personId: lucia.personId })}
               className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
             >
               Abrir exemplo
@@ -852,8 +951,7 @@ function DesignSystemPage() {
         </Section>
       </main>
 
-      <PersonProfileSheet person={profile} onOpenChange={(open) => !open && setProfile(null)} />
-      <GroupSheet groupId={group} onClose={() => setGroup(null)} />
+      <GroupSheet groupId={group} onClose={() => setGroup(null)} onOpenGroup={setGroup} />
       {formOpen && <EventFormSheet onClose={() => setFormOpen(false)} onSave={() => {}} />}
     </div>
   );

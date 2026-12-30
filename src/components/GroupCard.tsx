@@ -1,6 +1,8 @@
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Shield } from "lucide-react";
+import { COMMUNITY } from "@/data/community";
 import type { GroupState } from "@/lib/group-rules";
-import { colorSolid } from "@/lib/group-presentation";
+import { accessTexts, colorSolid, listText } from "@/lib/group-presentation";
+import { useWords } from "@/lib/app-store";
 import { SymbolGlyph } from "@/components/SymbolGlyph";
 import { Button } from "@/components/ui/button";
 
@@ -8,9 +10,12 @@ import { Button } from "@/components/ui/button";
 export function GroupIcon({
   group,
   size = "md",
+  shield,
 }: {
   group: Pick<GroupState, "icon" | "color">;
   size?: "sm" | "md" | "lg";
+  /** Marks a group that gives accesses. Shown only to whoever controls them. */
+  shield?: boolean;
 }) {
   const box =
     size === "lg"
@@ -27,9 +32,16 @@ export function GroupIcon({
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center ${box} ${colorSolid[group.color]}`}
+      className={`relative grid shrink-0 place-items-center ${box} ${colorSolid[group.color]}`}
     >
       <SymbolGlyph symbol={group.icon} className={glyph} />
+      {shield && (
+        <span
+          className={`absolute grid place-items-center rounded-full bg-foreground text-background ring-2 ring-card ${size === "lg" ? "-bottom-1.5 -right-1.5 h-8 w-8" : "-bottom-1 -right-1 h-5 w-5"}`}
+        >
+          <Shield className={size === "lg" ? "!size-4.5" : "!size-3"} strokeWidth={2.5} />
+        </span>
+      )}
     </span>
   );
 }
@@ -37,12 +49,17 @@ export function GroupIcon({
 export function GroupCard({
   group,
   participates,
+  seeAccesses,
   onOpen,
 }: {
   group: GroupState;
   participates?: boolean;
+  /** The person controls accesses, so groups that give them are marked. */
+  seeAccesses?: boolean;
   onOpen: (group: GroupState) => void;
 }) {
+  const texts = accessTexts(useWords());
+  const powered = Boolean(seeAccesses && group.accesses.length);
   return (
     <Button
       type="button"
@@ -52,12 +69,17 @@ export function GroupCard({
       aria-haspopup="dialog"
       className="tap-target h-auto min-h-16 w-full justify-start gap-3 whitespace-normal rounded-2xl border border-border/80 bg-card px-4 py-3 text-left shadow-sm hover:bg-card hover:ring-1 hover:ring-border focus-visible:ring-2"
     >
-      <GroupIcon group={group} />
+      <GroupIcon group={group} shield={powered} />
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-extrabold leading-tight text-foreground">
           {group.name}
         </span>
-        {participates && group.id !== "comunidade" && (
+        {powered && (
+          <span className="mt-0.5 block text-sm font-semibold leading-snug text-foreground/80">
+            Dá acesso a: {listText(group.accesses.map((key) => texts[key].short))}
+          </span>
+        )}
+        {participates && group.id !== COMMUNITY && (
           <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-accent">
             <Check aria-hidden className="!size-3.5" />
             Você participa

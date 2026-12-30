@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { CalendarPlus, Copy, Pencil, Plus, Trash2 } from "lucide-react";
-import { member } from "@/data/community";
-import { useGroupStore } from "@/lib/group-store";
-import { colorSolid } from "@/lib/group-presentation";
-import type { EventTemplate } from "@/lib/event-templates";
-import { SymbolGlyph } from "@/components/SymbolGlyph";
+import { COMMUNITY } from "@/data/community";
 import { AdminMenu } from "@/components/AdminMenu";
+import { Confirm } from "@/components/sheet-parts";
+import { SymbolGlyph } from "@/components/SymbolGlyph";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -14,21 +12,16 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { permissionsFor, useRules, useWords } from "@/lib/app-store";
+import type { EventTemplate } from "@/lib/event-templates";
+import { colorSolid } from "@/lib/group-presentation";
 import { cn } from "@/lib/utils";
 
 /** Management area for community-wide event templates. */
 export function TemplatesSheet({
   templates,
+  canUse,
+  canManage,
   onClose,
   onUse,
   onNew,
@@ -37,6 +30,8 @@ export function TemplatesSheet({
   onDelete,
 }: {
   templates: EventTemplate[];
+  canUse: boolean;
+  canManage: boolean;
   onClose: () => void;
   onUse: (t: EventTemplate) => void;
   onNew: () => void;
@@ -44,7 +39,8 @@ export function TemplatesSheet({
   onCopy: (t: EventTemplate) => void;
   onDelete: (id: string) => void;
 }) {
-  const groups = useGroupStore().groups;
+  const ctx = useRules();
+  const w = useWords();
   const [deleting, setDeleting] = useState<EventTemplate | null>(null);
   return (
     <>
@@ -55,15 +51,13 @@ export function TemplatesSheet({
         }}
       >
         <DrawerContent className="mx-auto max-h-[94dvh] max-w-xl">
-          <DrawerHeader className="flex items-center justify-between gap-3 px-5 text-left">
-            <div>
-              <DrawerTitle className="font-display text-2xl font-semibold">
-                Modelos de encontro
-              </DrawerTitle>
-              <DrawerDescription>
-                Configurações iniciais para começar um encontro.
-              </DrawerDescription>
-            </div>
+          <DrawerHeader className="px-5 text-left">
+            <DrawerTitle className="font-display text-2xl font-semibold">
+              Modelos de {w.one}
+            </DrawerTitle>
+            <DrawerDescription>
+              Configurações iniciais para começar {w.um} {w.one}.
+            </DrawerDescription>
           </DrawerHeader>
           <div
             className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
@@ -73,7 +67,11 @@ export function TemplatesSheet({
               <p className="py-6 text-center text-sm text-muted-foreground">Nenhum modelo ainda.</p>
             )}
             {templates.map((t) => {
-              const fallback = groups[t.audience[0] ?? "comunidade"];
+              const fallback = ctx.groups[t.audience[0] ?? COMMUNITY] ?? ctx.groups[COMMUNITY]!;
+              // Private groups are never named to whoever does not know them.
+              const audience = t.audience.flatMap((id) =>
+                ctx.groups[id] && permissionsFor(ctx, id).canSee ? [ctx.groups[id].name] : [],
+              );
               return (
                 <article key={t.id} className="rounded-2xl border border-border/80 bg-card p-4">
                   <div className="flex items-start gap-3">
@@ -88,23 +86,26 @@ export function TemplatesSheet({
                     <div className="min-w-0 flex-1">
                       <h3 className="font-display text-lg font-semibold leading-snug">{t.title}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {[t.time, t.location, t.audience.map((g) => groups[g].name).join(", ")]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {[t.time, t.location, audience.join(", ")].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    {member.canManageTemplates && (
+                    {canManage && (
                       <AdminMenu
                         label={`Gerenciar modelo ${t.title}`}
                         items={[
                           { label: "Editar modelo", icon: Pencil, onSelect: () => onEdit(t) },
                           { label: "Copiar modelo", icon: Copy, onSelect: () => onCopy(t) },
-                          { label: "Excluir modelo", icon: Trash2, onSelect: () => setDeleting(t) },
+                          {
+                            label: "Excluir modelo",
+                            icon: Trash2,
+                            danger: true,
+                            onSelect: () => setDeleting(t),
+                          },
                         ]}
                       />
                     )}
                   </div>
-                  {member.canUseTemplates && (
+                  {canUse && (
                     <Button
                       type="button"
                       variant="secondary"
@@ -112,13 +113,13 @@ export function TemplatesSheet({
                       onClick={() => onUse(t)}
                     >
                       <CalendarPlus className="h-4 w-4" aria-hidden />
-                      Criar encontro com este modelo
+                      Usar este modelo
                     </Button>
                   )}
                 </article>
               );
             })}
-            {member.canManageTemplates && (
+            {canManage && (
               <Button
                 type="button"
                 variant="ghost"
@@ -132,32 +133,19 @@ export function TemplatesSheet({
           </div>
         </DrawerContent>
       </Drawer>
-      <AlertDialog
+      <Confirm
         open={Boolean(deleting)}
-        onOpenChange={(open) => {
-          if (!open) setDeleting(null);
+        title="Excluir modelo?"
+        body={`${w.O}s ${w.many} já criad${w.o}s com “${deleting?.title ?? ""}” não mudam.`}
+        action="Excluir"
+        keep="Manter modelo"
+        danger
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) onDelete(deleting.id);
+          setDeleting(null);
         }}
-      >
-        <AlertDialogContent className="max-w-sm rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir modelo?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Encontros já criados com “{deleting?.title}” não serão alterados.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Manter modelo</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (deleting) onDelete(deleting.id);
-                setDeleting(null);
-              }}
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      />
     </>
   );
 }

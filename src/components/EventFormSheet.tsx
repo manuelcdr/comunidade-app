@@ -1,23 +1,31 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Check, Crop, ImagePlus, Plus, Trash2 } from "lucide-react";
-import { useGroupStore } from "@/lib/group-store";
-import { colorLabels, colorSolid } from "@/lib/group-presentation";
-import type { ColorKey } from "@/lib/group-rules";
-import { symbolLabel } from "@/lib/symbols";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Check, Crop, ImagePlus, Lock, Plus, Trash2 } from "lucide-react";
+import { COMMUNITY, mainGroup, type CommunityEvent, type GroupId } from "@/data/community";
+import { ControlsFields } from "@/components/ControlsFields";
+import { ImageCropDialog } from "@/components/ImageCropDialog";
+import { OpenClosedToggle } from "@/components/OpenClosedToggle";
+import { OrganizerPicker, OrganizerSelector } from "@/components/OrganizerSelector";
+import {
+  Confirm,
+  keyboardStyle,
+  SheetFooter,
+  Tabs,
+  useKeyboardInset,
+} from "@/components/sheet-parts";
 import { SymbolGlyph } from "@/components/SymbolGlyph";
 import { SymbolPicker } from "@/components/SymbolPicker";
-import { eventFromTemplate, type EventTemplate } from "@/lib/event-templates";
-import { cn } from "@/lib/utils";
-import { member, referenceNow, type CommunityEvent, type GroupId } from "@/data/community";
-import { fromSpParts, spParts } from "@/lib/sp-date";
-import { eventCoverSource } from "@/lib/event-cover";
-import { ImageCropDialog } from "@/components/ImageCropDialog";
-import { OrganizerSelector, OrganizerPicker } from "@/components/OrganizerSelector";
-import { OpenClosedToggle } from "@/components/OpenClosedToggle";
+import { newTier, readTiers, TierEditor, toDraft, type TierDraft } from "@/components/TierEditor";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -25,124 +33,134 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { permissionsFor, useApp, useRules, useWords } from "@/lib/app-store";
+import { eventCoverSource } from "@/lib/event-cover";
+import { audienceOptions, headcount } from "@/lib/event-rules";
+import { blankEvent, eventFromTemplate, type EventTemplate } from "@/lib/event-templates";
+import { colorLabels, colorSolid } from "@/lib/group-presentation";
+import type { ColorKey } from "@/lib/group-rules";
+import { shrinkImage } from "@/lib/image";
+import { tiersOf } from "@/lib/money";
+import { contactsOf, digits } from "@/lib/people";
+import { fromSpParts, spParts } from "@/lib/sp-date";
+import { symbolLabel } from "@/lib/symbols";
+import { cn } from "@/lib/utils";
 
-function emptyEvent(): CommunityEvent {
-  return {
-    id: `encontro-${Date.now()}`,
-    title: "",
-    date: new Date(referenceNow),
-    location: "",
-    contribution: { kind: "gratuito" },
-    groupId: "comunidade",
-    contacts: [],
-    status: "open",
-    confirmedPeople: [],
-    confirmationAccess: "list",
-    canEdit: true,
-    confirmationsOpen: true,
-  };
-}
-
+/** Shared form for events and templates, with a private draft and one atomic save. */
 export function EventFormSheet({
   event,
   initial,
+  blank,
   mode = "event",
   templates = [],
   onSave,
   onClose,
 }: {
+  /** Existing event or template being edited. */
   event?: CommunityEvent | undefined;
+  /** New one that already has content (copy or template). */
   initial?: CommunityEvent | undefined;
+  /** New one from scratch, prefilled with the settings of its group. */
+  blank?: CommunityEvent | undefined;
   mode?: "event" | "template";
   templates?: EventTemplate[];
   onSave: (event: CommunityEvent) => void;
   onClose: () => void;
 }) {
   const isTemplate = mode === "template";
-  const [original] = useState(() => event ?? initial ?? emptyEvent());
-  const [templateId, setTemplateId] = useState<string>("");
+  const { groups, people, now, settings } = useApp();
+  const ctx = useRules();
+  const w = useWords();
+  const [original] = useState(() => event ?? initial ?? blank ?? blankEvent(now));
   const [step, setStep] = useState<"start" | "form">(() =>
-    !isTemplate && !event && !initial && member.canUseTemplates && templates.length > 0
-      ? "start"
-      : "form",
+    !isTemplate && !event && !initial && templates.length > 0 ? "start" : "form",
   );
   const [tab, setTab] = useState<"encontro" | "participacao" | "orientacoes">("encontro");
   const [symbolOpen, setSymbolOpen] = useState(false);
-  const groupMap = useGroupStore().groups;
 
   const [draft, setDraft] = useState<CommunityEvent>(() => structuredClone(original));
-  const [guidance, setGuidance] = useState(() => (original.guidance ?? []).join("\n"));
+  const [guidance, setGuidance] = useState(() => original.guidance.join("\n"));
+  const [tiers, setTiers] = useState<TierDraft[]>(() => tiersOf(original).map(toDraft));
+  const [baseline, setBaseline] = useState({ draft: original, guidance, tiers });
   const [discardOpen, setDiscardOpen] = useState(false);
   const [cropSource, setCropSource] = useState<string | null>(null);
   const [coverPreviewOpen, setCoverPreviewOpen] = useState(false);
-  const [organizersPersonalized, setOrganizersPersonalized] = useState(Boolean(event));
+  /** Suggestions follow the chosen group until the person changes them. */
+  const [followsGroup, setFollowsGroup] = useState({
+    controls: Boolean(blank),
+    contacts: Boolean(blank),
+  });
+  const [chosenTemplate, setChosenTemplate] = useState<EventTemplate | null>(null);
   const [picking, setPicking] = useState(false);
-  const [keyboardInset, setKeyboardInset] = useState(0);
+  const keyboardInset = useKeyboardInset();
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<string | null>(null);
-  const dirty =
-    JSON.stringify(draft) !== JSON.stringify(original) ||
-    guidance !== (original.guidance ?? []).join("\n");
-  const audienceOf = (d: CommunityEvent): GroupId[] =>
-    d.audience?.length ? d.audience : [d.groupId];
-  const setAudience = (list: GroupId[]) =>
-    patch({ audience: list, groupId: list[0] ?? "comunidade" });
-  const toggleAudience = (id: GroupId) => {
-    if (id === "comunidade") return setAudience(["comunidade"]);
-    const current = audienceOf(draft).filter((g) => g !== "comunidade");
-    const next = current.includes(id) ? current.filter((g) => g !== id) : [...current, id];
-    setAudience(next.length ? next : ["comunidade"]);
-  };
-  const chosenTemplate = templates.find((t) => t.id === templateId);
-  const applyTemplate = (t: EventTemplate) => {
-    const next = eventFromTemplate(t, { ...original, date: draft.date });
-    setDraft(next);
-    setGuidance((next.guidance ?? []).join("\n"));
-    setTemplateId(t.id);
-    setOrganizersPersonalized(false);
-  };
+  const dirty = JSON.stringify({ draft, guidance, tiers }) !== JSON.stringify(baseline);
+
   const patch = (changes: Partial<CommunityEvent>) =>
     setDraft((current) => ({ ...current, ...changes }));
+
+  const allowed = useMemo(
+    () =>
+      isTemplate
+        ? Object.values(ctx.groups)
+            .filter((g) => !g.archived && permissionsFor(ctx, g.id).canSee)
+            .map((g) => g.id)
+        : audienceOptions(ctx),
+    [ctx, isTemplate],
+  );
+  /** Groups already on the event that this person cannot choose stay as they are. */
+  const chips = [...allowed, ...original.audience.filter((id) => !allowed.includes(id))].flatMap(
+    (id) => (groups[id] ? [groups[id]] : []),
+  );
+  const main = groups[mainGroup(draft)] ?? groups[COMMUNITY]!;
+
+  const setAudience = (audience: GroupId[]) => {
+    const next = groups[audience[0] ?? COMMUNITY] ?? groups[COMMUNITY]!;
+    patch({
+      audience,
+      ...(next.id !== main.id && {
+        ...(followsGroup.controls && { controls: { ...next.controls } }),
+        ...(followsGroup.contacts && { contacts: contactsOf(people, next.responsibles) }),
+      }),
+    });
+  };
+  const toggleAudience = (id: GroupId) => {
+    if (id === COMMUNITY) return setAudience([COMMUNITY]);
+    const current = draft.audience.filter((g) => g !== COMMUNITY);
+    const next = current.includes(id) ? current.filter((g) => g !== id) : [...current, id];
+    if (next.length) setAudience(next);
+    else if (allowed.includes(COMMUNITY)) setAudience([COMMUNITY]);
+  };
+
+  const applyTemplate = (t: EventTemplate) => {
+    const next = eventFromTemplate(t, { ...original, date: draft.date }, allowed);
+    if (!next.contacts.length)
+      next.contacts = contactsOf(people, groups[mainGroup(next)]?.responsibles ?? []);
+    const text = next.guidance.join("\n");
+    const prices = tiersOf(next).map(toDraft);
+    setDraft(next);
+    setGuidance(text);
+    setTiers(prices);
+    setChosenTemplate(t);
+    setFollowsGroup({ controls: false, contacts: !t.organizers.length });
+    setBaseline({ draft: next, guidance: text, tiers: prices });
+  };
+
+  const suggested = chosenTemplate?.organizers.length
+    ? chosenTemplate.organizers
+    : contactsOf(people, main.responsibles);
   const when = spParts(draft.date);
   const deadline = draft.deadline ? spParts(draft.deadline) : null;
+  const confirmed = isTemplate ? 0 : headcount(draft);
+  const inPast = !isTemplate && when.date < spParts(now).date;
   const requestClose = () => {
     if (dirty) setDiscardOpen(true);
     else onClose();
   };
 
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    const resize = () =>
-      setKeyboardInset(
-        viewport ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0,
-      );
-    viewport?.addEventListener("resize", resize);
-    viewport?.addEventListener("scroll", resize);
-    resize();
-    return () => {
-      viewport?.removeEventListener("resize", resize);
-      viewport?.removeEventListener("scroll", resize);
-    };
-  }, []);
   useEffect(
     () => () => {
       if (uploadRef.current) URL.revokeObjectURL(uploadRef.current);
@@ -150,23 +168,36 @@ export function EventFormSheet({
     [],
   );
 
+  useEffect(() => setError(""), [draft, guidance, tiers]);
+
+  const setCover = (source: string) =>
+    shrinkImage(source)
+      .then((cover) => patch({ cover }))
+      .catch(() => {
+        setTab("encontro");
+        setError("Não foi possível abrir esta imagem.");
+      });
+
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!draft.title.trim()) {
-      setTab("encontro");
-      setError("Informe o título do encontro.");
-      return;
+    const fail = (where: typeof tab, message: string) => {
+      setTab(where);
+      setError(message);
+    };
+    if (!draft.title.trim()) return fail("encontro", "Informe o título.");
+    if (!isTemplate && draft.deadline && draft.deadline > draft.date)
+      return fail("participacao", "O prazo para confirmar precisa ser antes do início.");
+    let contribution = draft.contribution;
+    if (contribution.kind === "valor") {
+      const result = readTiers(tiers);
+      if ("error" in result) return fail("participacao", result.error);
+      contribution = { kind: "valor", tiers: result.tiers };
     }
-    const contacts = draft.contacts ?? [];
-    if (contacts.some((c) => !c.name.trim() || !c.phone.replace(/\D/g, ""))) {
-      setTab("orientacoes");
-      setError("Preencha o nome e o telefone dos contatos ou remova os contatos incompletos.");
-      return;
-    }
-    const contribution =
-      draft.contribution.kind === "valor" && !draft.contribution.label.trim()
-        ? { kind: "gratuito" as const }
-        : draft.contribution;
+    if (draft.contacts.some((c) => !c.name.trim() || !digits(c.phone)))
+      return fail(
+        "orientacoes",
+        "Preencha o nome e o telefone dos contatos ou remova os contatos incompletos.",
+      );
     onSave({
       ...draft,
       contribution,
@@ -176,12 +207,6 @@ export function EventFormSheet({
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean),
-      contacts: contacts.map((contact) => ({
-        ...contact,
-        name: contact.name.trim(),
-        role: contact.role.trim(),
-        phone: contact.phone.trim(),
-      })),
     });
     onClose();
   };
@@ -199,16 +224,7 @@ export function EventFormSheet({
       >
         <DrawerContent
           className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-hidden"
-          style={
-            keyboardInset > 0
-              ? {
-                  bottom: keyboardInset,
-                  height: `calc(100dvh - ${keyboardInset}px)`,
-                  transform: "none",
-                  paddingBottom: 0,
-                }
-              : undefined
-          }
+          style={keyboardStyle(keyboardInset)}
           onEscapeKeyDown={(e) => {
             if (!cropSource && !discardOpen && !coverPreviewOpen) {
               e.preventDefault();
@@ -226,17 +242,19 @@ export function EventFormSheet({
                   ? "Editar modelo"
                   : "Novo modelo"
                 : event
-                  ? "Editar encontro"
-                  : "Criar encontro"}
+                  ? `Editar ${w.one}`
+                  : `Criar ${w.one}`}
             </DrawerTitle>
-            <DrawerDescription className="sr-only">Informações do encontro</DrawerDescription>
+            <DrawerDescription className="sr-only">
+              Informações d{w.o} {w.one}
+            </DrawerDescription>
           </DrawerHeader>
           {picking && (
             <OrganizerPicker
-              selected={draft.contacts ?? []}
-              onChange={(contacts, personalized) => {
+              selected={draft.contacts}
+              onChange={(contacts) => {
                 patch({ contacts });
-                setOrganizersPersonalized(personalized);
+                setFollowsGroup((f) => ({ ...f, contacts: false }));
               }}
               onDone={() => setPicking(false)}
             />
@@ -258,7 +276,7 @@ export function EventFormSheet({
                 Modelos da comunidade
               </p>
               {templates.map((t) => {
-                const g = groupMap[t.audience[0] ?? "comunidade"] ?? groupMap.comunidade;
+                const g = groups[t.audience[0] ?? COMMUNITY] ?? groups[COMMUNITY]!;
                 return (
                   <button
                     key={t.id}
@@ -290,33 +308,16 @@ export function EventFormSheet({
             onSubmit={submit}
             className={picking || step === "start" ? "hidden" : "flex min-h-0 flex-1 flex-col"}
           >
-            <div
-              role="tablist"
-              aria-label="Seções do encontro"
-              className="mx-5 mb-2 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-secondary p-1"
-            >
-              {(
-                [
-                  ["encontro", "O Encontro"],
-                  ["participacao", "Participação"],
-                  ["orientacoes", "Orientações"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === id}
-                  onClick={() => setTab(id)}
-                  className={cn(
-                    "min-h-11 rounded-lg px-1 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              label={`Seções d${w.o} ${w.one}`}
+              tabs={[
+                ["encontro", `${w.O} ${w.one}`],
+                ["participacao", "Participação"],
+                ["orientacoes", "Orientações"],
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
             <div
               className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6 pt-1"
               data-vaul-no-drag
@@ -421,25 +422,16 @@ export function EventFormSheet({
                     <span
                       className={cn(
                         "grid h-8 w-8 place-items-center rounded-lg",
-                        colorSolid[draft.color ?? groupMap[draft.groupId].color],
+                        colorSolid[draft.color ?? main.color],
                       )}
                     >
-                      <SymbolGlyph
-                        symbol={draft.symbol ?? groupMap[draft.groupId].icon}
-                        className="h-5 w-5 text-lg"
-                      />
+                      <SymbolGlyph symbol={draft.symbol ?? main.icon} className="h-5 w-5 text-lg" />
                     </span>
-                    <span className="truncate">
-                      {symbolLabel(draft.symbol ?? groupMap[draft.groupId].icon)}
-                    </span>
+                    <span className="truncate">{symbolLabel(draft.symbol ?? main.icon)}</span>
                   </Button>
-                  <div
-                    className="flex flex-wrap gap-2"
-                    role="radiogroup"
-                    aria-label="Cor do encontro"
-                  >
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Cor">
                     {(Object.keys(colorLabels) as ColorKey[]).map((c) => {
-                      const on = (draft.color ?? groupMap[draft.groupId].color) === c;
+                      const on = (draft.color ?? main.color) === c;
                       return (
                         <button
                           key={c}
@@ -451,7 +443,7 @@ export function EventFormSheet({
                           onClick={() =>
                             patch({
                               color: c,
-                              symbol: draft.symbol ?? groupMap[draft.groupId].icon,
+                              symbol: draft.symbol ?? main.icon,
                             })
                           }
                           className={cn(
@@ -500,6 +492,11 @@ export function EventFormSheet({
                     />
                   </div>
                 </div>
+                {inPast && (
+                  <p className="-mt-3 text-sm text-muted-foreground">
+                    Esta data já passou: vai aparecer em {w.many} passad{w.o}s.
+                  </p>
+                )}
                 <div className="space-y-2">
                   <Label htmlFor="event-location">Local</Label>
                   <Input
@@ -513,35 +510,47 @@ export function EventFormSheet({
               </div>
               <div className={tab === "participacao" ? "space-y-5" : "hidden"}>
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">
-                    Público{isTemplate ? " sugerido" : ""}
+                  <legend className="text-sm font-bold">
+                    {isTemplate ? "Para quem costuma ser" : "Para quem é"}
                   </legend>
                   <div className="flex flex-wrap gap-2">
-                    {Object.values(groupMap).map((g) => {
-                      const on = audienceOf(draft).includes(g.id);
+                    {chips.map((g) => {
+                      const on = draft.audience.includes(g.id);
+                      const locked = !allowed.includes(g.id);
                       return (
                         <button
                           key={g.id}
                           type="button"
                           aria-pressed={on}
+                          disabled={locked}
                           onClick={() => toggleAudience(g.id)}
                           className={cn(
-                            "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                             on
                               ? "border-primary bg-primary text-primary-foreground"
                               : "border-border bg-card text-foreground",
                           )}
                         >
-                          {on && <Check className="h-4 w-4" aria-hidden />}
+                          {locked ? (
+                            <Lock className="h-4 w-4" aria-hidden />
+                          ) : (
+                            on && <Check className="h-4 w-4" aria-hidden />
+                          )}
                           {g.name}
                         </button>
                       );
                     })}
                   </div>
+                  {draft.audience.length > 1 &&
+                    (followsGroup.controls || followsGroup.contacts) && (
+                      <p className="text-sm text-muted-foreground">
+                        As sugestões vêm de {main.name}, o primeiro grupo escolhido.
+                      </p>
+                    )}
                 </fieldset>
                 {!isTemplate && (
                   <div className="space-y-2">
-                    <Label htmlFor="event-deadline">Prazo final de confirmação</Label>
+                    <Label htmlFor="event-deadline">Confirmar até</Label>
                     <div className="grid grid-cols-2 gap-3">
                       <Input
                         id="event-deadline"
@@ -591,15 +600,21 @@ export function EventFormSheet({
                     value={draft.capacity ?? ""}
                     onChange={(e) => {
                       const n = Number(e.target.value);
-                      patch({ capacity: n > 0 ? Math.min(n, 9999) : undefined });
+                      patch({ capacity: n > 0 ? Math.min(Math.round(n), 9999) : undefined });
                     }}
                     className="h-11 rounded-xl bg-card"
                   />
+                  {draft.capacity != null && draft.capacity < confirmed && (
+                    <p className="text-sm text-muted-foreground">
+                      Já há {confirmed} pessoas confirmadas. Ninguém é retirado; só não entram
+                      outras.
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>Confirmações de presença</Label>
                   <OpenClosedToggle
-                    value={draft.confirmationsOpen !== false}
+                    value={draft.confirmationsOpen}
                     onChange={(confirmationsOpen) => patch({ confirmationsOpen })}
                   />
                 </div>
@@ -607,14 +622,12 @@ export function EventFormSheet({
                   <Label htmlFor="event-contribution">Contribuição</Label>
                   <Select
                     value={draft.contribution.kind}
-                    onValueChange={(kind) =>
-                      patch({
-                        contribution:
-                          kind === "valor"
-                            ? { kind: "valor", label: "" }
-                            : { kind: kind as "gratuito" | "voluntario" },
-                      })
-                    }
+                    onValueChange={(kind) => {
+                      if (kind === "valor") {
+                        patch({ contribution: { kind, tiers: [] } });
+                        if (!tiers.length) setTiers([newTier()]);
+                      } else patch({ contribution: { kind: kind as "gratuito" | "voluntario" } });
+                    }}
                   >
                     <SelectTrigger id="event-contribution" className="h-11 rounded-xl bg-card">
                       <SelectValue />
@@ -626,17 +639,20 @@ export function EventFormSheet({
                     </SelectContent>
                   </Select>
                   {draft.contribution.kind === "valor" && (
-                    <Input
-                      aria-label="Valor da contribuição"
-                      maxLength={40}
-                      placeholder="R$ 25 por pessoa"
-                      value={draft.contribution.label}
-                      onChange={(e) =>
-                        patch({ contribution: { kind: "valor", label: e.target.value } })
-                      }
-                      className="h-11 rounded-xl bg-card"
-                    />
+                    <TierEditor value={tiers} onChange={setTiers} />
                   )}
+                </div>
+                <div className="space-y-3 border-t border-border pt-5">
+                  <h3 className="font-display text-lg font-semibold">O que acompanhar</h3>
+                  <ControlsFields
+                    value={draft.controls}
+                    modules={settings.modules}
+                    priced={draft.contribution.kind === "valor"}
+                    onChange={(controls) => {
+                      patch({ controls });
+                      setFollowsGroup((f) => ({ ...f, controls: false }));
+                    }}
+                  />
                 </div>
               </div>
               <div className={tab === "orientacoes" ? "space-y-5" : "hidden"}>
@@ -652,45 +668,48 @@ export function EventFormSheet({
                   />
                 </div>
                 <OrganizerSelector
-                  selected={draft.contacts ?? []}
-                  defaults={chosenTemplate?.organizers ?? []}
-                  personalized={organizersPersonalized}
-                  editing={false}
+                  selected={draft.contacts}
+                  defaults={suggested}
+                  personalized={!followsGroup.contacts}
+                  suggestionLabel={
+                    chosenTemplate?.organizers.length
+                      ? "Usar organizadores do modelo"
+                      : `Usar responsáveis de ${main.name}`
+                  }
                   onOpenPicker={() => setPicking(true)}
-                  onChange={(contacts, personalized) => {
+                  onChange={(contacts) => {
                     patch({ contacts });
-                    setOrganizersPersonalized(personalized);
+                    setFollowsGroup((f) => ({ ...f, contacts: false }));
                   }}
                 />
               </div>
+            </div>
+            <SheetFooter>
               {error && (
-                <p role="alert" className="text-sm font-semibold text-destructive">
+                <p role="alert" className="pb-3 text-sm font-semibold text-destructive">
                   {error}
                 </p>
               )}
-            </div>
-            <div
-              className="grid shrink-0 grid-cols-[1fr_1.6fr] gap-2 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_12px_-10px_hsl(0_0%_0%/0.25)]"
-              data-vaul-no-drag
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={requestClose}
-                className="h-11 rounded-xl font-bold"
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" className="h-11 rounded-xl px-2 font-bold">
-                {isTemplate ? "Salvar modelo" : event ? "Salvar alterações" : "Criar encontro"}
-              </Button>
-            </div>
+              <div className="grid grid-cols-[1fr_1.6fr] gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={requestClose}
+                  className="h-11 rounded-xl font-bold"
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit" className="h-11 rounded-xl px-2 font-bold">
+                  {isTemplate ? "Salvar modelo" : event ? "Salvar alterações" : `Criar ${w.one}`}
+                </Button>
+              </div>
+            </SheetFooter>
           </form>
         </DrawerContent>
       </Drawer>
       <Dialog open={coverPreviewOpen} onOpenChange={setCoverPreviewOpen}>
         <DialogContent className="z-[70] max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl rounded-2xl p-4">
-          <DialogTitle className="pr-6 font-display text-xl">Capa do encontro</DialogTitle>
+          <DialogTitle className="pr-6 font-display text-xl">Capa</DialogTitle>
           <DialogDescription className="sr-only">Visualização da imagem inteira</DialogDescription>
           {draft.cover && (
             <img
@@ -711,12 +730,10 @@ export function EventFormSheet({
       </Dialog>
       {symbolOpen && (
         <SymbolPicker
-          value={draft.symbol ?? groupMap[draft.groupId].icon}
-          color={draft.color ?? groupMap[draft.groupId].color}
+          value={draft.symbol ?? main.icon}
+          color={draft.color ?? main.color}
           onClose={() => setSymbolOpen(false)}
-          onSelect={(symbol) =>
-            patch({ symbol, color: draft.color ?? groupMap[draft.groupId].color })
-          }
+          onSelect={(symbol) => patch({ symbol, color: draft.color ?? main.color })}
         />
       )}
       {cropSource && (
@@ -724,41 +741,21 @@ export function EventFormSheet({
           source={cropSource}
           onCancel={() => setCropSource(null)}
           onApply={(cover) => {
-            if (cover === cropSource) {
-              const reader = new FileReader();
-              fetch(cover)
-                .then((response) => response.blob())
-                .then((blob) => {
-                  reader.onload = () => {
-                    if (typeof reader.result === "string") patch({ cover: reader.result });
-                  };
-                  reader.readAsDataURL(blob);
-                })
-                .catch(() => setError("Não foi possível abrir esta imagem."));
-            } else patch({ cover });
             setCropSource(null);
+            void setCover(cover);
           }}
         />
       )}
-      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <AlertDialogContent className="max-w-sm rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Descartar alterações?</AlertDialogTitle>
-            <AlertDialogDescription>
-              As mudanças deste encontro ainda não foram salvas.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="h-11 rounded-xl">Continuar editando</AlertDialogCancel>
-            <AlertDialogAction
-              className="h-11 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={onClose}
-            >
-              Descartar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Confirm
+        open={discardOpen}
+        title="Descartar alterações?"
+        body="As mudanças ainda não foram salvas."
+        action="Descartar"
+        keep="Continuar editando"
+        danger
+        onCancel={() => setDiscardOpen(false)}
+        onConfirm={onClose}
+      />
     </>
   );
 }

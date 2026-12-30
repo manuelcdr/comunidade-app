@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { pagePath } from "@/lib/utils";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -9,7 +10,7 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    getScrollRestorationKey: (location) => location.pathname,
+    getScrollRestorationKey: (location) => pagePath(location.pathname),
     defaultPreloadStaleTime: 0,
   });
 

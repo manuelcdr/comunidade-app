@@ -1,15 +1,15 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { CalendarHeart, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
-const items = [
-  { id: "encontros", to: "/", label: "Encontros", icon: CalendarHeart },
-  { id: "comunidade", to: "/comunidade", label: "Comunidade", icon: Users },
-] as const;
+import { useWords } from "@/lib/app-store";
+import { cn, pagePath } from "@/lib/utils";
 
 export function BottomNav() {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({ select: (state) => pagePath(state.location.pathname) });
+  const items = [
+    { id: "encontros", to: "/", label: useWords().Many, icon: CalendarHeart },
+    { id: "comunidade", to: "/comunidade", label: "Comunidade", icon: Users },
+  ] as const;
 
   return (
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
