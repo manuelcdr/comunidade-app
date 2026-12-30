@@ -1,8 +1,3 @@
-import luciaPhoto from "@/assets/participant-lucia.jpg";
-
-const presets: Record<string, string> = { lucia: luciaPhoto };
-export const photoSource = (photo: string) => presets[photo] ?? photo;
-
 const load = (source: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();

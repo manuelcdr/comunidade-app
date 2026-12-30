@@ -1,0 +1,153 @@
+/** Every answer to "may this person…?". Screens ask here and never decide by themselves. */
+import { accessesOf, controlsAccesses, isGeneralAdmin } from "@/domain/access";
+import { confirmationOf, mainGroup } from "@/domain/events";
+import { effectiveMembers } from "@/domain/groups";
+import { tiersOf } from "@/domain/money";
+import {
+  COMMUNITY,
+  type AccessKey,
+  type CommunityEvent,
+  type EventControls,
+  type GroupId,
+  type GroupMap,
+  type ModuleKey,
+} from "@/domain/types";
+
+/** The situation in which a question is asked: who, when and in which community. */
+export interface RuleContext {
+  groups: GroupMap;
+  /** Ids of active people. */
+  everyone: string[];
+  viewer: string;
+  mine: Set<AccessKey>;
+  modules: Record<ModuleKey, boolean>;
+  now: Date;
+}
+
+export function createContext(input: Omit<RuleContext, "mine">): RuleContext {
+  return { ...input, mine: accessesOf(input.groups, input.viewer, input.everyone) };
+}
+
+/* ---------- Groups ---------- */
+
+export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, everyone: string[]) {
+  const group = all[id]!;
+  const global = id === COMMUNITY;
+  const mine = accessesOf(all, viewer, everyone);
+  const general = isGeneralAdmin(all, viewer);
+  const isMember = effectiveMembers(all, id, everyone).includes(viewer);
+  const isAdmin = !global && group.admins.includes(viewer);
+  const controller = controlsAccesses(all, id, viewer, everyone);
+  const community = global && mine.has("manage_community");
+  const manager = isAdmin || controller;
+  const powered = group.accesses.length > 0;
+  const live = !group.archived;
+  const manual = group.mode === "open" || group.mode === "managed";
+  return {
+    isMember,
+    isAdmin,
+    manager,
+    canSee: live
+      ? group.visibility === "public" || isMember || manager || mine.has("manage_groups")
+      : mine.has("manage_groups"),
+    viewParticipants: global ? mine.has("manage_people") : isMember || manager,
+    viewAdmins: global ? general : manager,
+    viewResponsibles: true,
+    // Including someone in a group with accesses gives power, so it follows the accesses rule.
+    editParticipants: !global && manual && (powered ? controller : manager),
+    editResponsibles: manager || community,
+    assignAdmins: global ? general : controller || (isAdmin && group.grants.assignAdmins),
+    editProfile: manager || community,
+    editControls: manager || community,
+    editParticipation: !global && (controller || (isAdmin && group.grants.editAccess && !powered)),
+    manageAccesses: controller,
+    /** Shield and list of accesses: only for whoever controls them. */
+    seeAccesses: mine.has("manage_groups"),
+    canJoin:
+      live &&
+      !global &&
+      !powered &&
+      group.mode === "open" &&
+      group.visibility === "public" &&
+      !isMember,
+    canLeave: !global && manual && isMember,
+    viewWhatsapp: Boolean(group.whatsapp) && (isMember || manager),
+  };
+}
+
+export type GroupPermissions = ReturnType<typeof groupPermissions>;
+
+export const permissionsFor = (ctx: RuleContext, id: GroupId) =>
+  groupPermissions(ctx.groups, id, ctx.viewer, ctx.everyone);
+
+/* ---------- Events ---------- */
+
+/** A resource turned off in the community stops counting, without touching what is saved. */
+function activeControls(
+  controls: EventControls,
+  modules: Record<ModuleKey, boolean>,
+): EventControls {
+  return {
+    ...controls,
+    payment: controls.payment && modules.payments,
+    guests: controls.guests && modules.guests,
+  };
+}
+
+export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
+  const { groups, everyone, viewer, mine } = ctx;
+  const belongs = e.audience.some((id) =>
+    id === COMMUNITY
+      ? everyone.includes(viewer)
+      : effectiveMembers(groups, id, everyone).includes(viewer),
+  );
+  const main = groups[mainGroup(e)];
+  const adminOfMain = Boolean(main && main.id !== COMMUNITY && main.admins.includes(viewer));
+  const adminOfAny = e.audience.some(
+    (id) => id !== COMMUNITY && groups[id]?.admins.includes(viewer),
+  );
+  const confirmed = Boolean(confirmationOf(e, viewer));
+  const organizes = e.contacts.some((c) => c.personId === viewer);
+  const canEdit = mine.has("manage_events") || adminOfMain;
+  const controls = activeControls(e.controls, ctx.modules);
+  const canPresence = canEdit || mine.has("manage_attendance");
+  const canPayment =
+    controls.payment && tiersOf(e).length > 0 && (canEdit || mine.has("manage_payments"));
+  const manages = canPresence || canPayment;
+  return {
+    visible: belongs || confirmed || organizes || adminOfAny || mine.has("see_all_events"),
+    /** Seeing an event is not the same as being invited to it. */
+    canParticipate: belongs,
+    canEdit,
+    canPresence,
+    canPayment,
+    manages,
+    showConfirmed: manages ? ("list" as const) : controls.showConfirmed,
+    seeNewcomers: !ctx.modules.newcomers || canPresence || mine.has("see_newcomers"),
+    controls,
+  };
+}
+
+/** Groups the viewer may create events for. */
+export function audienceOptions(ctx: RuleContext): GroupId[] {
+  return Object.values(ctx.groups)
+    .filter(
+      (g) =>
+        !g.archived &&
+        (ctx.mine.has("manage_events") || (g.id !== COMMUNITY && g.admins.includes(ctx.viewer))),
+    )
+    .map((g) => g.id);
+}
+
+/* ---------- People ---------- */
+
+/**
+ * Registration data of someone with more power is out of reach: the telephone will be the login,
+ * so changing it would be a way of taking over the account.
+ */
+export function canEditPerson(all: GroupMap, viewer: string, target: string, everyone: string[]) {
+  const mine = accessesOf(all, viewer, everyone);
+  if (!mine.has("manage_people")) return false;
+  if (isGeneralAdmin(all, target)) return isGeneralAdmin(all, viewer);
+  return [...accessesOf(all, target, everyone)].every((key) => mine.has(key));
+}

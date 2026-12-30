@@ -17,8 +17,19 @@ export interface AdminMenuItem {
   danger?: boolean;
 }
 
+/** `condition && item`: what does not apply is left out. */
+export type AdminMenuItems = (AdminMenuItem | false)[];
+
 /** Discreet top-right gear that opens an overlay menu of admin actions. */
-export function AdminMenu({ label, items }: { label: string; items: AdminMenuItem[] }) {
+export function AdminMenu({
+  label,
+  items: given,
+}: {
+  label: string;
+  /** No items, no gear. */
+  items: AdminMenuItems;
+}) {
+  const items = given.filter((item) => item !== false);
   if (items.length === 0) return null;
   return (
     <DropdownMenu modal={false}>

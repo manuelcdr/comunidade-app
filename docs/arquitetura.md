@@ -1,0 +1,72 @@
+# Arquitetura
+
+Como o código está organizado e onde cada coisa nova deve entrar. As regras do produto estão em
+[regras.md](regras.md); o que vem depois, em [roteiro.md](roteiro.md).
+
+## Camadas
+
+Cada camada só conhece as de baixo. O `bun run lint` recusa um import que desrespeite isso.
+
+| Pasta            | O que guarda                                                                | Pode usar                          |
+| ---------------- | --------------------------------------------------------------------------- | ---------------------------------- |
+| `src/routes`     | Endereços: título da página e qual tela mostrar                             | `features`, `lib`                  |
+| `src/features`   | Telas, uma pasta por assunto                                                | tudo abaixo, menos o estado direto |
+| `src/store`      | Estado do app, cópia no navegador e as ações que mudam os dados             | `domain`, `example`, `lib`         |
+| `src/symbols`    | Catálogo de ícones e emojis, e as peças que os mostram                      | `domain`, `lib`, `components`      |
+| `src/components` | Peças que servem a qualquer assunto (`ui/` é a base do shadcn)              | `domain`, `lib`                    |
+| `src/lib`        | Ajudas do navegador e da aparência (imagens, cores, tema)                   | `domain`                           |
+| `src/example`    | A comunidade inventada, usada enquanto não há banco                         | `domain`                           |
+| `src/domain`     | Tipos e regras. Funções puras, sem tela e sem navegador, com testes ao lado | só `domain`                        |
+
+Fora das camadas: `src/ssr` (página de erro do servidor) e `src/preserved` (edição no próprio
+cartão, guardada para o futuro; nenhuma tela importa).
+
+## Assuntos (`src/features`)
+
+- `events`: agenda, cartão (`card/`), formulário (`form/`), lista de presença (`presence/`), modelos.
+- `groups`: cartão e perfil do grupo, pessoas (`people/`) e gerenciamento (`manage/`).
+- `people`: perfil, cadastro, listas, seletor de pessoas, aniversariantes.
+- `community`: página Comunidade, links e configuração (`settings/`, um arquivo por aba).
+- `shell`: o que fica em volta de todas as páginas.
+- `demo`: modo de teste e comparação. Sai quando houver login.
+- `design-system`: guia visual, montado com os componentes de verdade.
+
+Um assunto pode usar peças de outro (o cartão do encontro usa o avatar da pessoa), desde que não se
+forme um círculo entre arquivos.
+
+## Como os dados andam
+
+1. A tela lê o estado com `useApp()` e pergunta o que a pessoa pode fazer com `useRules()` e as
+   funções de `domain/permissions.ts`.
+2. Para mudar algo, chama uma ação de `store/actions` (`eventActions`, `presenceActions`,
+   `groupActions`…).
+3. A ação aplica uma regra de `domain` sobre a versão mais recente e salva tudo de uma vez.
+
+O que está aberto por cima das páginas (perfil, modo de teste) fica em `store/ui-store.ts` e nunca é
+guardado.
+
+## Onde colocar
+
+| Quero…                         | Onde                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| Mudar uma regra                | `domain`, com um teste ao lado, e atualizar `docs/regras.md`                                |
+| Criar uma permissão            | `domain/access.ts`, `domain/permissions.ts` e o texto em `features/groups/access-texts.ts`  |
+| Guardar um dado novo           | tipo em `domain/types.ts`, exemplo em `example`, ação em `store/actions`                    |
+| Criar uma tela ou gaveta       | na pasta do assunto, a partir de `FormSheet` (preencher) ou `ContentSheet` (ler e escolher) |
+| Usar uma peça em dois assuntos | sem estado: `components`; se fala de pessoas, grupos ou encontros: na pasta desse assunto   |
+| Criar uma página               | tela em `features`, rota em `routes` e o endereço em `pages`, no `vite.config.ts`           |
+| Ligar e desligar um recurso    | `ModuleKey` em `domain/types.ts` e o texto em `features/community/settings/ModulesTab.tsx`  |
+
+Um arquivo que passa de umas 250 linhas ou cuida de duas coisas costuma pedir divisão.
+
+## Quando vier o banco de dados
+
+- `store/actions` é o único lugar que muda dados: cada ação passa a gravar no banco.
+- `store/browser-copy.ts`, `example` e `features/demo` deixam de ser usados pelo app.
+- As permissões hoje são conferidas só nas telas. O banco precisa conferir as mesmas regras de
+  `domain/permissions.ts`, porque esconder um botão não protege os dados.
+
+## Conferências
+
+`bun run check` confere tipos, camadas e testes. O GitHub faz o mesmo a cada envio, e só publica a
+prévia se tudo passar.

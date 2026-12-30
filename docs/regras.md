@@ -1,7 +1,8 @@
 # Regras do app
 
-Referência única das regras em vigor. O código correspondente fica em `src/lib/group-rules.ts`,
-`src/lib/event-rules.ts` e `src/lib/money.ts`, com testes ao lado.
+Referência única das regras em vigor. O código correspondente fica em `src/domain`, com testes ao
+lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts` (presença),
+`money.ts` (valores) e `registration.ts` (cadastro).
 
 ## Fase atual
 

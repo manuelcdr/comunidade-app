@@ -4,8 +4,8 @@
 
 /*
  * Design system — Comunidade Vila Serena
- * Paleta quente e acolhedora: creme, terracota, sage.
- * Tipografia: Fraunces (títulos) + Nunito Sans (texto).
+ * Warm palette: cream, terracotta and sage. Fraunces for titles, Nunito Sans for text.
+ * The visual guide is at /design-system. `--primary` changes with the theme of the community.
  */
 
 @theme inline {
@@ -37,13 +37,13 @@
   --color-selection-surface: var(--selection-surface);
   --color-selection-border: var(--selection-border);
   --color-selection-mark: var(--selection-mark);
-  /* Cores dos grupos */
+  /* Palette of groups and events (`ColorKey`) */
   --color-grp-jovens: var(--grp-jovens);
   --color-grp-coral: var(--grp-coral);
   --color-grp-acolhimento: var(--grp-acolhimento);
   --color-grp-oracao: var(--grp-oracao);
   --color-grp-convivencia: var(--grp-convivencia);
-  /* Tipografia */
+  /* Type */
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Nunito Sans", system-ui, sans-serif;
 }
@@ -72,7 +72,7 @@
   --selection-surface: oklch(1 0 0);
   --selection-border: color-mix(in oklab, var(--primary) 60%, transparent);
   --selection-mark: oklch(1 0 0);
-  /* Grupos */
+  /* Palette of groups and events */
   --grp-jovens: oklch(0.62 0.15 45);
   --grp-coral: oklch(0.54 0.095 245);
   --grp-acolhimento: oklch(0.62 0.14 5);

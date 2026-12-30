@@ -3,21 +3,20 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 
-// PAGES_BASE gera a prévia estática do GitHub Pages (ex.: "/comunidade-app/").
+// PAGES_BASE builds the static preview of GitHub Pages (for example "/comunidade-app/").
 const pagesBase = process.env["PAGES_BASE"];
 
 export default defineConfig(({ command }) => ({
   base: pagesBase ?? "/",
   plugins: [
-    tsconfigPaths(),
     tailwindcss(),
-    // src/server.ts envolve o SSR para mostrar uma página de erro própria.
+    // src/server.ts wraps the server rendering to show our own error page.
     tanstackStart({
       server: { entry: "server" },
       ...(pagesBase && {
         prerender: { enabled: true, crawlLinks: false },
+        // Every route must be listed here to exist in the preview.
         pages: [
           { path: "/" },
           { path: "/comunidade" },
@@ -26,11 +25,12 @@ export default defineConfig(({ command }) => ({
         ],
       }),
     }),
-    // Gera o Worker da Cloudflare no build.
+    // The regular build is a Cloudflare Worker.
     ...(command === "build" && !pagesBase ? [nitro({ preset: "cloudflare-module" })] : []),
     viteReact(),
   ],
   resolve: {
+    tsconfigPaths: true,
     dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"],
   },
 }));
