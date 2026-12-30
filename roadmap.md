@@ -1,17 +1,27 @@
-# Criação e edição dos encontros
+# Roteiro
 
-- [x] Compactar capa e oferecer visualização maior e recorte da imagem atual.
-- [x] Selecionar vários organizadores entre pessoas fictícias, com busca e responsáveis padrão.
-- [x] Validar salvamento, descarte, capas e seleção no formulário.
+## Feito (sem banco e sem login)
 
-# Refinamentos do formulário
+- [x] Agenda por grupo, presença, convidados, valores, chamada e pagamentos.
+- [x] Criar, copiar, editar, cancelar, reativar e excluir encontros; modelos; encontros passados.
+- [x] Grupos com acessos opcionais, escudo, arquivar e reativar.
+- [x] Pessoas, meu perfil, aniversariantes, links úteis e configuração da comunidade.
+- [x] Modo de teste: ver como outra pessoa e recomeçar o exemplo.
 
-- [ ] Fotos nos chips, contraste da seleção e ação discreta de responsáveis padrão.
-- [ ] Enquadrar imagens verticais e manter puxadores acessíveis durante zoom e reposicionamento.
-- [ ] Validar os refinamentos sem alterar o salvamento em memória.
+## Aguardando decisão
 
-# Comunidade — apresentação dos grupos
+- [ ] Jeito de cancelar presença: segurar ou tocar e confirmar (página `/comparar`).
+- [ ] Telas da acolhida de novatos e das entrevistas.
 
-- [ ] Criar navegação e preservar memória, rolagem e expansões dos encontros.
-- [ ] Apresentar comunidade e grupos existentes com busca e gavetas simples.
-- [ ] Registrar componentes no design system e validar o fluxo.
+## Próximas etapas
+
+- [ ] Banco de dados e login, usando as mesmas regras.
+- [ ] Endereço definitivo e domínio próprio por comunidade.
+- [ ] Trazer os dados do app atual.
+- [ ] Avisos (novo encontro, encontro cancelado).
+
+## No radar
+
+- [ ] Lista de espera, carona, encontros que se repetem, pagamento no app.
+- [ ] Somar os padrões de vários grupos no mesmo encontro.
+- [ ] App nas lojas.
