@@ -18,8 +18,7 @@ Cada camada só conhece as de baixo. O `bun run lint` recusa um import que desre
 | `src/example`    | A comunidade inventada, usada enquanto não há banco                         | `domain`                           |
 | `src/domain`     | Tipos e regras. Funções puras, sem tela e sem navegador, com testes ao lado | só `domain`                        |
 
-Fora das camadas: `src/ssr` (página de erro do servidor) e `src/preserved` (edição no próprio
-cartão, guardada para o futuro; nenhuma tela importa).
+Fora das camadas: `src/ssr` (página de erro do servidor).
 
 ## Assuntos (`src/features`)
 

@@ -52,10 +52,6 @@ const layers = {
     message: "Routes only connect an address to a page of features.",
   },
 };
-const preserved = {
-  group: ["@/preserved/**"],
-  message: "Kept for the future; not part of the app.",
-};
 
 export default tseslint.config(
   { ignores: ["dist", ".output", ".vinxi", ".wrangler", "src/routeTree.gen.ts"] },
@@ -89,7 +85,7 @@ export default tseslint.config(
     // Tests may use the example data.
     ignores: ["**/*.test.ts"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: [{ group: forbidden, message }, preserved] }],
+      "no-restricted-imports": ["error", { patterns: [{ group: forbidden, message }] }],
     },
   })),
   {

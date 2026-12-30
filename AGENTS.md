@@ -22,7 +22,6 @@ Read `docs/arquitetura.md` (where each thing goes) and `docs/regras.md` (rules o
 - Covers are optional: a card without one reserves no space. They keep the proportion of the picture and are reduced before being saved.
 - In the crop dialog the frame stays still and the picture moves under it; the export uses the original pixels.
 - `Agenda` stays mounted in `src/features/shell/App.tsx`, so open cards and the scroll survive navigation.
-- Nothing imports `src/preserved`.
 
 ## Publishing
 
