@@ -6,11 +6,11 @@
 - [x] Criar, copiar, editar, cancelar, reativar e excluir encontros; modelos; encontros passados.
 - [x] Grupos com acessos opcionais, escudo, arquivar e reativar.
 - [x] Pessoas, meu perfil, aniversariantes, links úteis e configuração da comunidade.
+- [x] Cancelar presença: tocar e confirmar, escolhido na comparação com segurar o botão.
 - [x] Modo de teste: ver como outra pessoa e recomeçar o exemplo.
 
 ## Aguardando decisão
 
-- [ ] Jeito de cancelar presença: segurar ou tocar e confirmar (página `/comparar`).
 - [ ] Telas da acolhida de novatos e das entrevistas.
 
 ## Próximas etapas

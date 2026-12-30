@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
-import { toast } from "sonner";
 import { COMMUNITY, type CommunityEvent } from "@/data/community";
 import { EventCard } from "@/components/EventCard";
 import { Button } from "@/components/ui/button";
-import { appStore, useApp, type CancelStyle } from "@/lib/app-store";
+import type { CancelStyle } from "@/components/ConfirmedButton";
+import { useApp } from "@/lib/app-store";
 import { blankEvent } from "@/lib/event-templates";
 
 export const Route = createFileRoute("/comparar")({
@@ -62,14 +62,14 @@ function ComparePage() {
             </Link>
           </Button>
           <h1 className="font-display text-lg font-semibold leading-tight">
-            Qual jeito de cancelar é melhor?
+            Dois jeitos de cancelar presença
           </h1>
         </div>
       </header>
       <main className="mx-auto w-full max-w-4xl px-4 pb-24 pt-4">
         <p className="max-w-xl text-sm text-muted-foreground">
-          Os dois cartões funcionam de verdade. Cancele e confirme de novo quantas vezes quiser. Se
-          puder, peça para outra pessoa tentar cancelar em cada um sem explicar nada.
+          A agenda usa o jeito B. O outro continua aqui só para comparar: os dois cartões funcionam
+          de verdade, sem mudar nada na agenda.
         </p>
         {ready && <Samples />}
       </main>
@@ -78,7 +78,7 @@ function ComparePage() {
 }
 
 function Samples() {
-  const { viewer, cancelStyle } = useApp();
+  const { viewer } = useApp();
   const build = () => {
     const now = new Date();
     return {
@@ -93,7 +93,6 @@ function Samples() {
   return (
     <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-6">
       {ways.map(({ way, title, how, good, bad }) => {
-        const chosen = cancelStyle === way;
         return (
           <section key={way} aria-labelledby={`way-${way}`} className="space-y-3">
             <div>
@@ -119,19 +118,12 @@ function Samples() {
                 <dd className="inline text-muted-foreground">{bad}</dd>
               </div>
             </dl>
-            <Button
-              type="button"
-              variant="ghost"
-              aria-pressed={chosen}
-              className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
-              onClick={() => {
-                appStore.set(() => ({ cancelStyle: way }));
-                toast("A agenda agora usa este jeito");
-              }}
-            >
-              {chosen && <Check aria-hidden className="h-4 w-4" strokeWidth={3} />}
-              {chosen ? "Em uso na agenda" : "Usar este na agenda"}
-            </Button>
+            {way === "tap" && (
+              <p className="flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary text-sm font-bold text-secondary-foreground">
+                <Check aria-hidden className="h-4 w-4" strokeWidth={3} />
+                Em uso na agenda
+              </p>
+            )}
           </section>
         );
       })}

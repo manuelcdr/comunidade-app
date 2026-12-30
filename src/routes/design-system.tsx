@@ -863,8 +863,8 @@ function DesignSystemPage() {
           <Spec
             name="Cancelar presença"
             code="ConfirmedButton"
-            use="Dois jeitos em teste: segurar por 1 segundo ou tocar e confirmar."
-            rule="A agenda usa um só. A escolha é feita na página de comparação."
+            use="Tocar em “Presença confirmada” abre a pergunta no próprio card: manter ou cancelar."
+            rule="Nada é cancelado no primeiro toque, e depois ainda dá para desfazer. O jeito de segurar o botão ficou só na comparação."
           >
             <Button
               asChild

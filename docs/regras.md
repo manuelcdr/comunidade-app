@@ -64,6 +64,7 @@ Referência única das regras em vigor. O código correspondente fica em `src/li
 ## Presença
 
 - Confirma quem é convidado, enquanto houver vaga, prazo e confirmações abertas.
+- Para cancelar, a pessoa toca em “Presença confirmada” e responde à pergunta.
 - A pessoa pode cancelar até o encontro começar. Depois do prazo, a desistência fica registrada.
 - Depois do início, só quem administra o encontro ou tem o acesso de chamada muda a lista.
 - Incluir ou retirar alguém fica registrado, com o nome de quem mudou. Marcar “Veio” no próprio

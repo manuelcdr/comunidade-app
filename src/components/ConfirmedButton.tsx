@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { CancelStyle } from "@/lib/app-store";
 import { cn } from "@/lib/utils";
+
+/** The agenda always uses "tap"; "hold" only remains in the comparison page. */
+export type CancelStyle = "hold" | "tap";
 
 const HOLD_MS = 1000;
 
@@ -166,7 +168,7 @@ function TapToCancelButton({ onCancel }: { onCancel: () => void }) {
   );
 }
 
-/** "Presença confirmada", with one of the two ways of giving up that are being compared. */
+/** "Presença confirmada", with the way of giving up. */
 export const ConfirmedButton = ({ way, onCancel }: { way: CancelStyle; onCancel: () => void }) =>
   way === "tap" ? (
     <TapToCancelButton onCancel={onCancel} />

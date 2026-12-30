@@ -18,7 +18,6 @@ const seed = createSeed(now);
 const state: AppState = {
   ...seed,
   viewer: "cida",
-  cancelStyle: "tap",
   day: spParts(now).date,
   now,
   ready: true,

@@ -20,13 +20,13 @@ import {
 import { toast } from "sonner";
 import { mainGroup, type CommunityEvent, type Confirmation, type Person } from "@/data/community";
 import { AdminMenu, type AdminMenuItem } from "@/components/AdminMenu";
-import { ConfirmedButton, haptic } from "@/components/ConfirmedButton";
+import { ConfirmedButton, haptic, type CancelStyle } from "@/components/ConfirmedButton";
 import { MyPresenceSheet } from "@/components/MyPresenceSheet";
 import { PersonAvatar } from "@/components/PersonAvatar";
 import { Disclosure } from "@/components/sheet-parts";
 import { SymbolGlyph } from "@/components/SymbolGlyph";
 import { Button } from "@/components/ui/button";
-import { findPerson, useApp, useRules, useWords, type CancelStyle } from "@/lib/app-store";
+import { findPerson, useApp, useRules, useWords } from "@/lib/app-store";
 import { eventCoverSource } from "@/lib/event-cover";
 import {
   confirmationOf,
@@ -93,7 +93,7 @@ export function EventCard({
   event,
   onChange,
   menu = [],
-  cancelStyle,
+  cancelStyle = "tap",
 }: {
   event: CommunityEvent;
   /** Applies a change over the latest version of the event. */
@@ -221,7 +221,7 @@ export function EventCard({
               Presença confirmada
             </StatusBanner>
           ) : (
-            <ConfirmedButton way={cancelStyle ?? app.cancelStyle} onCancel={cancel} />
+            <ConfirmedButton way={cancelStyle} onCancel={cancel} />
           )
         ) : !perms.canParticipate ? (
           <StatusBanner icon={Eye}>Para participantes de {audienceNames}</StatusBanner>

@@ -14,13 +14,9 @@ import { callName } from "@/lib/people";
 import { spParts } from "@/lib/sp-date";
 import { wordsFor } from "@/lib/terms";
 
-export type CancelStyle = "hold" | "tap";
-
 export interface AppState extends AppData {
   /** Who is using the app. Stands in for the login while there is none. */
   viewer: string;
-  /** Way of giving up on an event, under comparison. */
-  cancelStyle: CancelStyle;
   /** São Paulo day the example dates are relative to. */
   day: string;
   /** Moment used by every rule; refreshed while the app is open. */
@@ -36,7 +32,6 @@ const DAY = 86_400_000;
 const fresh = (now: Date): AppState => ({
   ...createSeed(now),
   viewer: DEFAULT_VIEWER,
-  cancelStyle: "hold",
   day: spParts(now).date,
   now,
   ready: true,
@@ -165,7 +160,7 @@ export const appStore = {
     emit();
   },
   reset() {
-    state = { ...fresh(new Date()), viewer: state.viewer, cancelStyle: state.cancelStyle };
+    state = { ...fresh(new Date()), viewer: state.viewer };
     state = settle(state);
     save();
     emit();
