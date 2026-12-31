@@ -9,17 +9,17 @@ import { Confirm } from "@/components/Confirm";
 import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
-import { accessTexts } from "@/features/groups/access-texts";
+import { useAccessTexts } from "@/features/groups/access-texts";
 import type { PeopleTabProps } from "@/features/groups/people/PeopleView";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonRow } from "@/features/people/PersonRow";
 import { groupActions } from "@/store/actions/groups";
-import { useApp, useWords } from "@/store/hooks";
+import { useApp } from "@/store/hooks";
 
 /** Who takes part. In a group with accesses, including someone first tells what they will be able to do. */
 export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
   const { groups, people } = useApp();
-  const texts = accessTexts(useWords());
+  const texts = useAccessTexts();
   const powered = group.accesses.length > 0;
   const members = effectiveMembers(groups, group.id, everyoneOf(people));
   const [search, setSearch] = useState("");

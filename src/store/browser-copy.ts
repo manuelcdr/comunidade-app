@@ -1,7 +1,7 @@
 /** The copy of the state kept in the browser. Goes away when there is a database. */
 import { DAY_MS, dayOf, daysBetween } from "@/domain/dates";
-import { COMMUNITY, type CommunityEvent } from "@/domain/types";
-import { exampleEventIds } from "@/example";
+import { COMMUNITY, type CommunityData, type CommunityEvent } from "@/domain/types";
+import { exampleIds } from "@/example";
 import { freshState, type AppState } from "@/store/state";
 
 /** Change the number when an older copy can no longer be read: everyone restarts the example. */
@@ -31,7 +31,7 @@ export function shiftExample(events: CommunityEvent[], days: number): CommunityE
   if (!days) return events;
   const move = (d: Date) => new Date(d.getTime() + days * DAY_MS);
   return events.map((e) =>
-    exampleEventIds.has(e.id)
+    exampleIds.has(e.id)
       ? {
           ...e,
           date: move(e.date),
@@ -42,17 +42,67 @@ export function shiftExample(events: CommunityEvent[], days: number): CommunityE
   );
 }
 
+type Moving = Pick<CommunityData, "events" | "talks" | "requests">;
+
+/** Talks and requests of the example follow today together with its events. */
+function follow(data: Moving, days: number): Moving {
+  const move = (d: Date) => new Date(d.getTime() + days * DAY_MS);
+  return {
+    events: shiftExample(data.events, days),
+    talks: data.talks.map((t) => (exampleIds.has(t.id) ? { ...t, date: move(t.date) } : t)),
+    requests: data.requests.map((r) =>
+      exampleIds.has(r.id)
+        ? {
+            ...r,
+            at: move(r.at),
+            decidedAt: r.decidedAt && move(r.decidedAt),
+            notesAt: r.notesAt && move(r.notesAt),
+          }
+        : r,
+    ),
+  };
+}
+
+/** Copies made before "Acolhida" and "Cadastro" receive their part of the example. */
+function withEntries(saved: Partial<AppState>, fresh: AppState): Partial<AppState> {
+  if (saved.requests) return saved;
+  const team = saved.groups?.["acolhimento"];
+  const known = new Set(saved.events?.map((e) => e.id));
+  return {
+    ...saved,
+    events: [...(saved.events ?? []), ...fresh.events.filter((e) => e.welcome && !known.has(e.id))],
+    ...(team?.accesses.includes("see_newcomers") && {
+      groups: {
+        ...saved.groups,
+        acolhimento: { ...team, accesses: [...team.accesses, "manage_welcome"] },
+      },
+    }),
+  };
+}
+
 /** Null when the text is damaged or incomplete. Fields created later come from a fresh state. */
 export function deserialize(text: string, now: Date): AppState | null {
   try {
-    const saved = JSON.parse(text, unpack) as Partial<AppState>;
-    if (!saved.people?.length || !saved.groups?.[COMMUNITY] || !saved.events || !saved.settings)
+    const copy = JSON.parse(text, unpack) as Partial<AppState>;
+    if (!copy.people?.length || !copy.groups?.[COMMUNITY] || !copy.events || !copy.settings)
       return null;
     const today = dayOf(now);
+    const fresh = freshState(now);
+    // What an older copy does not have is already relative to today.
+    const old = follow(
+      { talks: [], requests: [], ...copy } as Moving,
+      daysBetween(copy.day ?? today, today),
+    );
+    const saved = withEntries({ ...copy, events: old.events }, fresh);
     return {
-      ...freshState(now),
+      ...fresh,
       ...saved,
-      events: shiftExample(saved.events, daysBetween(saved.day ?? today, today)),
+      ...(copy.requests && old),
+      settings: {
+        ...fresh.settings,
+        ...copy.settings,
+        modules: { ...fresh.settings.modules, ...copy.settings.modules },
+      },
       day: today,
       now,
       ready: true,

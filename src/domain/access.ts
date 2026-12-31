@@ -8,6 +8,8 @@ export const accessKeys: AccessKey[] = [
   "manage_payments",
   "manage_templates",
   "see_newcomers",
+  "manage_welcome",
+  "manage_registrations",
   "manage_people",
   "manage_community",
   "manage_groups",
@@ -18,6 +20,7 @@ export const implied: Partial<Record<AccessKey, AccessKey[]>> = {
   manage_events: ["see_all_events"],
   manage_attendance: ["see_all_events"],
   manage_payments: ["see_all_events"],
+  manage_welcome: ["see_newcomers"],
 };
 
 export const isGeneralAdmin = (all: GroupMap, person: string) =>

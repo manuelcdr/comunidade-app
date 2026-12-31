@@ -3,6 +3,7 @@ import { fromSpParts, spParts } from "@/domain/dates";
 import { headcount } from "@/domain/events";
 import { newTier } from "@/domain/tier-draft";
 import { SegmentedControl } from "@/components/SegmentedControl";
+import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,7 @@ import { ControlsFields } from "@/features/events/ControlsFields";
 import type { EventTabProps } from "@/features/events/form/EventFormSheet";
 import { TierEditor } from "@/features/events/form/TierEditor";
 import { cn } from "@/lib/utils";
-import { useApp } from "@/store/hooks";
+import { useApp, useNewcomerWords } from "@/store/hooks";
 
 const openOptions = [
   { value: true, label: "Aberto", icon: LockOpen },
@@ -28,7 +29,8 @@ const openOptions = [
 export function ParticipationTab({ form, isTemplate }: EventTabProps) {
   const { event, main, patch } = form;
   const { tiers } = form.draft;
-  const { settings } = useApp();
+  const { settings, entrySetup } = useApp();
+  const newcomer = useNewcomerWords();
   const deadline = event.deadline ? spParts(event.deadline) : null;
   const confirmed = isTemplate ? 0 : headcount(event);
   return (
@@ -141,6 +143,14 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
           onChange={(confirmationsOpen) => patch({ confirmationsOpen })}
         />
       </div>
+      {settings.modules.welcome && (
+        <SwitchRow
+          title={`Recebe ${newcomer.many}`}
+          help={`Aparece na página pública de ${entrySetup.welcome.name}, com título, data e local.`}
+          checked={Boolean(event.welcome)}
+          onChange={(welcome) => patch({ welcome })}
+        />
+      )}
       <div className="space-y-2">
         <Label htmlFor="event-contribution">Contribuição</Label>
         <Select

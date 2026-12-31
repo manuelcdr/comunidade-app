@@ -5,7 +5,16 @@ export const exampleSettings: CommunitySettings = {
   tagline: "Jardim das Acácias",
   theme: "terracota",
   term: "encontro",
-  modules: { birthdays: true, links: true, guests: true, payments: true, newcomers: true },
+  newcomerTerm: "recem-chegado",
+  modules: {
+    birthdays: true,
+    links: true,
+    guests: true,
+    payments: true,
+    newcomers: true,
+    welcome: true,
+    registration: true,
+  },
   links: [
     {
       id: "pix",

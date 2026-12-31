@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Cake, MessageCircle, Pencil, ShieldCheck } from "lucide-react";
+import { Cake, ClipboardList, Pencil, ShieldCheck } from "lucide-react";
 import { birthdayLabel } from "@/domain/birthdays";
-import { findPerson, whatsappUrl } from "@/domain/people";
-import { canEditPerson } from "@/domain/permissions";
+import { findPerson, hasWhatsapp } from "@/domain/people";
+import { canEditPerson, requestPermissions } from "@/domain/permissions";
 import { AdminMenu } from "@/components/AdminMenu";
-import { Button } from "@/components/ui/button";
 import {
   Drawer,
   DrawerContent,
@@ -13,6 +12,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { RequestSheet } from "@/features/entry/team/RequestSheet";
+import { ContactButton } from "@/features/people/ContactButton";
 import { PersonAccessSheet } from "@/features/people/PersonAccessSheet";
 import { PersonFormSheet } from "@/features/people/PersonFormSheet";
 import { ProfilePhoto } from "@/features/people/ProfilePhoto";
@@ -22,21 +23,29 @@ import { ui, useUi } from "@/store/ui-store";
 /** The single profile of a person, opened from any list, card or group. */
 export function PersonProfileSheet() {
   const { person: target } = useUi();
-  const { people, settings, viewer } = useApp();
+  const { people, settings, viewer, requests, entrySetup, talks } = useApp();
   const ctx = useRules();
   const [editing, setEditing] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<string | null>(null);
   const [accesses, setAccesses] = useState<string | null>(null);
 
   const person = findPerson(people, target?.personId);
   const shown = person ?? target?.contact;
   const phone = person?.phone ?? target?.contact?.phone;
+  const withWhatsapp = hasWhatsapp(shown ?? {});
   const self = person?.personId === viewer;
   const managesPerson = person && canEditPerson(ctx.groups, viewer, person.personId, ctx.everyone);
   // Organizers and responsibles are there to be reached; other people choose.
-  const showWhatsapp =
+  const showPhone =
     Boolean(phone) &&
     !self &&
     (!person || target?.reference || person.privacy.whatsapp || managesPerson);
+  const request = requests.find(
+    (r) =>
+      person &&
+      r.personId === person.personId &&
+      requestPermissions(r, ctx, entrySetup, talks).answers,
+  );
   const birthday =
     person?.birthday && person.privacy.birthday && settings.modules.birthdays
       ? birthdayLabel(person.birthday)
@@ -46,7 +55,9 @@ export function PersonProfileSheet() {
     <>
       <Drawer
         open={target !== null}
-        onOpenChange={(open) => !open && !editing && !accesses && ui.set({ person: null })}
+        onOpenChange={(open) =>
+          !open && !editing && !accesses && !answers && ui.set({ person: null })
+        }
       >
         <DrawerContent className="mx-auto max-h-[94dvh] max-w-xl">
           <div className="absolute right-3 top-3 z-10">
@@ -59,6 +70,11 @@ export function PersonProfileSheet() {
                         label: "Editar cadastro",
                         icon: Pencil,
                         onSelect: () => setEditing(person.personId),
+                      },
+                      Boolean(request) && {
+                        label: "Respostas ao entrar",
+                        icon: ClipboardList,
+                        onSelect: () => setAnswers(request?.id ?? null),
                       },
                       ctx.mine.has("manage_groups") && {
                         label: "Grupos e acessos",
@@ -93,20 +109,12 @@ export function PersonProfileSheet() {
             </DrawerHeader>
           </div>
           <DrawerFooter className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-            {showWhatsapp && phone ? (
-              <Button
-                asChild
-                className="tap-target h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90"
-              >
-                <a href={whatsappUrl(phone)} target="_blank" rel="noreferrer">
-                  <MessageCircle aria-hidden className="h-5 w-5" />
-                  Conversar no WhatsApp
-                </a>
-              </Button>
+            {showPhone && phone ? (
+              <ContactButton phone={phone} whatsapp={withWhatsapp} />
             ) : (
               !self && (
                 <p className="text-center text-sm text-muted-foreground">
-                  Esta pessoa prefere não mostrar o WhatsApp.
+                  Esta pessoa prefere não mostrar o {withWhatsapp ? "WhatsApp" : "telefone"}.
                 </p>
               )
             )}
@@ -114,6 +122,7 @@ export function PersonProfileSheet() {
         </DrawerContent>
       </Drawer>
       {editing && <PersonFormSheet personId={editing} onClose={() => setEditing(null)} />}
+      {answers && <RequestSheet id={answers} onClose={() => setAnswers(null)} />}
       {accesses && <PersonAccessSheet personId={accesses} onClose={() => setAccesses(null)} />}
     </>
   );

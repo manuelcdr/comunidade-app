@@ -3,6 +3,7 @@ import { defaultControls } from "@/domain/events";
 import { CheckMark } from "@/components/CheckMark";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { FilterChips } from "@/components/FilterChips";
+import { CheckRow } from "@/components/CheckRow";
 import { OptionCard } from "@/components/OptionCard";
 import { SwitchRow } from "@/components/SwitchRow";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ export function FormsSection() {
   const { settings } = useApp();
   const [controls, setControls] = useState({ ...defaultControls, guests: true });
   const [option, setOption] = useState<"a" | "b">("a");
+  const [agreed, setAgreed] = useState(false);
   const [several, setSeveral] = useState(true);
   const [filter, setFilter] = useState<"all" | "powered">("all");
   return (
@@ -92,6 +94,16 @@ export function FormsSection() {
             checked={controls.guests}
             onChange={(guests) => setControls({ ...controls, guests })}
           />
+        </Spec>
+        <Spec
+          name="Marcar para concordar"
+          code="CheckRow"
+          use="Autorizações e confirmações dentro de um formulário."
+          rule="Autorização nunca vem marcada. Só o que é quase sempre verdade pode vir, como o número ser WhatsApp."
+        >
+          <CheckRow framed checked={agreed} onChange={setAgreed}>
+            Autorizo a comunidade a usar estas respostas para me receber.
+          </CheckRow>
         </Spec>
         <Spec
           name="Controles do encontro"

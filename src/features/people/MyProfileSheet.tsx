@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Eye, Pencil } from "lucide-react";
 import { birthdayLabel } from "@/domain/birthdays";
 import { effectiveMembers } from "@/domain/groups";
-import { findPerson } from "@/domain/people";
+import { findPerson, hasWhatsapp } from "@/domain/people";
 import { listText } from "@/domain/text";
 import { COMMUNITY } from "@/domain/types";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export function MyProfileSheet() {
   );
   const shows = [
     settings.modules.birthdays && me?.birthday && me.privacy.birthday && "aniversário",
-    me?.privacy.whatsapp && "WhatsApp",
+    me?.privacy.whatsapp && (hasWhatsapp(me) ? "WhatsApp" : "telefone"),
   ].filter((x): x is string => Boolean(x));
   return (
     <>
@@ -50,7 +50,10 @@ export function MyProfileSheet() {
               </DrawerDescription>
             </div>
             <dl className="mt-5 space-y-3 rounded-2xl border border-border/80 bg-card p-4 text-sm">
-              <Item label="WhatsApp" value={me?.phone ?? ""} />
+              <Item
+                label={me && hasWhatsapp(me) ? "Telefone e WhatsApp" : "Telefone"}
+                value={me?.phone ?? ""}
+              />
               <Item
                 label="Aniversário"
                 value={me?.birthday ? birthdayLabel(me.birthday) : "Não informado"}

@@ -2,7 +2,8 @@
 
 Referência única das regras em vigor. O código correspondente fica em `src/domain`, com testes ao
 lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts` (presença),
-`money.ts` (valores) e `registration.ts` (cadastro).
+`money.ts` (valores), `registration.ts` (cadastro), `entry.ts`, `entry-form.ts` e `newcomers.ts`
+(acolhida e pedidos de cadastro).
 
 ## Fase atual
 
@@ -44,7 +45,9 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 | Fazer chamada              | Marcar, incluir e retirar pessoas em qualquer encontro (inclui ver todos) |
 | Marcar pagamentos          | Em qualquer encontro com valor (inclui ver todos)                         |
 | Gerenciar modelos          | Criar e editar os modelos de encontro                                     |
-| Ver novatos                | Ver o nome dos novatos que confirmaram                                    |
+| Ver recém-chegados         | Ver o nome dos recém-chegados que confirmaram                             |
+| Cuidar da acolhida         | Conversas e pedidos de quem está chegando (inclui ver recém-chegados)     |
+| Aprovar cadastros          | Pedidos de quem já participa e quer entrar no app                         |
 | Cadastrar pessoas          | Ver a lista completa, cadastrar, corrigir e desativar                     |
 | Configurar a comunidade    | Nome, cores, recursos, padrões e links                                    |
 | Gerenciar grupos e acessos | Criar e arquivar grupos, dar e tirar acessos                              |
@@ -71,8 +74,8 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Incluir ou retirar alguém fica registrado, com o nome de quem mudou. Marcar “Veio” no próprio
   dia não gera registro; mudar depois do dia, sim.
 - Convidados ocupam vaga, contam no total e mostram quem os convidou.
-- Novatos entram no total. Para quem não tem acesso, aparece “e mais 2 novatos”, sem nomes. Quem
-  faz a chamada vê os nomes, porque precisa deles.
+- Recém-chegados entram no total. Para quem não tem acesso, aparece “e mais 2 recém-chegados”, sem
+  nomes. Quem faz a chamada vê os nomes, porque precisa deles.
 
 ## Valores
 
@@ -89,19 +92,72 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 ## Pessoas
 
-- Um cadastro por WhatsApp.
-- A pessoa escolhe se mostra o aniversário (só dia e mês) e o botão do WhatsApp.
+- Um cadastro por telefone. “Este número também é WhatsApp” já vem marcado; desmarcado, o botão de
+  contato passa a ser “Ligar”.
+- A pessoa escolhe se mostra o aniversário (só dia e mês) e o botão de contato.
 - O botão sempre aparece para quem procura um responsável ou organizador.
 - Quem cadastra pessoas não altera o cadastro de quem tem mais acessos.
 - Desativar tira a pessoa dos grupos e dos encontros que ainda não aconteceram. O histórico fica.
   Ao voltar, os grupos precisam ser escolhidos de novo.
 
+- Quem foi cadastrado por outra pessoa vê o aviso “Complete seu cadastro” até salvar os próprios dados.
+
+## Como alguém entra
+
+São três caminhos. Os dois primeiros são recursos opcionais, desligados em uma comunidade nova.
+
+| Caminho                   | Para quem                                 | O que acontece                                                      |
+| ------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
+| **Acolhida**              | Quem está chegando pela primeira vez      | Responde, escolhe datas, conversa, é liberado e completa o cadastro |
+| **Cadastro**              | Quem já participa e ainda não está no app | Preenche o perfil, escolhe o que mostrar e alguém aprova            |
+| Cadastro feito por alguém | Qualquer pessoa                           | Quem cadastra pessoas cria direto; a pessoa completa depois         |
+
+O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado, vai direto a ele.
+
+### Formulários
+
+- Nome e telefone são sempre pedidos. O resto quem monta é a comunidade: etapas, perguntas, ordem,
+  obrigatórias, textos e nomes dos recursos. Quem configura a comunidade muda isso.
+- Pergunta **reservada**: só a equipe do recurso vê a resposta, e a pessoa é avisada disso.
+- A autorização nunca vem marcada, e o texto aceito fica guardado com o pedido. As opções do que
+  mostrar no perfil começam desligadas.
+- Mudar o formulário não muda o que já foi respondido.
+
+### Acolhida
+
+- A conversa (ou entrevista, visita…) e a escolha do encontro são opcionais.
+- A página mostra só encontros marcados como “Recebe recém-chegados” e, para cada um, as conversas
+  antes dele. Sem nada disponível, avisa sozinha que ainda não há data.
+- A conversa fecha ao lotar, ao começar ou à mão. Cancelar uma conversa pede nova data a quem estava
+  nela.
+- Decide quem conduz a conversa, ou a administração geral. Sem conversa marcada, qualquer pessoa da
+  equipe decide.
+- Toda a equipe vê as respostas e anotações, ou só quem conduz, conforme a comunidade escolher.
+- Liberar cria o cadastro como recém-chegado e inclui a pessoa no encontro que escolheu.
+- Deixa de ser recém-chegado no dia seguinte ao primeiro encontro. A comunidade pode pedir mais
+  encontros ou preferir desmarcar à mão. Falta marcada na chamada não conta.
+
+### Cadastro
+
+- É só uma aprovação, sem conversa. A pessoa entra com o perfil que preencheu.
+
+### Nos dois
+
+- Um telefone nunca fica em dois cadastros. Com telefone ou nome repetido, quem aprova é avisado e
+  pode juntar ao cadastro que existe, sem perder o que já havia nele.
+- Quem aprova escolhe grupos, mas só os que poderia mudar: aprovar não dá poder a mais.
+- “Agora não” guarda o pedido e dá para reabrir. Pedido no formulário errado passa para o outro sem
+  digitar de novo.
+- O histórico guarda todos os pedidos, inclusive de quem já participa. As respostas e anotações ficam
+  para sempre, ou por 1 ano ou 90 dias depois da decisão.
+
 ## Comunidade
 
-- Cada comunidade escolhe nome, símbolo, cor, a palavra usada para “encontro” e os recursos ligados.
+- Cada comunidade escolhe nome, símbolo, cor, as palavras usadas para “encontro” e “recém-chegado” e
+  os recursos ligados.
 - Desligar um recurso só esconde. Ao ligar de novo, tudo volta.
 
 ## Para depois
 
-Lista de espera, carona, acolhida de novatos e entrevistas, avisos, pagamento no app, encontros que
+Lista de espera, carona, arquivos nos formulários, avisos, pagamento no app, encontros que
 se repetem, banco de dados e login.

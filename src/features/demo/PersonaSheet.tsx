@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeftRight, Check, ChevronRight, Palette, RotateCcw } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronRight, DoorOpen, Palette, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { callName } from "@/domain/people";
 import { byName } from "@/domain/text";
@@ -21,7 +21,7 @@ const rank = (p: Person) => (first.includes(p.personId) ? first.indexOf(p.person
 /** Stands in for the login: test panel to see the app through other people's eyes. */
 export function PersonaSheet() {
   const { personaOpen } = useUi();
-  const { people, viewer } = useApp();
+  const { people, viewer, settings } = useApp();
   const ctx = useRules();
   const [restarting, setRestarting] = useState(false);
   const close = () => ui.set({ personaOpen: false });
@@ -57,7 +57,7 @@ export function PersonaSheet() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-bold leading-tight">{p.name}</span>
                   <span className="block text-sm text-muted-foreground">
-                    {describePerson(ctx, p)}
+                    {describePerson(ctx, p, settings.newcomerTerm)}
                   </span>
                 </span>
                 {on && (
@@ -71,6 +71,13 @@ export function PersonaSheet() {
         </div>
         <h3 className="mt-6 text-sm font-bold">Ferramentas</h3>
         <div className="mt-2 space-y-2">
+          <Button asChild variant="ghost" className={tool}>
+            <Link to="/entrar" onClick={close}>
+              <DoorOpen aria-hidden className="h-5 w-5" />
+              <span className="flex-1 text-left">Página de quem quer entrar</span>
+              <ChevronRight aria-hidden className="h-5 w-5" />
+            </Link>
+          </Button>
           <Button asChild variant="ghost" className={tool}>
             <Link to="/comparar" onClick={close}>
               <ArrowLeftRight aria-hidden className="h-5 w-5" />

@@ -7,10 +7,14 @@ import {
   COMMUNITY,
   type AccessKey,
   type CommunityEvent,
+  type EntryKind,
+  type EntryRequest,
+  type EntrySetup,
   type EventControls,
   type GroupId,
   type GroupMap,
   type ModuleKey,
+  type Talk,
 } from "@/domain/types";
 
 /** The situation in which a question is asked: who, when and in which community. */
@@ -145,9 +149,62 @@ export function audienceOptions(ctx: RuleContext): GroupId[] {
  * Registration data of someone with more power is out of reach: the telephone will be the login,
  * so changing it would be a way of taking over the account.
  */
-export function canEditPerson(all: GroupMap, viewer: string, target: string, everyone: string[]) {
-  const mine = accessesOf(all, viewer, everyone);
-  if (!mine.has("manage_people")) return false;
-  if (isGeneralAdmin(all, target)) return isGeneralAdmin(all, viewer);
-  return [...accessesOf(all, target, everyone)].every((key) => mine.has(key));
+export const canEditPerson = (all: GroupMap, viewer: string, target: string, everyone: string[]) =>
+  accessesOf(all, viewer, everyone).has("manage_people") &&
+  !hasMorePower(all, target, viewer, everyone);
+
+function hasMorePower(all: GroupMap, person: string, than: string, everyone: string[]) {
+  if (isGeneralAdmin(all, person)) return !isGeneralAdmin(all, than);
+  const theirs = accessesOf(all, than, everyone);
+  return [...accessesOf(all, person, everyone)].some((key) => !theirs.has(key));
 }
+
+/* ---------- Ways in ---------- */
+
+const teamAccess: Record<EntryKind, AccessKey> = {
+  welcome: "manage_welcome",
+  registration: "manage_registrations",
+};
+
+export const inEntryTeam = (ctx: RuleContext, kind: EntryKind) =>
+  ctx.modules[kind] && ctx.mine.has(teamAccess[kind]);
+
+/** Whoever may lead a talk. */
+export const welcomeTeam = (ctx: RuleContext) =>
+  ctx.everyone.filter((id) => accessesOf(ctx.groups, id, ctx.everyone).has("manage_welcome"));
+
+export function requestPermissions(
+  request: EntryRequest,
+  ctx: RuleContext,
+  setup: EntrySetup,
+  talks: Talk[],
+) {
+  const team = inEntryTeam(ctx, request.kind);
+  const talk = request.kind === "welcome" && talks.find((t) => t.id === request.talkId);
+  // Without someone to lead the talk, any of the team takes over.
+  const led = Boolean(talk && welcomeTeam(ctx).includes(talk.leaderId));
+  const leads = !led || (talk && talk.leaderId === ctx.viewer);
+  const decides = team && (Boolean(leads) || isGeneralAdmin(ctx.groups, ctx.viewer));
+  const all = team && (setup.welcome.answersFor === "team" || decides);
+  return {
+    team,
+    /** Whoever led the talk decides, and so does the general administration. */
+    decides,
+    /** Whoever takes care of registrations sees only what is not reserved. */
+    answers: all ? ("all" as const) : ctx.mine.has("manage_people") ? ("open" as const) : null,
+    notes: all,
+  };
+}
+
+/** Joining a request to someone with more power would hand over that account. */
+export const canJoinTo = (ctx: RuleContext, person: string) =>
+  !hasMorePower(ctx.groups, person, ctx.viewer, ctx.everyone);
+
+/** Groups that may be given to someone who is entering: never one that gives power by surprise. */
+export const entryGroups = (ctx: RuleContext) =>
+  Object.values(ctx.groups).filter((g) => {
+    if (g.archived || g.id === COMMUNITY || (g.mode !== "open" && g.mode !== "managed"))
+      return false;
+    const p = permissionsFor(ctx, g.id);
+    return p.canSee && (p.editParticipants || !g.accesses.length);
+  });

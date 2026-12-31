@@ -17,6 +17,7 @@ import { eventMenu, type EventCommand } from "@/features/events/event-menu";
 import { EventFormSheet } from "@/features/events/form/EventFormSheet";
 import { PresenceSheet } from "@/features/events/presence/PresenceSheet";
 import { TemplatesSheet } from "@/features/events/TemplatesSheet";
+import { CompleteProfile } from "@/features/people/CompleteProfile";
 import { eventActions, presenceActions, templateActions } from "@/store/actions/events";
 import { useApp, useRules, useWords } from "@/store/hooks";
 
@@ -114,6 +115,7 @@ export function Agenda() {
           </p>
         )}
 
+        {ready && !showPast && <CompleteProfile />}
         {!ready && (
           <LoadingCards
             label="Carregando a agenda"

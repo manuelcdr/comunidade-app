@@ -88,7 +88,7 @@ export function exampleGroups(): GroupMap {
       members: ["rosa", "joana"],
       admins: ["rosa"],
       responsibles: ["rosa"],
-      accesses: ["see_newcomers"],
+      accesses: ["see_newcomers", "manage_welcome"],
     }),
     group({
       id: "recepcao",

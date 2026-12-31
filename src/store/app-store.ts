@@ -2,7 +2,9 @@
  * The single source of truth of the screens. Read it with the hooks of `store/hooks.ts` and change
  * it only through `store/actions`, which is where the database will come in.
  */
+import { eraseExpired } from "@/domain/entry";
 import { normalizeRoles } from "@/domain/groups";
+import { graduate } from "@/domain/newcomers";
 import { everyoneOf } from "@/domain/people";
 import { COMMUNITY } from "@/domain/types";
 import { readCopy, writeCopy } from "@/store/browser-copy";
@@ -20,14 +22,19 @@ function publish(next: AppState) {
   listeners.forEach((listener) => listener());
 }
 
-/** The person in use must exist; otherwise the general administration takes over. */
+/**
+ * What must be true whatever changed: newcomers who already took part stop being ones, old answers
+ * go away, and the person in use exists (otherwise the general administration takes over).
+ */
 function settle(next: AppState): AppState {
-  const everyone = everyoneOf(next.people);
+  const people = graduate(next, next.now);
+  const requests = eraseExpired(next.requests, next.entrySetup, next.now);
+  const everyone = everyoneOf(people);
   const groups = normalizeRoles(next.groups, everyone);
   const viewer = everyone.includes(next.viewer)
     ? next.viewer
     : (groups[COMMUNITY]?.admins[0] ?? everyone[0] ?? next.viewer);
-  return { ...next, groups, viewer };
+  return { ...next, people, requests, groups, viewer };
 }
 
 function save(next: AppState) {

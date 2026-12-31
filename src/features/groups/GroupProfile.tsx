@@ -16,12 +16,12 @@ import type { GroupPermissions } from "@/domain/permissions";
 import { COMMUNITY, type GroupState } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { accessTexts } from "@/features/groups/access-texts";
+import { useAccessTexts } from "@/features/groups/access-texts";
 import { modeHelp } from "@/features/groups/group-form";
 import { GroupIcon } from "@/features/groups/GroupIcon";
 import { PersonRow } from "@/features/people/PersonRow";
 import { groupActions } from "@/store/actions/groups";
-import { useApp, useWords } from "@/store/hooks";
+import { useApp } from "@/store/hooks";
 
 /** First view of a group: what it is, who to talk to and how to take part. */
 export function GroupProfile({
@@ -40,7 +40,7 @@ export function GroupProfile({
   onLeave: () => void;
 }) {
   const { groups, people } = useApp();
-  const texts = accessTexts(useWords());
+  const texts = useAccessTexts();
   const count = effectiveMembers(groups, group.id, everyoneOf(people)).length;
   const origin =
     group.mode === "all"

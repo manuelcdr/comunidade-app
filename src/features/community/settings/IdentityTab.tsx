@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { terms, wordsFor } from "@/domain/terms";
+import { newcomerTerms, terms, wordsFor } from "@/domain/terms";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
+import { TermSelect } from "@/components/TermSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -110,6 +111,13 @@ export function IdentityTab({ value: s, onChange, onDialog }: SettingsTabProps) 
           Muda em todo o app: “Próxim{w.o}s {w.many}”, “Criar {w.one}”.
         </p>
       </div>
+      <TermSelect
+        id="community-newcomer-term"
+        label="Como vocês chamam quem está chegando"
+        options={newcomerTerms}
+        value={s.newcomerTerm}
+        onChange={(newcomerTerm) => onChange({ newcomerTerm })}
+      />
       {picking && (
         <SymbolPicker
           value={s.symbol ?? { kind: "icon", name: "handshake" }}

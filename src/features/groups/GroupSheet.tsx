@@ -7,7 +7,7 @@ import type { GroupId, GroupState } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { accessTexts } from "@/features/groups/access-texts";
+import { useAccessTexts } from "@/features/groups/access-texts";
 import { GroupIcon } from "@/features/groups/GroupIcon";
 import { GroupProfile } from "@/features/groups/GroupProfile";
 import { ManageView } from "@/features/groups/manage/ManageView";
@@ -32,7 +32,7 @@ export function GroupSheet({
   const { groups, viewer } = useApp();
   const ctx = useRules();
   const w = useWords();
-  const texts = accessTexts(w);
+  const texts = useAccessTexts();
   const [view, setView] = useState<View>("profile");
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState<(() => void) | null>(null);

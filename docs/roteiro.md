@@ -8,20 +8,18 @@
 - [x] Pessoas, meu perfil, aniversariantes, links úteis e configuração da comunidade.
 - [x] Cancelar presença: tocar e confirmar, escolhido na comparação com segurar o botão.
 - [x] Modo de teste: ver como outra pessoa e recomeçar o exemplo.
-
-## Aguardando decisão
-
-- [ ] Telas da acolhida de novatos e das entrevistas.
+- [x] Acolhida e Cadastro: páginas públicas, formulários da comunidade, conversas e aprovação.
 
 ## Próximas etapas
 
 - [ ] Banco de dados e login, usando as mesmas regras.
 - [ ] Endereço definitivo e domínio próprio por comunidade.
 - [ ] Trazer os dados do app atual.
-- [ ] Avisos (novo encontro, encontro cancelado).
+- [ ] Avisos (novo encontro, encontro cancelado, pedido de entrada, conversa marcada).
 
 ## No radar
 
+- [ ] Arquivos e etapas condicionais nos formulários de entrada.
 - [ ] Lista de espera, carona, encontros que se repetem, pagamento no app.
 - [ ] Somar os padrões de vários grupos no mesmo encontro.
 - [ ] App nas lojas.

@@ -18,6 +18,8 @@ export interface Person {
   nickname?: string | undefined;
   initials: string;
   phone: string;
+  /** False when the number only takes calls. Older registrations never say: they have WhatsApp. */
+  whatsapp?: boolean | undefined;
   /** Free description shown in the profile ("Coral · Regente"). Never grants access. */
   role: string;
   /** Key of an example picture ("lucia") or an image URL. */
@@ -25,6 +27,10 @@ export interface Person {
   /** "YYYY-MM-DD"; the year is never shown to other people. */
   birthday?: string | undefined;
   newcomer?: boolean | undefined;
+  /** When the person was marked as newcomer: only what happens afterwards counts to stop being one. */
+  newcomerSince?: Date | undefined;
+  /** Somebody else created it: the person still has to check it and choose what to show. */
+  incomplete?: boolean | undefined;
   active: boolean;
   privacy: { birthday: boolean; whatsapp: boolean };
 }
@@ -47,6 +53,8 @@ export type AccessKey =
   | "manage_payments"
   | "manage_templates"
   | "see_newcomers"
+  | "manage_welcome"
+  | "manage_registrations"
   | "manage_people"
   | "manage_community"
   | "manage_groups";
@@ -92,6 +100,7 @@ export interface EventContact {
   name: string;
   role: string;
   phone: string;
+  whatsapp?: boolean | undefined;
   photo?: string | undefined;
 }
 
@@ -159,6 +168,8 @@ export interface CommunityEvent {
   /** Key of an example picture ("bread" | "music") or an image URL. */
   cover?: string | undefined;
   confirmationsOpen: boolean;
+  /** Offered in the public page to whoever is arriving. */
+  welcome?: boolean | undefined;
   capacity?: number | undefined;
   deadline?: Date | undefined;
   /** Own visual identity; falls back to the main group. Changing audience never changes it. */
@@ -181,6 +192,7 @@ export interface EventTemplate {
   guidance: string[];
   capacity?: number | undefined;
   confirmationsOpen: boolean;
+  welcome?: boolean | undefined;
   organizers: EventContact[];
   /** Suggested audience only; the template stays available to everyone allowed to use templates. */
   audience: GroupId[];
@@ -190,7 +202,8 @@ export interface EventTemplate {
 
 /* ---------- Community ---------- */
 
-export type ModuleKey = "birthdays" | "links" | "guests" | "payments" | "newcomers";
+export type ModuleKey =
+  "birthdays" | "links" | "guests" | "payments" | "newcomers" | "welcome" | "registration";
 
 export interface UsefulLink {
   id: string;
@@ -210,8 +223,121 @@ export interface CommunitySettings {
   theme: string;
   /** How this community calls its events. Key of `domain/terms.ts`. */
   term: string;
+  /** How it calls whoever is arriving. Key of `newcomerTerms` in `domain/terms.ts`. */
+  newcomerTerm: string;
   modules: Record<ModuleKey, boolean>;
   links: UsefulLink[];
+}
+
+/* ---------- Ways in ---------- */
+
+/** welcome: someone arriving ("Acolhida") · registration: already takes part ("Cadastro"). */
+export type EntryKind = "welcome" | "registration";
+
+export type QuestionKind = "short" | "long" | "yesno" | "one" | "many" | "date" | "number";
+
+export interface Question {
+  id: string;
+  kind: QuestionKind;
+  label: string;
+  help: string;
+  required: boolean;
+  /** Only the team that takes care of the requests sees the answer. */
+  reserved: boolean;
+  /** Choices of "one" and "many". */
+  options: string[];
+  /** What to ask after a "Sim". Empty: nothing else. */
+  detail: string;
+}
+
+export interface FormStep {
+  id: string;
+  title: string;
+  questions: Question[];
+}
+
+/** What a community decides about one of its ways in. */
+export interface EntryConfig {
+  /** Name of the module inside the app. */
+  name: string;
+  /** Text of the button in the public page ("Quero conhecer"). */
+  invite: string;
+  title: string;
+  intro: string;
+  steps: FormStep[];
+  /** What the person has to agree with before sending. */
+  declaration: string;
+  /** Shown after sending. */
+  farewell: string;
+  /** How many days the answers and notes stay after the decision; 0 keeps them. */
+  keepDays: number;
+}
+
+export interface WelcomeConfig extends EntryConfig {
+  /** Shown instead of the button while there is no date to choose. */
+  closedText: string;
+  /** A talk before taking part. */
+  talk: boolean;
+  /** Key of `talkTerms` in `domain/terms.ts`. */
+  talkTerm: string;
+  /** What to expect of the talk ("Por vídeo, em grupo, cerca de 1 hora."). */
+  talkInfo: string;
+  /** The person chooses the first event. */
+  chooseEvent: boolean;
+  /** Events until the person stops being a newcomer; 0 leaves it to the team. */
+  graduateAfter: number;
+  /** leader: only whoever leads the talk (and the general administration) sees the answers. */
+  answersFor: "team" | "leader";
+}
+
+export interface EntrySetup {
+  welcome: WelcomeConfig;
+  registration: EntryConfig;
+}
+
+/** A time offered for the talk with whoever is arriving. */
+export interface Talk {
+  id: string;
+  date: Date;
+  leaderId: string;
+  capacity: number;
+  /** "Por vídeo", "Sala 1"… */
+  place: string;
+  closed: boolean;
+}
+
+/** Copied from the question when it was answered, so later changes in the form never touch it. */
+export interface Answer {
+  label: string;
+  text: string;
+  reserved: boolean;
+}
+
+export interface EntryRequest {
+  id: string;
+  kind: EntryKind;
+  at: Date;
+  name: string;
+  phone: string;
+  whatsapp: boolean;
+  answers: Answer[];
+  /** The declaration as it was when the person agreed. */
+  agreed: string;
+  /** Only in "registration": what the person already chose for the own profile. */
+  profile?: Pick<Person, "nickname" | "birthday" | "photo" | "privacy"> | undefined;
+  eventId?: string | undefined;
+  talkId?: string | undefined;
+  missedTalk?: boolean | undefined;
+  status: "waiting" | "accepted" | "declined";
+  decidedAt?: Date | undefined;
+  decidedBy?: string | undefined;
+  /** Whose registration came out of it. */
+  personId?: string | undefined;
+  notes: string;
+  notesBy?: string | undefined;
+  notesAt?: Date | undefined;
+  /** The time chosen by the community passed: answers and notes were deleted. */
+  erased?: boolean | undefined;
 }
 
 /** Everything one community keeps. The future database will hold exactly this. */
@@ -221,4 +347,7 @@ export interface CommunityData {
   events: CommunityEvent[];
   templates: EventTemplate[];
   settings: CommunitySettings;
+  entrySetup: EntrySetup;
+  talks: Talk[];
+  requests: EntryRequest[];
 }

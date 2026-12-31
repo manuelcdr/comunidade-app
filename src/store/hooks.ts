@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { RuleContext } from "@/domain/permissions";
-import { wordsFor } from "@/domain/terms";
+import { newcomerWords, talkWords, wordsFor } from "@/domain/terms";
 import { appStore } from "@/store/app-store";
 import { contextOf } from "@/store/state";
 
@@ -15,3 +15,9 @@ export function useRules(): RuleContext {
 
 /** How this community says "encontro", with the right agreement. */
 export const useWords = () => wordsFor(useApp().settings.term);
+
+/** "recém-chegado" and "recém-chegados", or the word of this community. */
+export const useNewcomerWords = () => newcomerWords(useApp().settings.newcomerTerm);
+
+/** How this community says "conversa", with the right agreement. */
+export const useTalkWords = () => talkWords(useApp().entrySetup.welcome.talkTerm);

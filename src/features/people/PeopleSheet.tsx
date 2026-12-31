@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { searchPeople } from "@/domain/people";
-import { byName } from "@/domain/text";
+import { byName, capitalize } from "@/domain/text";
 import { FilterChips } from "@/components/FilterChips";
 import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
@@ -9,11 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { PersonFormSheet } from "@/features/people/PersonFormSheet";
 import { PersonRow } from "@/features/people/PersonRow";
-import { useApp } from "@/store/hooks";
+import { useApp, useNewcomerWords } from "@/store/hooks";
 
 /** Everyone registered. Only for whoever takes care of registrations. */
 export function PeopleSheet({ onClose }: { onClose: () => void }) {
   const { people, settings } = useApp();
+  const words = useNewcomerWords();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"active" | "new" | "stopped">("active");
   const [adding, setAdding] = useState(false);
@@ -21,7 +22,11 @@ export function PeopleSheet({ onClose }: { onClose: () => void }) {
   const stopped = people.filter((p) => !p.active).length;
   const filters = [
     ["active", "Todas", true],
-    ["new", `Novatos · ${newcomers}`, settings.modules.newcomers && newcomers > 0],
+    [
+      "new",
+      `${capitalize(words.many)} · ${newcomers}`,
+      settings.modules.newcomers && newcomers > 0,
+    ],
     ["stopped", `Desativadas · ${stopped}`, stopped > 0],
   ] as const;
   const list = useMemo(
@@ -73,7 +78,7 @@ export function PeopleSheet({ onClose }: { onClose: () => void }) {
                   p.newcomer &&
                   settings.modules.newcomers && (
                     <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-secondary-foreground">
-                      Novato
+                      {capitalize(words.one)}
                     </span>
                   )
                 }

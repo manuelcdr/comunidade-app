@@ -6,7 +6,7 @@ import { ui } from "@/store/ui-store";
 
 /** Reminds who the app is being seen as, and opens the test panel. */
 export function ViewingAs() {
-  const { people, viewer } = useApp();
+  const { people, viewer, settings } = useApp();
   const ctx = useRules();
   const me = findPerson(people, viewer);
   return (
@@ -18,7 +18,9 @@ export function ViewingAs() {
       <Eye aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold">Modo de teste: vendo como {me?.name}</span>
-        <span className="block text-sm text-muted-foreground">{me && describePerson(ctx, me)}</span>
+        <span className="block text-sm text-muted-foreground">
+          {me && describePerson(ctx, me, settings.newcomerTerm)}
+        </span>
       </span>
       <span className="text-sm font-bold text-primary">Trocar</span>
     </button>

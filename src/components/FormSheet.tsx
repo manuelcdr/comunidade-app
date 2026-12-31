@@ -65,8 +65,10 @@ export function FormSheet({
         repositionInputs={false}
         autoFocus={false}
       >
+        {/* clip, not hidden: the drawer has a backdrop below the screen, and moving the focus
+            would scroll "hidden" content down to it. */}
         <DrawerContent
-          className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-hidden"
+          className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-clip"
           style={aboveKeyboard}
           onEscapeKeyDown={(e) => {
             e.preventDefault();

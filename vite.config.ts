@@ -20,6 +20,9 @@ export default defineConfig(({ command }) => ({
         pages: [
           { path: "/" },
           { path: "/comunidade" },
+          { path: "/entrar" },
+          { path: "/quero-conhecer" },
+          { path: "/ja-participo" },
           { path: "/comparar" },
           { path: "/design-system" },
         ],

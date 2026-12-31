@@ -60,6 +60,8 @@ export function formatPhone(phone: string) {
   return phone.trim();
 }
 
+export const hasWhatsapp = (p: { whatsapp?: boolean | undefined }) => p.whatsapp !== false;
+
 export const whatsappUrl = (phone: string) => `https://wa.me/55${digits(phone)}`;
 
 export const toContact = (p: Person): EventContact => ({
@@ -67,6 +69,7 @@ export const toContact = (p: Person): EventContact => ({
   name: p.name,
   role: p.role,
   phone: p.phone,
+  ...(hasWhatsapp(p) ? {} : { whatsapp: false }),
   ...(p.photo ? { photo: p.photo } : {}),
 });
 

@@ -10,7 +10,7 @@ import { Confirm } from "@/components/Confirm";
 import { OptionCard } from "@/components/OptionCard";
 import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
-import { accessTexts } from "@/features/groups/access-texts";
+import { useAccessTexts } from "@/features/groups/access-texts";
 import { ManageForm, type ManageTabProps } from "@/features/groups/manage/ManageForm";
 import { groupActions } from "@/store/actions/groups";
 import { useApp, useRules, useWords } from "@/store/hooks";
@@ -24,7 +24,7 @@ export function AccessesForm({
   const { groups, people } = useApp();
   const ctx = useRules();
   const w = useWords();
-  const texts = accessTexts(w);
+  const texts = useAccessTexts();
   const [d, setD] = useState<AccessKey[]>(group.accesses);
   const [grants, setGrants] = useState(group.grants);
   const [confirm, setConfirm] = useState(false);

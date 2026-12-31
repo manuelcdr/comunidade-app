@@ -13,6 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompararRouteImport } from './routes/comparar'
 import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as JaParticipoRouteImport } from './routes/ja-participo'
+import { Route as QueroConhecerRouteImport } from './routes/quero-conhecer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +37,39 @@ const DesignSystemRoute = DesignSystemRouteImport.update({
   path: '/design-system',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JaParticipoRoute = JaParticipoRouteImport.update({
+  id: '/ja-participo',
+  path: '/ja-participo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueroConhecerRoute = QueroConhecerRouteImport.update({
+  id: '/quero-conhecer',
+  path: '/quero-conhecer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/comparar': typeof CompararRoute
   '/comunidade': typeof ComunidadeRoute
   '/design-system': typeof DesignSystemRoute
+  '/entrar': typeof EntrarRoute
+  '/ja-participo': typeof JaParticipoRoute
+  '/quero-conhecer': typeof QueroConhecerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/comparar': typeof CompararRoute
   '/comunidade': typeof ComunidadeRoute
   '/design-system': typeof DesignSystemRoute
+  '/entrar': typeof EntrarRoute
+  '/ja-participo': typeof JaParticipoRoute
+  '/quero-conhecer': typeof QueroConhecerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +77,38 @@ export interface FileRoutesById {
   '/comparar': typeof CompararRoute
   '/comunidade': typeof ComunidadeRoute
   '/design-system': typeof DesignSystemRoute
+  '/entrar': typeof EntrarRoute
+  '/ja-participo': typeof JaParticipoRoute
+  '/quero-conhecer': typeof QueroConhecerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/comparar' | '/comunidade' | '/design-system'
+  fullPaths:
+    | '/'
+    | '/comparar'
+    | '/comunidade'
+    | '/design-system'
+    | '/entrar'
+    | '/ja-participo'
+    | '/quero-conhecer'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/comparar' | '/comunidade' | '/design-system'
-  id: '__root__' | '/' | '/comparar' | '/comunidade' | '/design-system'
+  to:
+    | '/'
+    | '/comparar'
+    | '/comunidade'
+    | '/design-system'
+    | '/entrar'
+    | '/ja-participo'
+    | '/quero-conhecer'
+  id:
+    | '__root__'
+    | '/'
+    | '/comparar'
+    | '/comunidade'
+    | '/design-system'
+    | '/entrar'
+    | '/ja-participo'
+    | '/quero-conhecer'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +116,9 @@ export interface RootRouteChildren {
   CompararRoute: typeof CompararRoute
   ComunidadeRoute: typeof ComunidadeRoute
   DesignSystemRoute: typeof DesignSystemRoute
+  EntrarRoute: typeof EntrarRoute
+  JaParticipoRoute: typeof JaParticipoRoute
+  QueroConhecerRoute: typeof QueroConhecerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +151,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignSystemRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ja-participo': {
+      id: '/ja-participo'
+      path: '/ja-participo'
+      fullPath: '/ja-participo'
+      preLoaderRoute: typeof JaParticipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quero-conhecer': {
+      id: '/quero-conhecer'
+      path: '/quero-conhecer'
+      fullPath: '/quero-conhecer'
+      preLoaderRoute: typeof QueroConhecerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   CompararRoute: CompararRoute,
   ComunidadeRoute: ComunidadeRoute,
   DesignSystemRoute: DesignSystemRoute,
+  EntrarRoute: EntrarRoute,
+  JaParticipoRoute: JaParticipoRoute,
+  QueroConhecerRoute: QueroConhecerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

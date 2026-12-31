@@ -4,9 +4,9 @@ import { findPerson } from "@/domain/people";
 import { listText } from "@/domain/text";
 import { COMMUNITY } from "@/domain/types";
 import { ContentSheet } from "@/components/ContentSheet";
-import { accessTexts } from "@/features/groups/access-texts";
+import { useAccessTexts } from "@/features/groups/access-texts";
 import { GroupIcon } from "@/features/groups/GroupIcon";
-import { useApp, useRules, useWords } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 
 /** Read-only answer to "why can this person do that?": every access shows where it comes from. */
 export function PersonAccessSheet({
@@ -18,7 +18,7 @@ export function PersonAccessSheet({
 }) {
   const { people, groups } = useApp();
   const { everyone } = useRules();
-  const texts = accessTexts(useWords());
+  const texts = useAccessTexts();
   const person = findPerson(people, personId);
   const general = isGeneralAdmin(groups, personId);
   const accesses = accessSources(groups, personId, everyone);

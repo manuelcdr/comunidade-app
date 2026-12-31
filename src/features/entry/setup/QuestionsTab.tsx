@@ -1,0 +1,171 @@
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
+import { blankQuestion, blankStep, moveItem } from "@/domain/entry-form";
+import type { FormStep } from "@/domain/types";
+import { Confirm } from "@/components/Confirm";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { SetupTabProps } from "@/features/entry/setup/EntrySetupSheet";
+import { questionKinds } from "@/features/entry/setup/question-kinds";
+
+const icon = "h-11 w-10 shrink-0 rounded-full text-muted-foreground";
+
+/** The questions of the community, in steps. Order is changed with buttons, which every hand can use. */
+export function QuestionsTab({
+  config,
+  welcome,
+  onChange,
+  onEdit,
+}: SetupTabProps & { onEdit: (questionId: string) => void }) {
+  const [removing, setRemoving] = useState<FormStep | null>(null);
+  const { steps } = config;
+  const setStep = (id: string, patch: Partial<FormStep>) =>
+    onChange({ steps: steps.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
+  const remove = (id: string) => onChange({ steps: steps.filter((s) => s.id !== id) });
+  return (
+    <>
+      <p className="flex gap-2 rounded-xl bg-secondary p-3 text-sm">
+        <Lock aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+        {welcome
+          ? "Nome e telefone são sempre perguntados primeiro."
+          : "Nome, telefone e o que a pessoa quer mostrar no perfil são sempre perguntados primeiro."}{" "}
+        Pergunte só o que for mesmo usar.
+      </p>
+      {steps.map((step, index) => (
+        <section
+          key={step.id}
+          aria-label={step.title || `Etapa ${index + 1}`}
+          className="rounded-2xl border border-border bg-card p-3"
+        >
+          <div className="flex items-center">
+            <Input
+              aria-label={`Título da etapa ${index + 1}`}
+              placeholder="Título da etapa"
+              value={step.title}
+              maxLength={50}
+              onChange={(e) => setStep(step.id, { title: e.target.value })}
+              className="mr-1 h-11 min-w-0 flex-1 rounded-xl bg-background text-base font-bold md:text-base"
+            />
+            <Move
+              name={step.title || "etapa"}
+              first={index === 0}
+              last={index === steps.length - 1}
+              onMove={(by) => onChange({ steps: moveItem(steps, index, by) })}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={`Remover etapa ${step.title}`}
+              className={icon}
+              onClick={() => (step.questions.length ? setRemoving(step) : remove(step.id))}
+            >
+              <Trash2 aria-hidden className="h-4 w-4" />
+            </Button>
+          </div>
+          <ul className="mt-2">
+            {step.questions.map((q, i) => (
+              <li key={q.id} className="flex items-center border-t border-border/70 first:border-0">
+                <button
+                  type="button"
+                  aria-label={`Editar pergunta: ${q.label || "sem texto"}`}
+                  onClick={() => onEdit(q.id)}
+                  className="min-h-14 min-w-0 flex-1 rounded-lg px-2 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="block text-sm font-semibold">
+                    {q.label || "Pergunta sem texto"}
+                    {q.required && " *"}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {questionKinds[q.kind]}
+                    {q.reserved && " · Reservada"}
+                  </span>
+                </button>
+                <Move
+                  name={q.label || "pergunta"}
+                  first={i === 0}
+                  last={i === step.questions.length - 1}
+                  onMove={(by) => setStep(step.id, { questions: moveItem(step.questions, i, by) })}
+                />
+              </li>
+            ))}
+          </ul>
+          <Button
+            type="button"
+            variant="ghost"
+            className="mt-1 h-11 w-full rounded-xl font-bold text-primary hover:bg-secondary hover:text-primary"
+            onClick={() => {
+              const question = blankQuestion();
+              setStep(step.id, { questions: [...step.questions, question] });
+              onEdit(question.id);
+            }}
+          >
+            <Plus aria-hidden className="h-4 w-4" />
+            Adicionar pergunta
+          </Button>
+        </section>
+      ))}
+      <Button
+        type="button"
+        variant="secondary"
+        className="h-11 w-full rounded-xl font-bold"
+        onClick={() => onChange({ steps: [...steps, blankStep()] })}
+      >
+        <Plus aria-hidden className="h-4 w-4" />
+        Adicionar etapa
+      </Button>
+      <Confirm
+        open={removing !== null}
+        title={`Remover “${removing?.title ?? ""}”?`}
+        body="As perguntas desta etapa saem junto. O que já foi respondido continua guardado."
+        action="Remover"
+        danger
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          if (removing) remove(removing.id);
+          setRemoving(null);
+        }}
+      />
+    </>
+  );
+}
+
+function Move({
+  name,
+  first,
+  last,
+  onMove,
+}: {
+  name: string;
+  first: boolean;
+  last: boolean;
+  onMove: (by: -1 | 1) => void;
+}) {
+  if (first && last) return null;
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={`Subir: ${name}`}
+        disabled={first}
+        className={icon}
+        onClick={() => onMove(-1)}
+      >
+        <ArrowUp aria-hidden className="h-4 w-4" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={`Descer: ${name}`}
+        disabled={last}
+        className={icon}
+        onClick={() => onMove(1)}
+      >
+        <ArrowDown aria-hidden className="h-4 w-4" />
+      </Button>
+    </>
+  );
+}

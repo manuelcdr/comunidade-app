@@ -2,9 +2,8 @@ import { Check, ChevronRight } from "lucide-react";
 import { listText } from "@/domain/text";
 import { COMMUNITY, type GroupState } from "@/domain/types";
 import { Button } from "@/components/ui/button";
-import { accessTexts } from "@/features/groups/access-texts";
+import { useAccessTexts } from "@/features/groups/access-texts";
 import { GroupIcon } from "@/features/groups/GroupIcon";
-import { useWords } from "@/store/hooks";
 
 /** A group in the list of the community. */
 export function GroupCard({
@@ -19,7 +18,7 @@ export function GroupCard({
   seeAccesses?: boolean;
   onOpen: (group: GroupState) => void;
 }) {
-  const texts = accessTexts(useWords());
+  const texts = useAccessTexts();
   const powered = Boolean(seeAccesses && group.accesses.length);
   return (
     <Button

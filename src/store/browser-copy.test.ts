@@ -31,6 +31,40 @@ describe("exemplo guardado no navegador", () => {
     expect(day("encontro-meu")).toBe("2026-10-06");
     expect(back.day).toBe("2026-10-08");
   });
+  test("cópia de antes da Acolhida recebe o que falta e guarda o que já tinha", () => {
+    const { requests: _r, talks: _t, entrySetup: _s, ...before } = state;
+    const old = {
+      ...before,
+      events: seed.events.filter((e) => !e.welcome),
+      settings: {
+        ...seed.settings,
+        name: "Minha comunidade",
+        newcomerTerm: undefined,
+        modules: {
+          birthdays: false,
+          links: true,
+          guests: true,
+          payments: true,
+          newcomers: true,
+        },
+      },
+    } as unknown as AppState;
+    const later = new Date("2026-10-08T09:00:00-03:00");
+    const back = deserialize(serialize(old), later)!;
+    expect(back.settings).toMatchObject({
+      name: "Minha comunidade",
+      newcomerTerm: "recem-chegado",
+    });
+    expect(back.settings.modules).toMatchObject({ birthdays: false, welcome: true });
+    expect(back.requests.length).toBe(seed.requests.length);
+    const talk = back.talks.find((t) => t.id === "conversa-1")!;
+    const event = back.events.find((e) => e.id === "boas-vindas-1")!;
+    expect([dayOf(talk.date), dayOf(event.date)]).toEqual(["2026-10-13", "2026-10-17"]);
+    // And it stays right in the following days.
+    const again = deserialize(serialize(back), new Date("2026-10-09T09:00:00-03:00"))!;
+    expect(dayOf(again.talks.find((t) => t.id === "conversa-1")!.date)).toBe("2026-10-14");
+    expect(again.events.filter((e) => e.welcome)).toHaveLength(2);
+  });
   test("cópia estragada não derruba o app", () => {
     expect(deserialize("{", now)).toBeNull();
     expect(deserialize("{}", now)).toBeNull();

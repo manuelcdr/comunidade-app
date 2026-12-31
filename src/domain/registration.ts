@@ -20,13 +20,13 @@ export function readRegistration(
   const name = draft.name.trim().replace(/\s+/g, " ");
   if (!name) return { error: "Escreva o nome." };
   if (!isValidPhone(draft.phone))
-    return { error: "Escreva o WhatsApp com DDD, como (11) 98765-4321." };
+    return { error: "Escreva o telefone com DDD, como (11) 98765-4321." };
   const owner = phoneOwner(people, draft.phone, draft.personId);
   if (owner)
     return {
       error: namesOwner
-        ? `Este WhatsApp já é de ${owner.name}.`
-        : "Este WhatsApp já está em outro cadastro.",
+        ? `Este telefone já é de ${owner.name}.`
+        : "Este telefone já está em outro cadastro.",
     };
   if (draft.birthday && draft.birthday > dayOf(now))
     return { error: "O aniversário não pode ser uma data futura." };

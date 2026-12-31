@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { createExample } from "@/example";
-import { canEditPerson, groupPermissions } from "@/domain/permissions";
+import {
+  canEditPerson,
+  canJoinTo,
+  createContext,
+  entryGroups,
+  groupPermissions,
+  requestPermissions,
+} from "@/domain/permissions";
 import { COMMUNITY, type GroupMap } from "@/domain/types";
 
 const seed = createExample(new Date("2026-10-05T14:00:00-03:00"));
@@ -70,5 +77,59 @@ describe("cadastro de pessoas", () => {
     expect(canEditPerson(map, "joana", "cida", people)).toBe(false);
     expect(canEditPerson(map, "joana", "paulo", people)).toBe(false);
     expect(canEditPerson(map, "lucia", "joana", people)).toBe(false);
+  });
+});
+
+describe("pedidos de entrada", () => {
+  const as = (viewer: string, groups = all) =>
+    createContext({
+      groups,
+      everyone: people,
+      viewer,
+      modules: seed.settings.modules,
+      now: new Date("2026-10-05T14:00:00-03:00"),
+    });
+  const request = (id: string) => seed.requests.find((r) => r.id === id)!;
+  const see = (viewer: string, id = "pedido-clara", answersFor: "team" | "leader" = "team") =>
+    requestPermissions(
+      request(id),
+      as(viewer),
+      { ...seed.entrySetup, welcome: { ...seed.entrySetup.welcome, answersFor } },
+      seed.talks,
+    );
+
+  test("a equipe vê as respostas; quem conduz e a administração geral decidem", () => {
+    expect(see("rosa")).toMatchObject({ team: true, decides: true, answers: "all" });
+    expect(see("joana")).toMatchObject({ team: true, decides: false, answers: "all" });
+    expect(see("cida")).toMatchObject({ decides: true, answers: "all" });
+    expect(see("mariana")).toMatchObject({ team: false, decides: false, answers: null });
+  });
+  test("a comunidade pode deixar as respostas só com quem conduz", () => {
+    expect(see("joana", "pedido-clara", "leader")).toMatchObject({ answers: null, notes: false });
+    expect(see("rosa", "pedido-clara", "leader").answers).toBe("all");
+    expect(see("cida", "pedido-clara", "leader").answers).toBe("all");
+  });
+  test("cada módulo tem a sua equipe", () => {
+    expect(see("rosa", "pedido-teresa").team).toBe(false);
+    expect(see("cida", "pedido-teresa").decides).toBe(true);
+  });
+  test("quem cadastra pessoas vê só o que não é reservado", () => {
+    const map = change("recepcao", { accesses: ["manage_people"] });
+    const p = requestPermissions(
+      request("pedido-clara"),
+      as("paulo", map),
+      seed.entrySetup,
+      seed.talks,
+    );
+    expect(p).toMatchObject({ team: false, answers: "open", notes: false });
+  });
+  test("aprovar não dá poder: nem por grupo, nem juntando a quem tem mais acessos", () => {
+    const ids = entryGroups(as("rosa")).map((g) => g.id);
+    expect(ids).toContain("jovens");
+    expect(ids).not.toContain("recepcao");
+    expect(ids).not.toContain("acolhimento");
+    expect(canJoinTo(as("rosa"), "lucia")).toBe(true);
+    expect(canJoinTo(as("rosa"), "paulo")).toBe(false);
+    expect(canJoinTo(as("rosa"), "cida")).toBe(false);
   });
 });

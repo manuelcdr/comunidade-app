@@ -1,6 +1,6 @@
 /** What is open over the pages and may be opened from anywhere. Never saved. */
 import { useSyncExternalStore } from "react";
-import type { EventContact } from "@/domain/types";
+import type { EntryKind, EventContact } from "@/domain/types";
 
 /** Whose profile is open. */
 export interface OpenPerson {
@@ -18,6 +18,8 @@ interface UiState {
   profileOpen: boolean;
   /** "Modo de teste" */
   personaOpen: boolean;
+  /** Team area of one of the ways in, over the page Comunidade. */
+  entry: EntryKind | null;
   /** Color being tried in the settings, before saving. */
   themePreview: string | null;
 }
@@ -26,6 +28,7 @@ let state: UiState = {
   person: null,
   profileOpen: false,
   personaOpen: false,
+  entry: null,
   themePreview: null,
 };
 const listeners = new Set<() => void>();

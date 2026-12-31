@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { Lock } from "lucide-react";
 import { findPerson } from "@/domain/people";
-import { byName, countText, listText } from "@/domain/text";
+import { byName, capitalize, countText, listText } from "@/domain/text";
 import type { CommunityEvent, Person } from "@/domain/types";
 import { PersonLine } from "@/features/events/card/PersonLine";
+import { useNewcomerWords } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
 /** Names of who confirmed. Newcomers are only counted for whoever does not welcome them. */
@@ -24,6 +25,7 @@ export function ConfirmedPeople({
   /** Participants do not see this list; only who takes care of the event does. */
   reserved: boolean;
 }) {
+  const words = useNewcomerWords();
   const { regular, newcomers } = useMemo(() => {
     const rows = event.confirmations
       .flatMap((c) => {
@@ -72,14 +74,14 @@ export function ConfirmedPeople({
         (seeNewcomers ? (
           <div className="mt-4 border-t border-border/70 pt-3">
             <p className="mb-3 text-sm font-bold text-foreground/80">
-              Novatos · {newcomers.length}
+              {capitalize(words.many)} · {newcomers.length}
             </p>
             {list(newcomers)}
           </div>
         ) : (
           <p className="mt-3 text-sm font-semibold text-muted-foreground">
             {regular.length ? "e mais " : ""}
-            {countText(newcomers.length, "novato", "novatos")}
+            {countText(newcomers.length, words.one, words.many)}
             {hiddenGuests > 0 && ` e ${countText(hiddenGuests, "convidado", "convidados")}`}
           </p>
         ))}

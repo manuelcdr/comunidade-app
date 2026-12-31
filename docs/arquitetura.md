@@ -26,6 +26,8 @@ Fora das camadas: `src/ssr` (página de erro do servidor).
 - `groups`: cartão e perfil do grupo, pessoas (`people/`) e gerenciamento (`manage/`).
 - `people`: perfil, cadastro, listas, seletor de pessoas, aniversariantes.
 - `community`: página Comunidade, links e configuração (`settings/`, um arquivo por aba).
+- `entry`: Acolhida e Cadastro: páginas públicas (`public/`), área da equipe (`team/`) e formulários
+  (`setup/`).
 - `shell`: o que fica em volta de todas as páginas.
 - `demo`: modo de teste e comparação. Sai quando houver login.
 - `design-system`: guia visual, montado com os componentes de verdade.
@@ -62,6 +64,8 @@ Um arquivo que passa de umas 250 linhas ou cuida de duas coisas costuma pedir di
 
 - `store/actions` é o único lugar que muda dados: cada ação passa a gravar no banco.
 - `store/browser-copy.ts`, `example` e `features/demo` deixam de ser usados pelo app.
+- Os pedidos de entrada têm dados pessoais e respostas reservadas. O envio é a única escrita sem login:
+  o banco deve aceitar o pedido novo e nunca devolver os que existem.
 - As permissões hoje são conferidas só nas telas. O banco precisa conferir as mesmas regras de
   `domain/permissions.ts`, porque esconder um botão não protege os dados.
 

@@ -13,7 +13,18 @@ const texts: Record<ModuleKey, { title: string; help: string }> = {
     title: "Controle de pagamento",
     help: "Marca quem já pagou. O app não recebe dinheiro.",
   },
-  newcomers: { title: "Novatos", help: "Separa quem acabou de chegar e protege os nomes." },
+  newcomers: {
+    title: "Separar quem está chegando",
+    help: "Nas listas, só quem cuida deles vê os nomes.",
+  },
+  welcome: {
+    title: "Acolhida",
+    help: "Uma página pública para quem quer conhecer: perguntas, conversa e primeiro encontro.",
+  },
+  registration: {
+    title: "Cadastro",
+    help: "Um formulário para quem já participa pedir o acesso ao app.",
+  },
 };
 
 /** Resources a community may not need. */

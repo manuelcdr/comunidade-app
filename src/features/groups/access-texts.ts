@@ -1,5 +1,6 @@
-import type { Words } from "@/domain/terms";
-import type { AccessKey } from "@/domain/types";
+import type { newcomerWords, Words } from "@/domain/terms";
+import type { AccessKey, EntrySetup } from "@/domain/types";
+import { useApp, useNewcomerWords, useWords } from "@/store/hooks";
 
 export interface AccessText {
   /** Card line: "Dá acesso a: …". */
@@ -9,7 +10,15 @@ export interface AccessText {
   help: string;
 }
 
-export const accessTexts = (w: Words): Record<AccessKey, AccessText> => ({
+/** In the words of this community, names of the modules included. */
+export const useAccessTexts = () =>
+  accessTexts(useWords(), useNewcomerWords(), useApp().entrySetup);
+
+const accessTexts = (
+  w: Words,
+  newcomer: ReturnType<typeof newcomerWords>,
+  setup: EntrySetup,
+): Record<AccessKey, AccessText> => ({
   see_all_events: {
     short: `ver tod${w.o}s ${w.o}s ${w.many}`,
     verb: `ver ${w.o}s ${w.many} de todos os grupos`,
@@ -36,9 +45,19 @@ export const accessTexts = (w: Words): Record<AccessKey, AccessText> => ({
     help: `Os modelos ficam à disposição de quem cria ${w.many}.`,
   },
   see_newcomers: {
-    short: "novatos",
-    verb: "ver o nome dos novatos que confirmaram presença",
+    short: newcomer.many,
+    verb: `ver o nome dos ${newcomer.many} que confirmaram presença`,
     help: "As outras pessoas veem só quantos são.",
+  },
+  manage_welcome: {
+    short: setup.welcome.name,
+    verb: `cuidar de ${setup.welcome.name}: receber os pedidos de quem está chegando`,
+    help: "Marca horários, vê as respostas e libera a pessoa.",
+  },
+  manage_registrations: {
+    short: setup.registration.name,
+    verb: `cuidar de ${setup.registration.name}: aprovar quem já participa e quer entrar no app`,
+    help: "Vê as respostas e escolhe os grupos da pessoa.",
   },
   manage_people: {
     short: "cadastro de pessoas",
