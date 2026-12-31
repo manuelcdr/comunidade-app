@@ -93,7 +93,7 @@ export function exampleGroups(): GroupMap {
     group({
       id: "recepcao",
       name: "Equipe da recepção",
-      description: "Recebe as pessoas, faz a chamada e cuida do caixa dos encontros.",
+      description: "Recebe as pessoas, registra a presença e cuida do caixa dos encontros.",
       icon: { kind: "icon", name: "handshake" },
       color: "oracao",
       visibility: "private",

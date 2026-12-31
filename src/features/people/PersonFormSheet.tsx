@@ -148,7 +148,7 @@ export function PersonFormSheet({
         {manages && settings.modules.newcomers && (
           <SwitchRow
             title={capitalize(newcomer.one)}
-            help={`O nome só aparece para quem cuida dos ${newcomer.many}.`}
+            help={`O nome só aparece para quem cuida de ${newcomer.many}.`}
             checked={Boolean(d.newcomer)}
             onChange={(newcomer) => set({ newcomer })}
           />

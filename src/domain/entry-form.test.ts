@@ -8,6 +8,7 @@ import {
   readAnswers,
   readConfig,
   readContact,
+  stepSymbol,
 } from "@/domain/entry-form";
 import type { Question } from "@/domain/types";
 
@@ -57,6 +58,12 @@ describe("respostas", () => {
 });
 
 describe("montar o formulário", () => {
+  test("toda etapa tem um símbolo, e vale o que a comunidade escolher", () => {
+    const step = { id: "nova", title: "Nova", questions: [] };
+    expect(stepSymbol(step)).toMatchObject({ kind: "icon" });
+    const symbol = { kind: "emoji", value: "🌻", label: "girassol" } as const;
+    expect(stepSymbol({ ...step, symbol })).toBe(symbol);
+  });
   test("os formulários prontos são válidos", () => {
     expect(readConfig(defaultEntrySetup.welcome)).toHaveProperty("config");
     expect(readConfig(base)).toHaveProperty("config");

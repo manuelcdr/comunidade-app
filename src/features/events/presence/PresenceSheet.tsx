@@ -121,7 +121,8 @@ export function PresenceSheet({ event, onClose }: { event: CommunityEvent; onClo
                 )}
                 {calls && !marking.attendance && (
                   <p className="mt-2 text-sm text-muted-foreground">
-                    A chamada abre no dia. Por enquanto, dá para incluir ou retirar pessoas.
+                    No dia, você marca aqui quem veio. Por enquanto, dá para incluir ou retirar
+                    pessoas.
                   </p>
                 )}
               </div>

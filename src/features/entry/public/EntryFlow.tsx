@@ -5,6 +5,8 @@ import {
   missingIn,
   readAnswers,
   readContact,
+  stepSymbol,
+  stepSymbols,
   visibleSteps,
   type AnswerDrafts,
 } from "@/domain/entry-form";
@@ -17,7 +19,9 @@ import { ContactStep } from "@/features/entry/public/ContactStep";
 import { Opening } from "@/features/entry/public/Opening";
 import { QuestionField } from "@/features/entry/public/QuestionField";
 import { SentMessage } from "@/features/entry/public/SentMessage";
+import { StepsPath } from "@/features/entry/public/StepsPath";
 import { ScheduleFields } from "@/features/entry/ScheduleFields";
+import { cn } from "@/lib/utils";
 import { entryActions } from "@/store/actions/entry";
 import { useApp } from "@/store/hooks";
 
@@ -34,6 +38,9 @@ const blankRequest = (kind: EntryKind): EntryRequest => ({
   status: "waiting",
   notes: "",
 });
+
+/** Each step arrives with a short movement, so that the change is noticed. */
+const enter = "animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none";
 
 /** Opening, contact, the questions of the community, times to choose, and what happens next. */
 export function EntryFlow({
@@ -138,7 +145,11 @@ export function EntryFlow({
       />
     );
 
-  const title = current ? current.title : step === 1 ? "Seus dados" : "Quando fica bom?";
+  const path = [
+    { title: "Seus dados", symbol: stepSymbols.contact },
+    ...questions.map((q) => ({ title: q.title, symbol: stepSymbol(q) })),
+    ...(schedules ? [{ title: "Quando fica bom?", symbol: stepSymbols.schedule }] : []),
+  ];
   return (
     <form
       noValidate
@@ -151,13 +162,26 @@ export function EntryFlow({
         }
       }}
     >
-      <div ref={top} tabIndex={-1} className="scroll-mt-4 px-4 pt-5 outline-none">
-        <p className="text-sm font-bold text-muted-foreground">
-          Passo {step} de {total}
-        </p>
-        <h1 className="font-display text-2xl font-semibold leading-tight">{title}</h1>
+      <div
+        ref={top}
+        tabIndex={-1}
+        className="mx-4 mt-4 scroll-mt-4 rounded-3xl bg-primary/10 px-4 pb-4 pt-3 outline-none"
+      >
+        <StepsPath
+          steps={path}
+          current={step}
+          onBack={(to) => (preview ? go(to) : window.history.go(to - step))}
+        />
+        <div key={step} className={cn("mt-3", enter)}>
+          <p className="text-sm font-bold text-muted-foreground">
+            Passo {step} de {total}
+          </p>
+          <h1 className="font-display text-2xl font-semibold leading-tight">
+            {path[step - 1]?.title}
+          </h1>
+        </div>
       </div>
-      <div className="flex-1 space-y-6 px-4 pb-6 pt-5">
+      <div key={step} className={cn("flex-1 space-y-6 px-4 pb-6 pt-6", enter)}>
         {step === 1 && <ContactStep value={draft} onChange={patch} />}
         {current?.questions.map((q) => (
           <QuestionField

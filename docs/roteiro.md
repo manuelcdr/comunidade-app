@@ -2,7 +2,7 @@
 
 ## Feito (sem banco e sem login)
 
-- [x] Agenda por grupo, presença, convidados, valores, chamada e pagamentos.
+- [x] Agenda por grupo, presença, convidados, valores, registro de presença e pagamentos.
 - [x] Criar, copiar, editar, cancelar, reativar e excluir encontros; modelos; encontros passados.
 - [x] Grupos com acessos opcionais, escudo, arquivar e reativar.
 - [x] Pessoas, meu perfil, aniversariantes, links úteis e configuração da comunidade.

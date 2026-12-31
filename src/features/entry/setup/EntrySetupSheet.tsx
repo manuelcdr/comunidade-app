@@ -3,6 +3,7 @@ import { ArrowLeft, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { expiredCount } from "@/domain/entry";
 import { readConfig, type SetupTab } from "@/domain/entry-form";
+import { newcomerTerms, readTerm, talkTerms } from "@/domain/terms";
 import { countText } from "@/domain/text";
 import type { EntryConfig, EntryKind, WelcomeConfig } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
@@ -36,6 +37,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
+  const [picking, setPicking] = useState(false);
   const [erasing, setErasing] = useState(0);
   const change = (patch: Partial<WelcomeConfig>) => {
     setError("");
@@ -48,14 +50,24 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
   };
 
   const save = (sure: boolean) => {
-    const result = readConfig(d.config);
+    const term = readTerm(d.term, newcomerTerms);
+    const talkTerm = props.welcome?.talk ? readTerm(props.welcome.talkTerm, talkTerms) : "conversa";
+    if (!term || !talkTerm) {
+      setTab("rules");
+      return setError("Escreva o nome que escolheu em “Outro”.");
+    }
+    const result = readConfig({
+      ...d.config,
+      // Without the talk, a name left in the middle does not matter.
+      ...(props.welcome?.talk && { talkTerm }),
+    });
     if ("error" in result) {
       setTab(result.where);
       return setError(result.error);
     }
     const lost = expiredCount(requests, kind, result.config, now);
     if (lost && !sure) return setErasing(lost);
-    setupActions.save({ [kind]: result.config }, d.term);
+    setupActions.save({ [kind]: result.config }, term);
     toast("Configurações salvas");
     onClose();
   };
@@ -99,7 +111,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
         dirty={JSON.stringify(d) !== JSON.stringify(initial)}
         submitLabel="Salvar"
         error={error}
-        blockClose={erasing > 0}
+        blockClose={erasing > 0 || picking}
         inner={inner}
         onInnerClose={() => {
           setPreview(null);
@@ -123,7 +135,9 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
         {tab === "rules" && (
           <RulesTab {...props} term={d.term} onTerm={(term) => setD((c) => ({ ...c, term }))} />
         )}
-        {tab === "questions" && <QuestionsTab {...props} onEdit={setEditing} />}
+        {tab === "questions" && (
+          <QuestionsTab {...props} onEdit={setEditing} onDialog={setPicking} />
+        )}
         {tab === "texts" && <TextsTab {...props} />}
         {tab !== "rules" && (
           <Button

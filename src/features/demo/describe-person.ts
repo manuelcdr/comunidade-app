@@ -2,10 +2,10 @@ import { isGeneralAdmin } from "@/domain/access";
 import type { RuleContext } from "@/domain/permissions";
 import { newcomerWords } from "@/domain/terms";
 import { capitalize, listText } from "@/domain/text";
-import { COMMUNITY, type Person } from "@/domain/types";
+import { COMMUNITY, type Person, type TermChoice } from "@/domain/types";
 
 /** Plain-language summary of what a person is in the community, to choose whom to see the app as. */
-export function describePerson(ctx: RuleContext, person: Person, newcomerTerm: string): string {
+export function describePerson(ctx: RuleContext, person: Person, newcomerTerm: TermChoice): string {
   if (isGeneralAdmin(ctx.groups, person.personId)) return "Administração geral";
   const own = Object.values(ctx.groups).filter(
     (g) => g.id !== COMMUNITY && !g.archived && g.admins.includes(person.personId),

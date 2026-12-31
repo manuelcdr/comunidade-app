@@ -2,16 +2,9 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { newcomerTerms, terms, wordsFor } from "@/domain/terms";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
-import { TermSelect } from "@/components/TermSelect";
+import { TermField } from "@/components/TermField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { CommunityMark } from "@/features/community/CommunityMark";
 import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsSheet";
 import { themes } from "@/lib/theme";
@@ -91,30 +84,21 @@ export function IdentityTab({ value: s, onChange, onDialog }: SettingsTabProps) 
           })}
         </div>
       </fieldset>
-      <div>
-        <label htmlFor="community-term" className={fieldLabel}>
-          Como vocês chamam a agenda
-        </label>
-        <Select value={s.term} onValueChange={(term) => onChange({ term })}>
-          <SelectTrigger id="community-term" className="mt-1.5 h-11 rounded-xl bg-card">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.keys(terms).map((key) => (
-              <SelectItem key={key} value={key} className="min-h-11">
-                {wordsFor(key).Many}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Muda em todo o app: “Próxim{w.o}s {w.many}”, “Criar {w.one}”.
-        </p>
-      </div>
-      <TermSelect
+      <TermField
+        id="community-term"
+        label="Como vocês chamam a agenda"
+        ready={terms}
+        show="many"
+        gender
+        value={s.term}
+        onChange={(term) => onChange({ term })}
+      >
+        Muda em todo o app: “Próxim{w.o}s {w.many}”, “Criar {w.one}”.
+      </TermField>
+      <TermField
         id="community-newcomer-term"
         label="Como vocês chamam quem está chegando"
-        options={newcomerTerms}
+        ready={newcomerTerms}
         value={s.newcomerTerm}
         onChange={(newcomerTerm) => onChange({ newcomerTerm })}
       />

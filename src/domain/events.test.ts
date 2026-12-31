@@ -183,7 +183,7 @@ describe("valores", () => {
 describe("lista de presença", () => {
   const event = ev("ensaio-coral");
   const line = { person: "lucia", name: "Lúcia" };
-  test("a chamada abre no dia do encontro, antes da hora, e não fecha mais", () => {
+  test("o registro de presença abre no dia do encontro, antes da hora, e não fecha mais", () => {
     const at = (text: string) => callIsOpen(event, new Date(text));
     expect(event.date.toISOString().slice(0, 10)).toBe("2026-10-06");
     expect([at("2026-10-05T23:00:00-03:00"), at("2026-10-06T07:00:00-03:00")]).toEqual([

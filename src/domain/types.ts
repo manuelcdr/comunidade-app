@@ -214,6 +214,16 @@ export interface UsefulLink {
   symbol: SymbolValue;
 }
 
+/** How a community calls something. Gender drives the agreement of the surrounding words. */
+export interface Term {
+  one: string;
+  many: string;
+  feminine: boolean;
+}
+
+/** Key of a ready list of `domain/terms.ts`, or the community's own words. */
+export type TermChoice = string | Term;
+
 export interface CommunitySettings {
   name: string;
   tagline: string;
@@ -221,10 +231,10 @@ export interface CommunitySettings {
   symbol?: SymbolValue | undefined;
   /** Key of `lib/theme.ts`. */
   theme: string;
-  /** How this community calls its events. Key of `domain/terms.ts`. */
-  term: string;
-  /** How it calls whoever is arriving. Key of `newcomerTerms` in `domain/terms.ts`. */
-  newcomerTerm: string;
+  /** How this community calls its events. Ready ones: `terms`. */
+  term: TermChoice;
+  /** How it calls whoever is arriving. Ready ones: `newcomerTerms`. */
+  newcomerTerm: TermChoice;
   modules: Record<ModuleKey, boolean>;
   links: UsefulLink[];
 }
@@ -252,6 +262,8 @@ export interface Question {
 
 export interface FormStep {
   id: string;
+  /** Falls back to a ready one. */
+  symbol?: SymbolValue | undefined;
   title: string;
   questions: Question[];
 }
@@ -278,8 +290,8 @@ export interface WelcomeConfig extends EntryConfig {
   closedText: string;
   /** A talk before taking part. */
   talk: boolean;
-  /** Key of `talkTerms` in `domain/terms.ts`. */
-  talkTerm: string;
+  /** How the community calls it. Ready ones: `talkTerms`. */
+  talkTerm: TermChoice;
   /** What to expect of the talk ("Por vídeo, em grupo, cerca de 1 hora."). */
   talkInfo: string;
   /** The person chooses the first event. */

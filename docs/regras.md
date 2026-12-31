@@ -42,7 +42,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 | -------------------------- | ------------------------------------------------------------------------- |
 | Ver todos os encontros     | Acompanhar encontros de qualquer grupo, sem poder confirmar               |
 | Criar e editar encontros   | Para qualquer grupo ou para todos (inclui ver todos)                      |
-| Fazer chamada              | Marcar, incluir e retirar pessoas em qualquer encontro (inclui ver todos) |
+| Registrar presença         | Marcar, incluir e retirar pessoas em qualquer encontro (inclui ver todos) |
 | Marcar pagamentos          | Em qualquer encontro com valor (inclui ver todos)                         |
 | Gerenciar modelos          | Criar e editar os modelos de encontro                                     |
 | Ver recém-chegados         | Ver o nome dos recém-chegados que confirmaram                             |
@@ -70,12 +70,12 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Confirma quem é convidado, enquanto houver vaga, prazo e confirmações abertas.
 - Para cancelar, a pessoa toca em “Presença confirmada” e responde à pergunta.
 - A pessoa pode cancelar até o encontro começar. Depois do prazo, a desistência fica registrada.
-- Depois do início, só quem administra o encontro ou tem o acesso de chamada muda a lista.
+- Depois do início, só quem administra o encontro ou tem o acesso de registrar presença muda a lista.
 - Incluir ou retirar alguém fica registrado, com o nome de quem mudou. Marcar “Veio” no próprio
   dia não gera registro; mudar depois do dia, sim.
 - Convidados ocupam vaga, contam no total e mostram quem os convidou.
 - Recém-chegados entram no total. Para quem não tem acesso, aparece “e mais 2 recém-chegados”, sem
-  nomes. Quem faz a chamada vê os nomes, porque precisa deles.
+  nomes. Quem registra a presença vê os nomes, porque precisa deles.
 
 ## Valores
 
@@ -84,7 +84,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
   opção para o próprio participante.
 - O app só marca quem pagou. Não recebe dinheiro.
 
-## Padrões (chamada, pagamento, convidados, quem vê os confirmados)
+## Padrões (presença, pagamento, convidados, quem vê os confirmados)
 
 - Comunidade preenche o grupo novo, que preenche o encontro novo. Em cada nível dá para mudar.
 - Mudar um padrão nunca altera o que já existe.
@@ -135,7 +135,7 @@ O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado
 - Toda a equipe vê as respostas e anotações, ou só quem conduz, conforme a comunidade escolher.
 - Liberar cria o cadastro como recém-chegado e inclui a pessoa no encontro que escolheu.
 - Deixa de ser recém-chegado no dia seguinte ao primeiro encontro. A comunidade pode pedir mais
-  encontros ou preferir desmarcar à mão. Falta marcada na chamada não conta.
+  encontros ou preferir desmarcar à mão. Quem confirmou e não veio não conta.
 
 ### Cadastro
 
@@ -153,8 +153,9 @@ O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado
 
 ## Comunidade
 
-- Cada comunidade escolhe nome, símbolo, cor, as palavras usadas para “encontro” e “recém-chegado” e
-  os recursos ligados.
+- Cada comunidade escolhe nome, símbolo, cor, as palavras que usa e os recursos ligados.
+- As palavras para “encontro”, “recém-chegado” e “conversa” vêm de uma lista ou são escritas em
+  “Outro”. Ao escrever, o app sugere o plural e “o” ou “a”, e a comunidade corrige se precisar.
 - Desligar um recurso só esconde. Ao ligar de novo, tudo volta.
 
 ## Para depois

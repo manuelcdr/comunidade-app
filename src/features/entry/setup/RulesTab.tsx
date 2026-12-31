@@ -1,9 +1,10 @@
-import { newcomerTerms, talkTerms, talkWords } from "@/domain/terms";
+import { newcomerTerms, newcomerWords, talkTerms, talkWords } from "@/domain/terms";
+import type { TermChoice } from "@/domain/types";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Stepper } from "@/components/Stepper";
 import { SwitchRow } from "@/components/SwitchRow";
-import { TermSelect } from "@/components/TermSelect";
+import { TermField } from "@/components/TermField";
 import { Input } from "@/components/ui/input";
 import type { SetupTabProps } from "@/features/entry/setup/EntrySetupSheet";
 import { useWords } from "@/store/hooks";
@@ -23,8 +24,8 @@ export function RulesTab({
   onTerm,
 }: SetupTabProps & {
   /** How whoever is arriving is called; belongs to the community, not to the module. */
-  term: string;
-  onTerm: (term: string) => void;
+  term: TermChoice;
+  onTerm: (term: TermChoice) => void;
 }) {
   const w = useWords();
   const t = talkWords(welcome?.talkTerm ?? "conversa");
@@ -41,10 +42,10 @@ export function RulesTab({
       </label>
       {welcome && (
         <>
-          <TermSelect
+          <TermField
             id="newcomer-term"
             label="Como vocês chamam quem está chegando"
-            options={newcomerTerms}
+            ready={newcomerTerms}
             value={term}
             onChange={onTerm}
           />
@@ -58,10 +59,11 @@ export function RulesTab({
             />
             {welcome.talk && (
               <>
-                <TermSelect
+                <TermField
                   id="talk-term"
                   label="Nome desta etapa"
-                  options={talkTerms}
+                  gender
+                  ready={talkTerms}
                   value={welcome.talkTerm}
                   onChange={(talkTerm) => onChange({ talkTerm })}
                 />
@@ -84,7 +86,7 @@ export function RulesTab({
             />
           </section>
           <div>
-            <span className={fieldLabel}>Quando deixa de ser {newcomerTerms[term]?.one}</span>
+            <span className={fieldLabel}>Quando deixa de ser {newcomerWords(term).one}</span>
             <SegmentedControl
               label="Quando deixa de ser recém-chegado"
               className="mt-1.5"

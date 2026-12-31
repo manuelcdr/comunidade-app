@@ -31,7 +31,7 @@ const accessTexts = (
   },
   manage_attendance: {
     short: "presença",
-    verb: `fazer a chamada e corrigir presenças em qualquer ${w.one}`,
+    verb: `registrar e corrigir presenças em qualquer ${w.one}`,
     help: "Inclui e retira pessoas, mesmo depois do início. Fica registrado quem mudou.",
   },
   manage_payments: {
@@ -46,7 +46,7 @@ const accessTexts = (
   },
   see_newcomers: {
     short: newcomer.many,
-    verb: `ver o nome dos ${newcomer.many} que confirmaram presença`,
+    verb: `ver o nome de ${newcomer.many} que confirmaram presença`,
     help: "As outras pessoas veem só quantos são.",
   },
   manage_welcome: {

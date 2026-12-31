@@ -29,8 +29,8 @@ export function ControlsFields({
   return (
     <div className="space-y-3">
       <SwitchRow
-        title="Fazer chamada"
-        help="Registra quem realmente veio."
+        title="Registrar presença"
+        help="Marca quem realmente veio."
         checked={value.attendance}
         onChange={(attendance) => set({ attendance })}
       />
