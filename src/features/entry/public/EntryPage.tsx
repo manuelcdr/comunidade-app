@@ -12,12 +12,12 @@ export function EntryPage({ kind }: { kind: EntryKind }) {
   const navigate = useNavigate();
   return (
     <PublicPage>
-      <TestNotice />
       {settings.modules[kind] ? (
         <EntryFlow
           kind={kind}
           config={entrySetup[kind]}
           step={passo}
+          notice={<TestNotice />}
           onStep={(step, replace) =>
             void navigate({
               to: ".",
@@ -27,7 +27,7 @@ export function EntryPage({ kind }: { kind: EntryKind }) {
           }
         />
       ) : (
-        <p className="p-4 text-base">
+        <p className="overflow-y-auto p-4 text-base">
           Esta página não está em uso. Fale com alguém da comunidade para participar.
         </p>
       )}

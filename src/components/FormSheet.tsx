@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Confirm } from "@/components/Confirm";
 import { ErrorText } from "@/components/ErrorText";
 import { SheetFooter } from "@/components/SheetFooter";
@@ -16,6 +16,7 @@ export function FormSheet({
   fresh,
   submitLabel,
   top,
+  tab,
   intro,
   inner,
   onInnerClose,
@@ -35,6 +36,8 @@ export function FormSheet({
   submitLabel: string;
   /** Fixed area under the title (tabs). */
   top?: ReactNode;
+  /** Section in view, when `top` has tabs: each one opens at its beginning. */
+  tab?: string;
   /** Step before the form, under the same title ("Como deseja começar?"). */
   intro?: ReactNode;
   /** View shown in place of the form (choosing people), keeping what was typed. */
@@ -50,6 +53,10 @@ export function FormSheet({
 }) {
   const [discard, setDiscard] = useState(false);
   const aboveKeyboard = useAboveKeyboard();
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [tab]);
   const requestClose = () => {
     if (blockClose || discard) return;
     if (inner) return onInnerClose?.();
@@ -100,6 +107,7 @@ export function FormSheet({
           >
             {top}
             <div
+              ref={body}
               className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6 pt-1"
               data-vaul-no-drag
             >

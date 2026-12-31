@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CalendarHeart, MapPin, MessagesSquare } from "lucide-react";
 import { openTalks, talkSeats, welcomeEvents } from "@/domain/entry";
 import { countText } from "@/domain/text";
@@ -12,11 +13,13 @@ const card = "mt-2 space-y-2 rounded-2xl border border-border/80 bg-card p-4 tex
 export function Opening({
   config,
   welcome,
+  notice,
   open,
   onStart,
 }: {
   config: EntryConfig;
   welcome: WelcomeConfig | null;
+  notice?: ReactNode;
   /** Everything that has to be chosen is available. */
   open: boolean;
   onStart: () => void;
@@ -27,8 +30,9 @@ export function Opening({
   const event = welcome?.chooseEvent ? welcomeEvents(data, welcome, data.now)[0] : undefined;
   const talks = welcome?.talk && open ? openTalks(data, data.now, event).slice(0, 3) : [];
   return (
-    <>
-      <div className="flex-1 space-y-6 px-4 pb-6 pt-6">
+    <div className="flex min-h-0 flex-1 flex-col animate-in fade-in duration-300 motion-reduce:animate-none">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 pt-5">
+        {notice}
         <div>
           <h1 className="font-display text-3xl font-semibold leading-tight">{config.title}</h1>
           {config.intro && (
@@ -80,7 +84,7 @@ export function Opening({
         )}
       </div>
       {open && (
-        <div className="sticky bottom-0 z-10 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="z-10 shrink-0 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           <Button
             type="button"
             className="h-12 w-full rounded-xl text-base font-bold"
@@ -90,6 +94,6 @@ export function Opening({
           </Button>
         </div>
       )}
-    </>
+    </div>
   );
 }

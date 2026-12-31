@@ -10,7 +10,7 @@ import { ui } from "@/store/ui-store";
 /** While there is no database, nothing sent here reaches anyone. */
 export function TestNotice() {
   return (
-    <p className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-dashed border-foreground/25 px-3 py-2 text-sm text-muted-foreground">
+    <p className="flex items-start gap-2 rounded-xl border border-dashed border-foreground/25 px-3 py-2 text-sm text-muted-foreground">
       <FlaskConical aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
       Versão de teste: não escreva dados de verdade. O pedido fica só neste aparelho.
     </p>

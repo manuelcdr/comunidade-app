@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { acceptsWelcome } from "@/domain/entry";
 import {
@@ -19,7 +19,8 @@ import { ContactStep } from "@/features/entry/public/ContactStep";
 import { Opening } from "@/features/entry/public/Opening";
 import { QuestionField } from "@/features/entry/public/QuestionField";
 import { SentMessage } from "@/features/entry/public/SentMessage";
-import { StepsPath } from "@/features/entry/public/StepsPath";
+import { StepsPath, StepTitle } from "@/features/entry/public/StepsPath";
+import { StepsTrack } from "@/features/entry/public/StepsTrack";
 import { ScheduleFields } from "@/features/entry/ScheduleFields";
 import { cn } from "@/lib/utils";
 import { entryActions } from "@/store/actions/entry";
@@ -39,8 +40,8 @@ const blankRequest = (kind: EntryKind): EntryRequest => ({
   notes: "",
 });
 
-/** Each step arrives with a short movement, so that the change is noticed. */
-const enter = "animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none";
+/** From the opening to the form and from the form to the goodbye. */
+const appear = "animate-in fade-in duration-300 motion-reduce:animate-none";
 
 /** Opening, contact, the questions of the community, times to choose, and what happens next. */
 export function EntryFlow({
@@ -49,6 +50,7 @@ export function EntryFlow({
   step: given,
   onStep,
   preview,
+  notice,
 }: {
   kind: EntryKind;
   config: EntryConfig;
@@ -57,9 +59,12 @@ export function EntryFlow({
   onStep: (step: number, replace?: boolean) => void;
   /** Shown to whoever is setting it up: goes everywhere and sends nothing. */
   preview?: boolean;
+  /** Above the opening and the first step. */
+  notice?: ReactNode;
 }) {
   const app = useApp();
   const top = useRef<HTMLDivElement>(null);
+  const moved = useRef(0);
   const [draft, setDraft] = useState(() => blankRequest(kind));
   const [answers, setAnswers] = useState<AnswerDrafts>({});
   const [agreed, setAgreed] = useState(false);
@@ -77,7 +82,6 @@ export function EntryFlow({
   const current = step >= 2 ? questions[step - 2] : undefined;
 
   useEffect(() => {
-    top.current?.scrollIntoView({ block: "start" });
     if (step) top.current?.focus({ preventScroll: true });
   }, [step, sent]);
 
@@ -88,6 +92,7 @@ export function EntryFlow({
   const go = (to: number, replace?: boolean) => {
     setError("");
     setMissing({});
+    moved.current = performance.now();
     onStep(to, replace);
   };
 
@@ -140,6 +145,7 @@ export function EntryFlow({
       <Opening
         config={config}
         welcome={welcome}
+        notice={notice}
         open={Boolean(preview) || !welcome || acceptsWelcome(app, welcome, app.now)}
         onStart={() => go(1)}
       />
@@ -150,12 +156,26 @@ export function EntryFlow({
     ...questions.map((q) => ({ title: q.title, symbol: stepSymbol(q) })),
     ...(schedules ? [{ title: "Quando fica bom?", symbol: stepSymbols.schedule }] : []),
   ];
+  const consent = (
+    <CheckRow
+      framed
+      checked={agreed}
+      onChange={(on) => {
+        setError("");
+        setAgreed(on);
+      }}
+    >
+      {config.declaration}
+    </CheckRow>
+  );
   return (
     <form
       noValidate
-      className="flex flex-1 flex-col"
+      className={cn("flex min-h-0 flex-1 flex-col", appear)}
       onSubmit={(e) => {
         e.preventDefault();
+        // The second touch of a double one would skip the step that is still arriving.
+        if (performance.now() - moved.current < 400) return;
         if (complete()) {
           if (last) send();
           else go(step + 1);
@@ -165,58 +185,58 @@ export function EntryFlow({
       <div
         ref={top}
         tabIndex={-1}
-        className="mx-4 mt-4 scroll-mt-4 rounded-3xl bg-primary/10 px-4 pb-4 pt-3 outline-none"
+        className="mx-4 mt-4 shrink-0 rounded-3xl bg-primary/10 px-4 pb-4 pt-3 outline-none"
       >
         <StepsPath
           steps={path}
           current={step}
           onBack={(to) => (preview ? go(to) : window.history.go(to - step))}
         />
-        <div key={step} className={cn("mt-3", enter)}>
-          <p className="text-sm font-bold text-muted-foreground">
-            Passo {step} de {total}
-          </p>
-          <h1 className="font-display text-2xl font-semibold leading-tight">
-            {path[step - 1]?.title}
-          </h1>
-        </div>
+        <p className="mt-3 text-sm font-bold text-muted-foreground">
+          Passo {step} de {total}
+        </p>
+        <StepTitle titles={path.map((p) => p.title)} current={step} />
       </div>
-      <div key={step} className={cn("flex-1 space-y-6 px-4 pb-6 pt-6", enter)}>
-        {step === 1 && <ContactStep value={draft} onChange={patch} />}
-        {current?.questions.map((q) => (
-          <QuestionField
-            key={q.id}
-            question={q}
-            value={answers[q.id]}
-            error={missing[q.id]}
-            onChange={(answer) => {
-              setMissing(({ [q.id]: _gone, ...rest }) => rest);
-              setAnswers((all) => ({ ...all, [q.id]: answer }));
-            }}
-          />
+      <StepsTrack
+        current={step}
+        steps={[
+          <Fragment key="contact">
+            {notice}
+            <ContactStep value={draft} onChange={patch} />
+          </Fragment>,
+          ...questions.map((s) =>
+            s.questions.map((q) => (
+              <QuestionField
+                key={q.id}
+                question={q}
+                value={answers[q.id]}
+                error={missing[q.id]}
+                onChange={(answer) => {
+                  setMissing(({ [q.id]: _gone, ...rest }) => rest);
+                  setAnswers((all) => ({ ...all, [q.id]: answer }));
+                }}
+              />
+            )),
+          ),
+          ...(welcome && schedules
+            ? [
+                <ScheduleFields
+                  key="schedule"
+                  config={welcome}
+                  eventId={draft.eventId}
+                  talkId={draft.talkId}
+                  onChange={patch}
+                />,
+              ]
+            : []),
+        ].map((content, i) => (
+          <Fragment key={i}>
+            {content}
+            {i === total - 1 && consent}
+          </Fragment>
         ))}
-        {welcome && !current && step > 1 && (
-          <ScheduleFields
-            config={welcome}
-            eventId={draft.eventId}
-            talkId={draft.talkId}
-            onChange={patch}
-          />
-        )}
-        {last && (
-          <CheckRow
-            framed
-            checked={agreed}
-            onChange={(on) => {
-              setError("");
-              setAgreed(on);
-            }}
-          >
-            {config.declaration}
-          </CheckRow>
-        )}
-      </div>
-      <div className="sticky bottom-0 z-10 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      />
+      <div className="z-10 shrink-0 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         <ErrorText className="pb-3">
           {error || (Object.keys(missing).length > 0 && "Falta responder o que está em vermelho.")}
         </ErrorText>

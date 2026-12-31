@@ -91,7 +91,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
             <p className="text-sm text-muted-foreground">Passeie à vontade: nada é enviado.</p>
           </div>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-vaul-no-drag>
+        <div className="flex min-h-0 flex-1 flex-col" data-vaul-no-drag>
           <EntryFlow kind={kind} config={d.config} step={preview} onStep={setPreview} preview />
         </div>
       </>
@@ -119,6 +119,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
         }}
         onClose={onClose}
         onSubmit={() => save(false)}
+        tab={tab}
         top={
           <Tabs
             label="Configurações"

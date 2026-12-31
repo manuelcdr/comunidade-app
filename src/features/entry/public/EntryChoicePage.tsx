@@ -28,9 +28,9 @@ export function EntryChoicePage() {
   if (ready && open.length < 2) return <EntryPage kind={open[0]?.kind ?? "welcome"} />;
   return (
     <PublicPage>
-      <TestNotice />
-      <div className="space-y-3 p-4">
-        <h1 className="pb-2 font-display text-3xl font-semibold leading-tight">
+      <div className="space-y-3 overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none">
+        <TestNotice />
+        <h1 className="pb-2 pt-3 font-display text-3xl font-semibold leading-tight">
           É sua primeira vez?
         </h1>
         {open.map(({ kind, to, icon: Icon, title }) => (

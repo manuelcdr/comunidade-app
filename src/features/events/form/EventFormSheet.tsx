@@ -103,6 +103,7 @@ export function EventFormSheet({
           />
         )
       }
+      tab={tab}
       top={
         <Tabs
           label={`Seções d${w.o} ${w.one}`}

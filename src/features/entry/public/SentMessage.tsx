@@ -44,11 +44,10 @@ export function SentMessage({ request, config }: { request: EntryRequest; config
       : []),
   ];
   useEffect(() => {
-    window.scrollTo({ top: 0 });
     title.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div className="space-y-4 px-4 pb-10 pt-8">
+    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-10 pt-8 animate-in fade-in duration-300 motion-reduce:animate-none">
       <div className="text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground">
           <Check aria-hidden className="h-7 w-7" strokeWidth={3} />

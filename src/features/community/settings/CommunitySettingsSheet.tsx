@@ -66,6 +66,7 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
         toast("Configurações salvas");
         onClose();
       }}
+      tab={tab}
       top={
         <Tabs
           label="Configurações"

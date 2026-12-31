@@ -81,3 +81,24 @@ export function StepsPath({
     </ol>
   );
 }
+
+/** Every title takes its place, so that a longer one does not push what is below. */
+export function StepTitle({ titles, current }: { titles: string[]; current: number }) {
+  const place =
+    "font-display text-2xl font-semibold leading-tight transition-opacity duration-300 [grid-area:1/1] motion-reduce:transition-none";
+  return (
+    <div className="grid">
+      {titles.map((title, i) =>
+        i === current - 1 ? (
+          <h1 key={i} className={place}>
+            {title}
+          </h1>
+        ) : (
+          <p key={i} aria-hidden className={cn(place, "opacity-0")}>
+            {title}
+          </p>
+        ),
+      )}
+    </div>
+  );
+}

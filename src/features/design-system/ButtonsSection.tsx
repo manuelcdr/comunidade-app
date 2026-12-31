@@ -101,6 +101,16 @@ export function ButtonsSection() {
           </Disclosure>
         </Spec>
         <Spec
+          name="De uma etapa para outra"
+          code="StepsTrack"
+          use="Formulários em etapas."
+          rule="Cabeçalho, caminho e botões ficam parados; só o conteúdo desliza (350ms), para a frente e para trás. A página nunca muda de altura nem volta ao topo."
+        >
+          <p className="text-sm text-muted-foreground">
+            Veja em “Quero conhecer”, no Modo de teste.
+          </p>
+        </Spec>
+        <Spec
           name="Confirmação inline"
           code="ConfirmedButton"
           use="Pedir confirmação de uma ação destrutiva no próprio card, como cancelar presença."
