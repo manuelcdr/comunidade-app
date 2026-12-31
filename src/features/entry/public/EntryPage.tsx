@@ -1,3 +1,4 @@
+import { useCallback, useRef } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { EntryKind } from "@/domain/types";
 import { TestNotice } from "@/features/demo/TestNotice";
@@ -10,6 +11,25 @@ export function EntryPage({ kind }: { kind: EntryKind }) {
   const { settings, entrySetup } = useApp();
   const { passo = 0 } = useSearch({ strict: false });
   const navigate = useNavigate();
+  const base = useRef(passo);
+
+  /** One entry of the browser history for each step, so that every way of going back agrees. */
+  const onStep = useCallback(
+    async (step: number): Promise<void> => {
+      const to = (n: number, replace = false) =>
+        navigate({ to: ".", search: n ? { passo: n } : {}, replace });
+      if (step === passo) return;
+      if (step > passo) {
+        for (let n = passo + 1; n <= step; n++) await to(n);
+      } else if (step >= base.current) window.history.go(step - passo);
+      else {
+        // Opened in the middle: there is nothing of ours behind to go back to.
+        await to(step, true);
+        base.current = step;
+      }
+    },
+    [navigate, passo],
+  );
   return (
     <PublicPage>
       {settings.modules[kind] ? (
@@ -18,13 +38,7 @@ export function EntryPage({ kind }: { kind: EntryKind }) {
           config={entrySetup[kind]}
           step={passo}
           notice={<TestNotice />}
-          onStep={(step, replace) =>
-            void navigate({
-              to: ".",
-              search: step ? { passo: step } : {},
-              replace: Boolean(replace),
-            })
-          }
+          onStep={onStep}
         />
       ) : (
         <p className="overflow-y-auto p-4 text-base">

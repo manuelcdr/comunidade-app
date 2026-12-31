@@ -56,7 +56,7 @@ export function EntryFlow({
   config: EntryConfig;
   /** 0 is the opening. */
   step: number;
-  onStep: (step: number, replace?: boolean) => void;
+  onStep: (step: number) => void;
   /** Shown to whoever is setting it up: goes everywhere and sends nothing. */
   preview?: boolean;
   /** Above the opening and the first step. */
@@ -65,6 +65,7 @@ export function EntryFlow({
   const app = useApp();
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(0);
+  const [reached, setReached] = useState(1);
   const [draft, setDraft] = useState(() => blankRequest(kind));
   const [answers, setAnswers] = useState<AnswerDrafts>({});
   const [agreed, setAgreed] = useState(false);
@@ -81,6 +82,10 @@ export function EntryFlow({
   const last = step === total;
   const current = step >= 2 ? questions[step - 2] : undefined;
 
+  // The address follows what is on screen.
+  useEffect(() => {
+    if (step !== given) onStep(step);
+  }, [step, given, onStep]);
   useEffect(() => {
     if (step) top.current?.focus({ preventScroll: true });
   }, [step, sent]);
@@ -89,12 +94,16 @@ export function EntryFlow({
     setError("");
     setDraft((d) => ({ ...d, ...values }));
   };
-  const go = (to: number, replace?: boolean) => {
+  const go = (to: number) => {
     setError("");
     setMissing({});
     moved.current = performance.now();
-    onStep(to, replace);
+    setReached((r) => Math.max(r, to));
+    onStep(to);
   };
+
+  const showGaps = (gaps: { id: string; error: string }[]) =>
+    setMissing(Object.fromEntries(gaps.map((g) => [g.id, g.error])));
 
   /** Says what is missing in the step on screen; true when it may go on. */
   const complete = () => {
@@ -109,15 +118,25 @@ export function EntryFlow({
     }
     const gaps = current ? missingIn(current, answers) : [];
     if (gaps.length) {
-      setMissing(Object.fromEntries(gaps.map((g) => [g.id, g.error])));
+      showGaps(gaps);
       document.getElementById(`q-${gaps[0]!.id}`)?.scrollIntoView({ block: "center" });
       return false;
     }
     return true;
   };
 
+  /** Goes straight to a step already reached, stopping where something required was erased. */
+  const jump = (to: number) => {
+    if (preview || to < step) return go(to);
+    if (!complete()) return;
+    const at = questions.findIndex((s, i) => i + 2 < to && missingIn(s, answers).length);
+    if (at < 0) return go(to);
+    go(at + 2);
+    showGaps(missingIn(questions[at]!, answers));
+  };
+
   const send = () => {
-    if (preview) return onStep(0);
+    if (preview) return go(0);
     const contact = readContact(draft, app.now);
     if ("error" in contact) return go(1);
     if (welcome?.chooseEvent && !draft.eventId)
@@ -187,11 +206,7 @@ export function EntryFlow({
         tabIndex={-1}
         className="mx-4 mt-4 shrink-0 rounded-3xl bg-primary/10 px-4 pb-4 pt-3 outline-none"
       >
-        <StepsPath
-          steps={path}
-          current={step}
-          onBack={(to) => (preview ? go(to) : window.history.go(to - step))}
-        />
+        <StepsPath steps={path} current={step} reached={Math.max(reached, step)} onGo={jump} />
         <p className="mt-3 text-sm font-bold text-muted-foreground">
           Passo {step} de {total}
         </p>
@@ -245,7 +260,7 @@ export function EntryFlow({
             type="button"
             variant="ghost"
             className="h-12 rounded-xl font-bold"
-            onClick={() => (preview ? go(step - 1) : window.history.back())}
+            onClick={() => go(step - 1)}
           >
             <ArrowLeft aria-hidden className="h-4 w-4" />
             Voltar

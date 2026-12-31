@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { defaultEntrySetup } from "@/domain/entry-defaults";
 import {
   blankQuestion,
+  blankStep,
   emptyAnswer,
   missingIn,
   moveItem,
@@ -75,6 +76,11 @@ describe("montar o formulário", () => {
     expect(readConfig(withOne(q({ kind: "one", options: ["A", " A "] })))).toMatchObject({
       where: "questions",
     });
+  });
+  test("etapas novas começam com símbolos diferentes", () => {
+    const steps = [...defaultEntrySetup.welcome.steps];
+    for (let i = 0; i < 5; i++) steps.push(blankStep(steps));
+    expect(new Set(steps.map((s) => JSON.stringify(stepSymbol(s)))).size).toBe(steps.length);
   });
   test("etapa vazia não é guardada", () => {
     const result = readConfig({ ...base, steps: [{ id: "x", title: "", questions: [] }] });

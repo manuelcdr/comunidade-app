@@ -33,8 +33,6 @@ export const blankQuestion = (): Question => ({
   detail: "",
 });
 
-export const blankStep = (): FormStep => ({ id: newId("etapa"), title: "", questions: [] });
-
 const icon = (name: string): SymbolValue => ({ kind: "icon", name });
 
 /** Steps every form has, and the ready ones of `entry-defaults.ts`. */
@@ -50,6 +48,27 @@ const readySymbols: Record<string, SymbolValue> = {
 
 export const stepSymbol = (step: FormStep) =>
   step.symbol ?? readySymbols[step.id] ?? stepSymbols.other;
+
+/** For new steps, so that they do not all look the same. */
+const spareSymbols = [
+  "chat-circle",
+  "heart-straight",
+  "book-open",
+  "star",
+  "leaf",
+  "house",
+  "briefcase",
+  "sun",
+  "map-pin",
+  "music-notes",
+].map(icon);
+
+/** A new step, with a symbol that no other has while there is one left. */
+export function blankStep(others: FormStep[]): FormStep {
+  const used = others.map((s) => JSON.stringify(stepSymbol(s)));
+  const symbol = spareSymbols.find((s) => !used.includes(JSON.stringify(s))) ?? stepSymbols.other;
+  return { id: newId("etapa"), title: "", symbol, questions: [] };
+}
 
 /** A step without questions is not shown to who answers. */
 export const visibleSteps = (config: EntryConfig) => config.steps.filter((s) => s.questions.length);

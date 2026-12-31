@@ -145,7 +145,7 @@ export function QuestionsTab({
         type="button"
         variant="secondary"
         className="h-11 w-full rounded-xl font-bold"
-        onClick={() => onChange({ steps: [...steps, blankStep()] })}
+        onClick={() => onChange({ steps: [...steps, blankStep(steps)] })}
       >
         <Plus aria-hidden className="h-4 w-4" />
         Adicionar etapa

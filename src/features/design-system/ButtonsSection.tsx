@@ -104,7 +104,7 @@ export function ButtonsSection() {
           name="De uma etapa para outra"
           code="StepsTrack"
           use="Formulários em etapas."
-          rule="Cabeçalho, caminho e botões ficam parados; só o conteúdo desliza (350ms), para a frente e para trás. A página nunca muda de altura nem volta ao topo."
+          rule="Cabeçalho, caminho e botões ficam parados; só o conteúdo desliza (350ms), para a frente e para trás. Cada etapa mantém o seu símbolo; a cor diz o que está completo, onde a pessoa está e o que falta. A página nunca muda de altura nem volta ao topo."
         >
           <p className="text-sm text-muted-foreground">
             Veja em “Quero conhecer”, no Modo de teste.
