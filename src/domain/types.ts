@@ -262,8 +262,6 @@ export interface Question {
 
 export interface FormStep {
   id: string;
-  /** Falls back to a ready one. */
-  symbol?: SymbolValue | undefined;
   title: string;
   questions: Question[];
 }

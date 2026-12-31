@@ -5,8 +5,6 @@ import {
   missingIn,
   readAnswers,
   readContact,
-  stepSymbol,
-  stepSymbols,
   visibleSteps,
   type AnswerDrafts,
 } from "@/domain/entry-form";
@@ -19,7 +17,7 @@ import { ContactStep } from "@/features/entry/public/ContactStep";
 import { Opening } from "@/features/entry/public/Opening";
 import { QuestionField } from "@/features/entry/public/QuestionField";
 import { SentMessage } from "@/features/entry/public/SentMessage";
-import { StepsPath, StepTitle } from "@/features/entry/public/StepsPath";
+import { StepsPath } from "@/features/entry/public/StepsPath";
 import { StepsTrack } from "@/features/entry/public/StepsTrack";
 import { ScheduleFields } from "@/features/entry/ScheduleFields";
 import { cn } from "@/lib/utils";
@@ -170,10 +168,10 @@ export function EntryFlow({
       />
     );
 
-  const path = [
-    { title: "Seus dados", symbol: stepSymbols.contact },
-    ...questions.map((q) => ({ title: q.title, symbol: stepSymbol(q) })),
-    ...(schedules ? [{ title: "Quando fica bom?", symbol: stepSymbols.schedule }] : []),
+  const titles = [
+    "Seus dados",
+    ...questions.map((q) => q.title),
+    ...(schedules ? ["Quando fica bom?"] : []),
   ];
   const consent = (
     <CheckRow
@@ -204,13 +202,9 @@ export function EntryFlow({
       <div
         ref={top}
         tabIndex={-1}
-        className="mx-4 mt-4 shrink-0 rounded-3xl bg-primary/10 px-4 pb-4 pt-3 outline-none"
+        className="shrink-0 border-b border-border/70 px-4 pb-1.5 pt-3 outline-none"
       >
-        <StepsPath steps={path} current={step} reached={Math.max(reached, step)} onGo={jump} />
-        <p className="mt-3 text-sm font-bold text-muted-foreground">
-          Passo {step} de {total}
-        </p>
-        <StepTitle titles={path.map((p) => p.title)} current={step} />
+        <StepsPath titles={titles} current={step} reached={Math.max(reached, step)} onGo={jump} />
       </div>
       <StepsTrack
         current={step}

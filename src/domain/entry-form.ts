@@ -2,14 +2,7 @@
 import { dayOf } from "@/domain/dates";
 import { newId } from "@/domain/ids";
 import { formatPhone, isValidPhone } from "@/domain/people";
-import type {
-  Answer,
-  EntryConfig,
-  EntryRequest,
-  FormStep,
-  Question,
-  SymbolValue,
-} from "@/domain/types";
+import type { Answer, EntryConfig, EntryRequest, FormStep, Question } from "@/domain/types";
 
 /** What is being typed. `text` is also the "Sim"/"Não" and the chosen option. */
 export interface AnswerDraft {
@@ -33,42 +26,7 @@ export const blankQuestion = (): Question => ({
   detail: "",
 });
 
-const icon = (name: string): SymbolValue => ({ kind: "icon", name });
-
-/** Steps every form has, and the ready ones of `entry-defaults.ts`. */
-export const stepSymbols = {
-  contact: icon("user"),
-  schedule: icon("calendar"),
-  other: icon("chat-circle"),
-};
-const readySymbols: Record<string, SymbolValue> = {
-  cuidados: icon("hand-heart"),
-  participacao: icon("users-three"),
-};
-
-export const stepSymbol = (step: FormStep) =>
-  step.symbol ?? readySymbols[step.id] ?? stepSymbols.other;
-
-/** For new steps, so that they do not all look the same. */
-const spareSymbols = [
-  "chat-circle",
-  "heart-straight",
-  "book-open",
-  "star",
-  "leaf",
-  "house",
-  "briefcase",
-  "sun",
-  "map-pin",
-  "music-notes",
-].map(icon);
-
-/** A new step, with a symbol that no other has while there is one left. */
-export function blankStep(others: FormStep[]): FormStep {
-  const used = others.map((s) => JSON.stringify(stepSymbol(s)));
-  const symbol = spareSymbols.find((s) => !used.includes(JSON.stringify(s))) ?? stepSymbols.other;
-  return { id: newId("etapa"), title: "", symbol, questions: [] };
-}
+export const blankStep = (): FormStep => ({ id: newId("etapa"), title: "", questions: [] });
 
 /** A step without questions is not shown to who answers. */
 export const visibleSteps = (config: EntryConfig) => config.steps.filter((s) => s.questions.length);

@@ -37,7 +37,6 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
-  const [picking, setPicking] = useState(false);
   const [erasing, setErasing] = useState(0);
   const change = (patch: Partial<WelcomeConfig>) => {
     setError("");
@@ -111,7 +110,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
         dirty={JSON.stringify(d) !== JSON.stringify(initial)}
         submitLabel="Salvar"
         error={error}
-        blockClose={erasing > 0 || picking}
+        blockClose={erasing > 0}
         inner={inner}
         onInnerClose={() => {
           setPreview(null);
@@ -136,9 +135,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
         {tab === "rules" && (
           <RulesTab {...props} term={d.term} onTerm={(term) => setD((c) => ({ ...c, term }))} />
         )}
-        {tab === "questions" && (
-          <QuestionsTab {...props} onEdit={setEditing} onDialog={setPicking} />
-        )}
+        {tab === "questions" && <QuestionsTab {...props} onEdit={setEditing} />}
         {tab === "texts" && <TextsTab {...props} />}
         {tab !== "rules" && (
           <Button

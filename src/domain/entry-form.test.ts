@@ -2,14 +2,12 @@ import { describe, expect, test } from "vitest";
 import { defaultEntrySetup } from "@/domain/entry-defaults";
 import {
   blankQuestion,
-  blankStep,
   emptyAnswer,
   missingIn,
   moveItem,
   readAnswers,
   readConfig,
   readContact,
-  stepSymbol,
 } from "@/domain/entry-form";
 import type { Question } from "@/domain/types";
 
@@ -59,12 +57,6 @@ describe("respostas", () => {
 });
 
 describe("montar o formulário", () => {
-  test("toda etapa tem um símbolo, e vale o que a comunidade escolher", () => {
-    const step = { id: "nova", title: "Nova", questions: [] };
-    expect(stepSymbol(step)).toMatchObject({ kind: "icon" });
-    const symbol = { kind: "emoji", value: "🌻", label: "girassol" } as const;
-    expect(stepSymbol({ ...step, symbol })).toBe(symbol);
-  });
   test("os formulários prontos são válidos", () => {
     expect(readConfig(defaultEntrySetup.welcome)).toHaveProperty("config");
     expect(readConfig(base)).toHaveProperty("config");
@@ -76,11 +68,6 @@ describe("montar o formulário", () => {
     expect(readConfig(withOne(q({ kind: "one", options: ["A", " A "] })))).toMatchObject({
       where: "questions",
     });
-  });
-  test("etapas novas começam com símbolos diferentes", () => {
-    const steps = [...defaultEntrySetup.welcome.steps];
-    for (let i = 0; i < 5; i++) steps.push(blankStep(steps));
-    expect(new Set(steps.map((s) => JSON.stringify(stepSymbol(s)))).size).toBe(steps.length);
   });
   test("etapa vazia não é guardada", () => {
     const result = readConfig({ ...base, steps: [{ id: "x", title: "", questions: [] }] });

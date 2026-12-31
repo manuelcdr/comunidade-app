@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
-import { blankQuestion, blankStep, moveItem, stepSymbol, stepSymbols } from "@/domain/entry-form";
-import type { FormStep, SymbolValue } from "@/domain/types";
+import { blankQuestion, blankStep, moveItem } from "@/domain/entry-form";
+import type { FormStep } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SetupTabProps } from "@/features/entry/setup/EntrySetupSheet";
 import { questionKinds } from "@/features/entry/setup/question-kinds";
-import { SymbolGlyph } from "@/symbols/SymbolGlyph";
-import { SymbolPicker } from "@/symbols/SymbolPicker";
 
 const icon = "h-11 w-10 shrink-0 rounded-full text-muted-foreground";
 
@@ -18,20 +16,9 @@ export function QuestionsTab({
   welcome,
   onChange,
   onEdit,
-  onDialog,
-}: SetupTabProps & {
-  onEdit: (questionId: string) => void;
-  /** Lets the sheet know that a dialog is on top of it. */
-  onDialog: (open: boolean) => void;
-}) {
+}: SetupTabProps & { onEdit: (questionId: string) => void }) {
   const [removing, setRemoving] = useState<FormStep | null>(null);
-  const [pickingId, setPickingId] = useState<string | null>(null);
   const { steps } = config;
-  const picking = steps.find((s) => s.id === pickingId);
-  const pick = (id: string | null) => {
-    setPickingId(id);
-    onDialog(id !== null);
-  };
   const setStep = (id: string, patch: Partial<FormStep>) =>
     onChange({ steps: steps.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
   const remove = (id: string) => onChange({ steps: steps.filter((s) => s.id !== id) });
@@ -41,7 +28,7 @@ export function QuestionsTab({
         A pessoa passa por estas etapas, uma de cada vez. Pergunte só o que for mesmo usar.
       </p>
       <FixedStep
-        symbol={stepSymbols.contact}
+        number={1}
         title="Seus dados"
         help={
           welcome ? "Nome e telefone" : "Nome, telefone e o que a pessoa quer mostrar no perfil"
@@ -73,24 +60,14 @@ export function QuestionsTab({
                 <Trash2 aria-hidden className="h-4 w-4" />
               </Button>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label={`Escolher símbolo da etapa ${step.title}`}
-                onClick={() => pick(step.id)}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <SymbolGlyph symbol={stepSymbol(step)} className="h-6 w-6 text-2xl" />
-              </button>
-              <Input
-                aria-label={`Título da etapa ${index + 2}`}
-                placeholder="Título da etapa"
-                value={step.title}
-                maxLength={50}
-                onChange={(e) => setStep(step.id, { title: e.target.value })}
-                className="h-11 min-w-0 flex-1 rounded-xl bg-card text-base font-bold md:text-base"
-              />
-            </div>
+            <Input
+              aria-label={`Título da etapa ${index + 2}`}
+              placeholder="Título da etapa"
+              value={step.title}
+              maxLength={50}
+              onChange={(e) => setStep(step.id, { title: e.target.value })}
+              className="h-11 rounded-xl bg-card text-base font-bold md:text-base"
+            />
           </div>
           <div className="px-3 pb-2">
             <ul>
@@ -145,24 +122,16 @@ export function QuestionsTab({
         type="button"
         variant="secondary"
         className="h-11 w-full rounded-xl font-bold"
-        onClick={() => onChange({ steps: [...steps, blankStep(steps)] })}
+        onClick={() => onChange({ steps: [...steps, blankStep()] })}
       >
         <Plus aria-hidden className="h-4 w-4" />
         Adicionar etapa
       </Button>
       {welcome && (welcome.talk || welcome.chooseEvent) && (
         <FixedStep
-          symbol={stepSymbols.schedule}
+          number={steps.length + 2}
           title="Quando fica bom?"
           help="As datas que a equipe abriu"
-        />
-      )}
-      {picking && (
-        <SymbolPicker
-          value={stepSymbol(picking)}
-          color="primary"
-          onClose={() => pick(null)}
-          onSelect={(symbol) => setStep(picking.id, { symbol })}
         />
       )}
       <Confirm
@@ -182,16 +151,14 @@ export function QuestionsTab({
 }
 
 /** Steps the app always puts at the ends; shown so that the whole way is in sight. */
-function FixedStep({ symbol, title, help }: { symbol: SymbolValue; title: string; help: string }) {
+function FixedStep({ number, title, help }: { number: number; title: string; help: string }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-dashed border-border px-3 py-2.5">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
-        <SymbolGlyph symbol={symbol} className="h-6 w-6 text-2xl" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold">{title}</span>
-        <span className="block text-sm text-muted-foreground">{help}</span>
-      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold text-muted-foreground">Etapa {number}</p>
+        <p className="text-base font-bold">{title}</p>
+        <p className="text-sm text-muted-foreground">{help}</p>
+      </div>
       <Lock aria-label="Etapa fixa" className="h-4 w-4 shrink-0 text-muted-foreground" />
     </div>
   );
