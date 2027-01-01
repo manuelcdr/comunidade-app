@@ -78,6 +78,8 @@ export interface GroupState {
   sources: GroupId[];
   /** Manual members; ignored by automatic modes. */
   members: string[];
+  /** People taken out by hand of a group that derives from others ("groups" only). */
+  leftOut?: string[] | undefined;
   /** Admins do not have to participate. Admins of COMMUNITY are the general administration. */
   admins: string[];
   /** Real-life references; always participants. */

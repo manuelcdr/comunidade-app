@@ -1,5 +1,5 @@
 import { Check, ChevronRight } from "lucide-react";
-import { listText } from "@/domain/text";
+import { countText, listText } from "@/domain/text";
 import type { GroupState } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { useAccessTexts } from "@/features/groups/access-texts";
@@ -9,11 +9,14 @@ import { GroupIcon } from "@/features/groups/GroupIcon";
 export function GroupCard({
   group,
   participates,
+  count,
   seeAccesses,
   onOpen,
 }: {
   group: GroupState;
   participates?: boolean;
+  /** How many people take part; only for whoever takes care of the group. */
+  count?: number | undefined;
   /** The person controls accesses, so groups that give them are marked. */
   seeAccesses?: boolean;
   onOpen: (group: GroupState) => void;
@@ -39,10 +42,17 @@ export function GroupCard({
             Dá acesso a: {listText(group.accesses.map((key) => texts[key].short))}
           </span>
         )}
-        {participates && (
-          <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-accent">
-            <Check aria-hidden className="!size-3.5" />
-            Você participa
+        {(participates || count !== undefined) && (
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs font-bold">
+            {count !== undefined && (
+              <span className="text-muted-foreground">{countText(count, "pessoa", "pessoas")}</span>
+            )}
+            {participates && (
+              <span className="inline-flex items-center gap-1 text-accent">
+                <Check aria-hidden className="!size-3.5" />
+                Você participa
+              </span>
+            )}
           </span>
         )}
       </span>

@@ -1,9 +1,17 @@
 import { useState } from "react";
 import { UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
-import { effectiveMembers, isAutomatic, sourceNames } from "@/domain/groups";
+import {
+  alsoLeaves,
+  effectiveMembers,
+  isAutomatic,
+  leftOutOf,
+  sourceNames,
+  sourceNamesOf,
+} from "@/domain/groups";
 import { everyoneOf, nameOf, searchPeople } from "@/domain/people";
 import { byName, listText } from "@/domain/text";
+import { permissionsFor } from "@/domain/permissions";
 import type { EventContact } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { SearchField } from "@/components/SearchField";
@@ -14,12 +22,14 @@ import type { PeopleTabProps } from "@/features/groups/people/PeopleView";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonRow } from "@/features/people/PersonRow";
 import { groupActions } from "@/store/actions/groups";
-import { useApp } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 
 /** Who takes part. In a group with accesses, including someone first tells what they will be able to do. */
 export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
   const { groups, people } = useApp();
+  const ctx = useRules();
   const texts = useAccessTexts();
+  const automatic = isAutomatic(group.mode);
   const powered = group.accesses.length > 0;
   const members = effectiveMembers(groups, group.id, everyoneOf(people));
   const [search, setSearch] = useState("");
@@ -58,10 +68,19 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
       />
     );
 
-  const list = searchPeople(
-    people.filter((p) => members.includes(p.personId)),
-    search,
-  ).sort(byName);
+  const found = (ids: string[]) =>
+    searchPeople(
+      people.filter((p) => ids.includes(p.personId)),
+      search,
+    ).sort(byName);
+  const list = found(members);
+  const outside = perms.editParticipants ? found(leftOutOf(groups, group.id, ctx.everyone)) : [];
+  // A group this person cannot see is not given away by the warning.
+  const together = removing
+    ? alsoLeaves(groups, group.id, removing, ctx.everyone).filter(
+        (g) => permissionsFor(ctx, g.id).canSee,
+      )
+    : [];
   return (
     <>
       <div className="shrink-0 px-5 pb-3">
@@ -71,7 +90,7 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
           value={search}
           onChange={setSearch}
         />
-        {isAutomatic(group.mode) && (
+        {automatic && (
           <p className="mt-2 text-sm text-muted-foreground">
             Participação automática:{" "}
             {group.mode === "all"
@@ -104,8 +123,37 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
             )}
           </div>
         ))}
+        {outside.length > 0 && (
+          <section className="mt-4 border-t border-border pt-4">
+            <h3 className="px-2 text-sm font-bold">Ficaram de fora</h3>
+            <p className="px-2 text-xs text-muted-foreground">
+              Foram removidas daqui, mas continuam em um grupo de origem.
+            </p>
+            {outside.map((person) => (
+              <div key={person.personId} className="mt-1 flex items-center gap-2">
+                <PersonRow
+                  person={person}
+                  chevron={false}
+                  detail={sourceNamesOf(groups, group, person.personId, ctx.everyone)}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="h-11 shrink-0 rounded-xl px-3 font-bold"
+                  aria-label={`Trazer ${nameOf(people, person.personId)} de volta`}
+                  onClick={() => {
+                    groupActions.addMembers(group.id, [person.personId]);
+                    toast(`${nameOf(people, person.personId)} voltou ao grupo`);
+                  }}
+                >
+                  Trazer de volta
+                </Button>
+              </div>
+            ))}
+          </section>
+        )}
       </div>
-      {perms.editParticipants && (
+      {perms.editParticipants && !automatic && (
         <SheetFooter>
           <Button
             type="button"
@@ -158,6 +206,19 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
               A pessoa deixa de participar do grupo, mas continua cadastrada na comunidade e nas
               presenças que já confirmou.
             </p>
+            {automatic && removing && (
+              <p className="font-semibold text-foreground">
+                A participação aqui é automática, por{" "}
+                {sourceNamesOf(groups, group, removing, ctx.everyone)}. Mesmo continuando lá, a
+                pessoa fica fora deste grupo até alguém trazer de volta.
+              </p>
+            )}
+            {together.length > 0 && (
+              <p className="font-semibold text-foreground">
+                Também sai de {listText(together.map((g) => g.name))}, que{" "}
+                {together.length === 1 ? "recebe" : "recebem"} automaticamente as pessoas daqui.
+              </p>
+            )}
             {removing && group.responsibles.includes(removing) && (
               <p className="font-semibold text-foreground">
                 Também deixa de ser responsável pelo grupo.

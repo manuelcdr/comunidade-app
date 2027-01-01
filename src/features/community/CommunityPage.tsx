@@ -1,30 +1,18 @@
 import { useState } from "react";
-import {
-  Cake,
-  HandHeart,
-  Info,
-  Link2,
-  Plus,
-  Settings2,
-  ShieldCheck,
-  UserCheck,
-  Users,
-} from "lucide-react";
+import { Cake, HandHeart, Link2, Plus, UserCheck } from "lucide-react";
 import { birthdaysAround, birthdayWhen } from "@/domain/birthdays";
 import { needsAttention, requestStage } from "@/domain/entry";
-import { findGroups } from "@/domain/groups";
+import { effectiveMembers, findGroups } from "@/domain/groups";
 import { callName } from "@/domain/people";
 import { inEntryTeam, permissionsFor } from "@/domain/permissions";
-import { capitalize, countText, listText } from "@/domain/text";
+import { countText } from "@/domain/text";
 import { COMMUNITY, type GroupId } from "@/domain/types";
-import { AdminMenu } from "@/components/AdminMenu";
 import { FilterChips } from "@/components/FilterChips";
 import { LoadingCards } from "@/components/LoadingCards";
 import { SearchField } from "@/components/SearchField";
-import { AboutSheet } from "@/features/community/AboutSheet";
-import { GeneralAdminSheet } from "@/features/community/GeneralAdminSheet";
+import { Button } from "@/components/ui/button";
+import { CommunitySheet } from "@/features/community/CommunitySheet";
 import { LinksSheet } from "@/features/community/LinksSheet";
-import { CommunitySettingsSheet } from "@/features/community/settings/CommunitySettingsSheet";
 import { ShortcutTile } from "@/features/community/ShortcutTile";
 import { ViewingAs } from "@/features/demo/ViewingAs";
 import { EntrySheet } from "@/features/entry/team/EntrySheet";
@@ -32,11 +20,10 @@ import { GroupCard } from "@/features/groups/GroupCard";
 import { GroupSheet } from "@/features/groups/GroupSheet";
 import { NewGroupSheet } from "@/features/groups/NewGroupSheet";
 import { BirthdaysSheet } from "@/features/people/BirthdaysSheet";
-import { PeopleSheet } from "@/features/people/PeopleSheet";
 import { useApp, useRules } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui-store";
 
-type Open = "about" | "people" | "admins" | "settings" | "newGroup" | "birthdays" | "links" | null;
+type Open = "community" | "newGroup" | "birthdays" | "links" | null;
 type Filter = "all" | "powered" | "archived";
 
 /** Second main page: groups, birthdays, links and what the administration does. */
@@ -63,37 +50,11 @@ export function CommunityPage() {
   const entries = (["welcome", "registration"] as const).filter((kind) => inEntryTeam(ctx, kind));
   const showLinks = settings.modules.links && settings.links.length > 0;
 
-  const { description, responsibles, whatsapp } = groups[COMMUNITY]!;
-  const about = [
-    ...(responsibles.length ? ["responsáveis"] : []),
-    ...(whatsapp ? ["grupo de WhatsApp"] : []),
-  ];
-
-  const menu = [
-    ctx.mine.has("manage_people") && {
-      label: "Pessoas",
-      icon: Users,
-      onSelect: () => setOpen("people"),
-    },
-    managesGroups && { label: "Criar grupo", icon: Plus, onSelect: () => setOpen("newGroup") },
-    permissionsFor(ctx, COMMUNITY).assignAdmins && {
-      label: "Administração geral",
-      icon: ShieldCheck,
-      onSelect: () => setOpen("admins"),
-    },
-    ctx.mine.has("manage_community") && {
-      label: "Configurar a comunidade",
-      icon: Settings2,
-      onSelect: () => setOpen("settings"),
-    },
-  ];
+  const count = (id: GroupId) => effectiveMembers(groups, id, ctx.everyone).length;
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-36 pt-4">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold leading-tight">Comunidade</h1>
-        {ready && <AdminMenu label="Opções da comunidade" items={menu} />}
-      </div>
+      <h1 className="font-display text-2xl font-semibold leading-tight">Comunidade</h1>
       {!ready ? (
         <LoadingCards
           label="Carregando a comunidade"
@@ -103,17 +64,13 @@ export function CommunityPage() {
         />
       ) : (
         <>
-          {(about.length > 0 || description) && (
-            <div className="mt-4 grid">
-              <ShortcutTile
-                row
-                icon={Info}
-                title="Sobre a comunidade"
-                detail={about.length ? capitalize(listText(about)) : description}
-                onOpen={() => setOpen("about")}
-              />
-            </div>
-          )}
+          <div className="mt-4">
+            <GroupCard
+              group={groups[COMMUNITY]!}
+              count={permissionsFor(ctx, COMMUNITY).viewParticipants ? count(COMMUNITY) : undefined}
+              onOpen={() => setOpen("community")}
+            />
+          </div>
           {(showBirthdays || showLinks) && (
             <div
               className={`mt-3 grid gap-3 ${showBirthdays && showLinks ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"}`}
@@ -167,10 +124,23 @@ export function CommunityPage() {
           )}
 
           <section aria-labelledby="groups-title" className="mt-6">
-            <h2 id="groups-title" className="font-display text-xl font-semibold leading-tight">
-              Grupos
-            </h2>
-            <SearchField label="Buscar grupos" value={query} onChange={setQuery} className="mt-3" />
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <h2 id="groups-title" className="font-display text-xl font-semibold leading-tight">
+                Grupos
+              </h2>
+              {managesGroups && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="-mr-2 h-11 rounded-xl px-3 font-bold text-primary hover:text-primary"
+                  onClick={() => setOpen("newGroup")}
+                >
+                  <Plus aria-hidden className="h-4 w-4" />
+                  Criar grupo
+                </Button>
+              )}
+            </div>
+            <SearchField label="Buscar grupos" value={query} onChange={setQuery} className="mt-2" />
             {managesGroups && (
               <FilterChips
                 label="Filtrar grupos"
@@ -192,6 +162,7 @@ export function CommunityPage() {
                     key={group.id}
                     group={group}
                     participates={p.isMember}
+                    count={p.manager ? count(group.id) : undefined}
                     seeAccesses={p.seeAccesses}
                     onOpen={(g) => setOpenId(g.id)}
                   />
@@ -215,12 +186,9 @@ export function CommunityPage() {
 
       <GroupSheet groupId={openId} onClose={() => setOpenId(null)} onOpenGroup={setOpenId} />
       {ready && entry && <EntrySheet kind={entry} onClose={() => ui.set({ entry: null })} />}
-      {open === "about" && <AboutSheet onClose={() => setOpen(null)} />}
-      {open === "admins" && <GeneralAdminSheet onClose={() => setOpen(null)} />}
+      {open === "community" && <CommunitySheet onClose={() => setOpen(null)} />}
       {open === "birthdays" && <BirthdaysSheet onClose={() => setOpen(null)} />}
       {open === "links" && <LinksSheet onClose={() => setOpen(null)} />}
-      {open === "people" && <PeopleSheet onClose={() => setOpen(null)} />}
-      {open === "settings" && <CommunitySettingsSheet onClose={() => setOpen(null)} />}
       {open === "newGroup" && (
         <NewGroupSheet
           onClose={() => setOpen(null)}

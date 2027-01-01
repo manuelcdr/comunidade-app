@@ -47,7 +47,17 @@ export function effectiveMembers(
     if (source === id) continue;
     for (const person of effectiveMembers(all, source, everyone, next)) result.add(person);
   }
+  for (const person of group.leftOut ?? []) result.delete(person);
   return [...result];
+}
+
+/** Who would take part automatically, but was taken out by hand. */
+export function leftOutOf(all: GroupMap, id: GroupId, everyone: string[]): string[] {
+  const group = all[id]!;
+  if (group.mode !== "groups" || !group.leftOut?.length) return [];
+  const without = { ...all, [id]: { ...group, leftOut: [] } };
+  const derived = effectiveMembers(without, id, everyone);
+  return group.leftOut.filter((person) => derived.includes(person));
 }
 
 /** True when `from` derives its participants (directly or indirectly) from `target`. */
@@ -72,6 +82,18 @@ export function sourceAllowed(all: GroupMap, id: GroupId, source: GroupId) {
 /** "Jovens e Coral": the groups this one takes its participants from. */
 export const sourceNames = (all: GroupMap, group: GroupState) =>
   listText(group.sources.map((id) => all[id]?.name ?? "outro grupo"));
+
+/** Of those groups, only the ones this person is in. */
+export const sourceNamesOf = (
+  all: GroupMap,
+  group: GroupState,
+  person: string,
+  everyone: string[],
+) =>
+  sourceNames(all, {
+    ...group,
+    sources: group.sources.filter((id) => effectiveMembers(all, id, everyone).includes(person)),
+  });
 
 /** Groups that automatically take their participants from this one. */
 export const dependents = (all: GroupMap, id: GroupId) =>
@@ -115,7 +137,11 @@ export function changeParticipation(
       : before.members;
   const sources =
     change.mode === "groups" ? change.sources.filter((s) => sourceAllowed(all, id, s)) : [];
-  return normalizeRoles({ ...all, [id]: { ...before, ...change, sources, members } }, everyone);
+  const leftOut = change.mode === "groups" ? before.leftOut : undefined;
+  return normalizeRoles(
+    { ...all, [id]: { ...before, ...change, sources, members, leftOut } },
+    everyone,
+  );
 }
 
 /** People who would stop participating, and the responsibles among them. */
@@ -134,11 +160,17 @@ export function participationImpact(
   return { leaving, losingRoles, joining: [...after].filter((p) => !before.includes(p)) };
 }
 
-export const addMembers = (all: GroupMap, id: GroupId, people: string[]): GroupMap => ({
-  ...all,
-  [id]: { ...all[id]!, members: [...new Set([...all[id]!.members, ...people])] },
-});
+/** In a group that derives from others, including means bringing back who had been taken out. */
+export function addMembers(all: GroupMap, id: GroupId, people: string[]): GroupMap {
+  const group = all[id]!;
+  const change =
+    group.mode === "groups"
+      ? { leftOut: group.leftOut?.filter((p) => !people.includes(p)) }
+      : { members: [...new Set([...group.members, ...people])] };
+  return { ...all, [id]: { ...group, ...change } };
+}
 
+/** In a group that derives from others, the person stays out even while in those groups. */
 export function removeMember(
   all: GroupMap,
   id: GroupId,
@@ -146,8 +178,21 @@ export function removeMember(
   everyone: string[],
 ): GroupMap {
   const group = all[id]!;
-  return normalizeRoles(
-    { ...all, [id]: { ...group, members: group.members.filter((p) => p !== person) } },
-    everyone,
+  const change =
+    group.mode === "groups"
+      ? { leftOut: [...new Set([...(group.leftOut ?? []), person])] }
+      : { members: group.members.filter((p) => p !== person) };
+  return normalizeRoles({ ...all, [id]: { ...group, ...change } }, everyone);
+}
+
+/** Other groups the person leaves together, because they derive from this one. */
+export function alsoLeaves(all: GroupMap, id: GroupId, person: string, everyone: string[]) {
+  const after = removeMember(all, id, person, everyone);
+  return Object.values(all).filter(
+    (g) =>
+      g.id !== id &&
+      !g.archived &&
+      effectiveMembers(all, g.id, everyone).includes(person) &&
+      !effectiveMembers(after, g.id, everyone).includes(person),
   );
 }

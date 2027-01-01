@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { alsoLeaves } from "@/domain/groups";
 import { permissionsFor } from "@/domain/permissions";
 import { listText } from "@/domain/text";
 import type { GroupId, GroupState } from "@/domain/types";
@@ -55,6 +56,12 @@ export function GroupSheet({
   };
   const group = groupId ? (groups[groupId] ?? null) : null;
   const perms = group ? permissionsFor(ctx, group.id) : null;
+  const together =
+    group && leaving
+      ? alsoLeaves(groups, group.id, viewer, ctx.everyone).filter(
+          (g) => permissionsFor(ctx, g.id).canSee,
+        )
+      : [];
   const canManage = Boolean(
     perms &&
     group &&
@@ -195,6 +202,12 @@ export function GroupSheet({
               <p>
                 {w.O}s {w.many} deste grupo saem da sua agenda, menos {w.o}s que você já confirmou.
               </p>
+              {together.length > 0 && (
+                <p className="font-semibold text-foreground">
+                  Você também sai de {listText(together.map((g) => g.name))}, que{" "}
+                  {together.length === 1 ? "recebe" : "recebem"} automaticamente as pessoas daqui.
+                </p>
+              )}
               {group.responsibles.includes(viewer) && (
                 <p className="font-semibold text-foreground">
                   Você também deixa de ser responsável pelo grupo.

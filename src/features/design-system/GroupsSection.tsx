@@ -23,11 +23,11 @@ export function GroupsSection({ onGroup }: { onGroup: (id: GroupId) => void }) {
       <Spec
         name="Card de grupo"
         code="GroupCard"
-        use="Item da lista: ícone na cor do grupo, nome e “Você participa”."
+        use="Item da lista: ícone na cor do grupo, nome e “Você participa”. Quem administra vê também quantas pessoas."
         rule="Sem descrição nem ações; toda a área abre o perfil do grupo."
       />
       {groups["coral"] && (
-        <GroupCard group={groups["coral"]} participates onOpen={(g) => onGroup(g.id)} />
+        <GroupCard group={groups["coral"]} participates count={6} onOpen={(g) => onGroup(g.id)} />
       )}
       {groups["jovens"] && <GroupCard group={groups["jovens"]} onOpen={(g) => onGroup(g.id)} />}
       <Spec

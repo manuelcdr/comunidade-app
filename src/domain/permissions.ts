@@ -58,7 +58,7 @@ export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, eve
     viewAdmins: global ? general : manager,
     viewResponsibles: true,
     // Including someone in a group with accesses gives power, so it follows the accesses rule.
-    editParticipants: !global && manual && (powered ? controller : manager),
+    editParticipants: !global && group.mode !== "all" && (powered ? controller : manager),
     editResponsibles: manager || community,
     assignAdmins: global ? general : controller || (isAdmin && group.grants.assignAdmins),
     editProfile: manager || community,

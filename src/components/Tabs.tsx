@@ -28,7 +28,9 @@ export function Tabs<T extends string>({
           onClick={() => onChange(key)}
           className={cn(
             "min-h-11 min-w-0 flex-auto rounded-lg px-1 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            tabs.length > 3 ? "text-xs min-[390px]:text-[13px]" : "text-sm",
+            tabs.length > 3
+              ? "text-xs min-[390px]:text-[13px]"
+              : "text-xs min-[340px]:text-[13px] min-[390px]:text-sm",
             value === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
           )}
         >

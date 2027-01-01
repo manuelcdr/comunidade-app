@@ -30,9 +30,10 @@ describe("permissões do grupo", () => {
     expect(groupPermissions(all, "acolhimento", "mariana", people).canSee).toBe(false);
     expect(groupPermissions(all, "acolhimento", "rosa", people).canSee).toBe(true);
   });
-  test("grupo automático não permite entrar, sair nem editar participantes", () => {
+  test("em grupo automático ninguém entra nem sai sozinho, mas quem administra pode remover", () => {
     const p = groupPermissions(all, "convivencia", "cida", people);
-    expect([p.canJoin, p.canLeave, p.editParticipants]).toEqual([false, false, false]);
+    expect([p.canJoin, p.canLeave, p.editParticipants]).toEqual([false, false, true]);
+    expect(groupPermissions(all, "convivencia", "mariana", people).editParticipants).toBe(false);
   });
   test("administrador do grupo não escolhe administradores sem concessão", () => {
     const p = groupPermissions(all, "coral", "mariana", people);

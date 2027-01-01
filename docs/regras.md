@@ -14,10 +14,12 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 ## Tela Comunidade
 
-- Tudo o que se administra na comunidade fica em um só lugar: a engrenagem da tela. Cada pessoa vê
-  nela só o que pode fazer.
-- “Sobre a comunidade” é só para consultar: apresentação, responsáveis e grupo de WhatsApp.
-- “Toda a comunidade” aparece só como público de um encontro. Não é um grupo que se abre ou gerencia.
+- “Toda a comunidade” mostra a apresentação, os responsáveis e o WhatsApp para todos. Funciona como o
+  perfil de um grupo: a engrenagem dentro dela é o único lugar de “Configurar a comunidade”.
+- Dentro dela também ficam “Pessoas” (para quem cadastra pessoas) e “Administração geral” (só para
+  quem já está nela).
+- “Criar grupo” fica ao lado do título “Grupos”, para quem gerencia grupos.
+- O número de pessoas no cartão de um grupo aparece só para quem administra aquele grupo.
 
 ## Grupos
 
@@ -28,6 +30,10 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
   - gerenciada: alguém autorizado inclui, e o participante pode sair;
   - toda a comunidade: automática;
   - participantes de outros grupos: automática.
+- Dá para remover alguém de um grupo que recebe as pessoas de outros grupos. A pessoa fica de fora
+  mesmo continuando nos grupos de origem, até alguém trazer de volta.
+- Ao remover, o app avisa quando a participação é automática e de quais outros grupos a pessoa sai
+  junto.
 - **Responsáveis** são referências da vida real e sempre participam. Não ganham permissão no app.
 - **Administradores** cuidam do grupo no app e não precisam participar.
 - Um grupo novo já vem com a administração geral como administradora. Dá para mudar.

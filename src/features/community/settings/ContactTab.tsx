@@ -9,7 +9,7 @@ import type { SettingsTabProps } from "@/features/community/settings/CommunitySe
 import { LinksFields } from "@/features/community/settings/LinksFields";
 import { useApp } from "@/store/hooks";
 
-/** What appears in "Sobre a comunidade" and in "Links úteis". */
+/** What appears in "Toda a comunidade" and in "Links úteis". */
 export function ContactTab({
   about,
   onAbout,

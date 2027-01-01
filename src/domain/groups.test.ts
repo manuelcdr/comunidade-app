@@ -1,10 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { createExample } from "@/example";
 import {
+  addMembers,
+  alsoLeaves,
   changeParticipation,
   effectiveMembers,
   findGroups,
   isValidWhatsappLink,
+  leftOutOf,
   normalizeRoles,
   participationImpact,
   removeMember,
@@ -43,6 +46,34 @@ describe("participação", () => {
     const next = removeMember(all, "coral", "sergio", people);
     expect(g(next, "coral").responsibles).not.toContain("sergio");
     expect(g(next, "coral").admins).toContain("sergio");
+  });
+  test("removida de um grupo automático, a pessoa fica fora até ser trazida de volta", () => {
+    const next = removeMember(all, "convivencia", "anselmo", people);
+    expect(effectiveMembers(next, "convivencia", people)).not.toContain("anselmo");
+    expect(effectiveMembers(next, "oracao", people)).toContain("anselmo");
+    expect(leftOutOf(next, "convivencia", people)).toEqual(["anselmo"]);
+    const back = addMembers(next, "convivencia", ["anselmo"]);
+    expect(effectiveMembers(back, "convivencia", people)).toContain("anselmo");
+    expect(leftOutOf(back, "convivencia", people)).toEqual([]);
+  });
+  test("quem saiu também do grupo de origem não aparece entre os que ficaram de fora", () => {
+    const out = removeMember(all, "convivencia", "anselmo", people);
+    expect(
+      leftOutOf(removeMember(out, "oracao", "anselmo", people), "convivencia", people),
+    ).toEqual([]);
+  });
+  test("quem foi removido continua fora quando o grupo deixa de ser automático", () => {
+    const out = removeMember(all, "convivencia", "anselmo", people);
+    const manual = { visibility: "public" as const, mode: "managed" as const, sources: [] };
+    const next = changeParticipation(out, "convivencia", manual, people);
+    expect(g(next, "convivencia").members).not.toContain("anselmo");
+    expect(g(next, "convivencia").leftOut).toBeUndefined();
+  });
+  test("avisa de quais grupos a pessoa sai junto", () => {
+    const names = (person: string) => alsoLeaves(all, "coral", person, people).map((x) => x.id);
+    expect(names("davi")).toEqual(["convivencia"]);
+    // Quem também está na Oração continua na Convivência.
+    expect(names("mariana")).toEqual([]);
   });
   test("administrador não precisa participar; responsável precisa", () => {
     const next = normalizeRoles(change("jovens", { admins: ["cida"], responsibles: ["cida"] }), [

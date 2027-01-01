@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, ShieldCheck } from "lucide-react";
 import { accessKeys, implied } from "@/domain/access";
-import { effectiveMembers } from "@/domain/groups";
+import { effectiveMembers, isAutomatic } from "@/domain/groups";
 import { everyoneOf, nameOf } from "@/domain/people";
 import { capitalize, listText, sameItems } from "@/domain/text";
 import type { AccessKey } from "@/domain/types";
@@ -153,6 +153,8 @@ export function AccessesForm({
               <p className="flex gap-2 font-semibold text-foreground">
                 <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />A participação passa
                 a ser gerenciada: ninguém entra sozinho.
+                {isAutomatic(group.mode) &&
+                  " Quem participa hoje continua, mas as pessoas novas deixam de entrar automaticamente."}
               </p>
             )}
           </>

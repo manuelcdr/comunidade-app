@@ -63,6 +63,7 @@ export function deactivatePerson<T extends Pick<CommunityData, "people" | "group
         {
           ...g,
           members: without(g.members),
+          leftOut: g.leftOut && without(g.leftOut),
           admins: without(g.admins),
           responsibles: without(g.responsibles),
         },
