@@ -15,7 +15,11 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "viewport",
+        // The keyboard shrinks the page, so what is fixed at the bottom stays above it.
+        content: "width=device-width, initial-scale=1, interactive-widget=resizes-content",
+      },
       ...head.meta,
     ],
     links: [

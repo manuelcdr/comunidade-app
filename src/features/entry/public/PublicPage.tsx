@@ -10,8 +10,8 @@ import { useApp } from "@/store/hooks";
 export function PublicPage({ children }: { children: ReactNode }) {
   const { settings, ready } = useApp();
   return (
-    <div className="flex h-dvh min-h-[30rem] flex-col">
-      <header className="shrink-0 border-b border-border/70">
+    <div className="flex h-dvh min-h-[30rem] flex-col typing-fits:min-h-0">
+      <header className="shrink-0 border-b border-border/70 typing-fits:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
           {ready && <CommunityMark settings={settings} />}
           <div className="min-h-11 min-w-0 content-center">

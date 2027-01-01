@@ -202,7 +202,7 @@ export function EntryFlow({
       <div
         ref={top}
         tabIndex={-1}
-        className="shrink-0 border-b border-border/70 px-4 pb-1.5 pt-3 outline-none"
+        className="shrink-0 border-b border-border/70 px-4 pb-1.5 pt-3 outline-none typing-fits:hidden"
       >
         <StepsPath titles={titles} current={step} reached={Math.max(reached, step)} onGo={jump} />
       </div>
@@ -245,7 +245,7 @@ export function EntryFlow({
           </Fragment>
         ))}
       />
-      <div className="z-10 shrink-0 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="z-10 shrink-0 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 typing-fits:py-2">
         <ErrorText className="pb-3">
           {error || (Object.keys(missing).length > 0 && "Falta responder o que está em vermelho.")}
         </ErrorText>

@@ -7,10 +7,13 @@ import { Input } from "@/components/ui/input";
 export function PhoneField({
   phone,
   whatsapp,
+  own,
   onChange,
 }: {
   phone: string;
   whatsapp: boolean;
+  /** Who writes is giving their own number: the browser may offer it. */
+  own?: boolean;
   onChange: (patch: { phone: string } | { whatsapp: boolean }) => void;
 }) {
   return (
@@ -20,7 +23,7 @@ export function PhoneField({
         <Input
           type="tel"
           inputMode="tel"
-          autoComplete="off"
+          autoComplete={own ? "tel" : "off"}
           placeholder="(11) 98765-4321"
           value={phone}
           onChange={(e) => onChange({ phone: e.target.value })}

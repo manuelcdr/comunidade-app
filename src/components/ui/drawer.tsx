@@ -7,7 +7,12 @@ const Drawer = ({
   shouldScaleBackground = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
-  <DrawerPrimitive.Root shouldScaleBackground={shouldScaleBackground} {...props} />
+  // The keyboard is taken care of by lib/typing.ts, the same way for every sheet.
+  <DrawerPrimitive.Root
+    shouldScaleBackground={shouldScaleBackground}
+    repositionInputs={false}
+    {...props}
+  />
 );
 Drawer.displayName = "Drawer";
 
@@ -39,11 +44,13 @@ const DrawerContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
+        "typing-fits:h-dvh typing-fits:max-h-dvh",
+        "keyboard-over:bottom-auto keyboard-over:top-[var(--visible-top)] keyboard-over:mt-0 keyboard-over:h-[var(--visible-height)] keyboard-over:max-h-none",
         className,
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted typing:hidden" />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>

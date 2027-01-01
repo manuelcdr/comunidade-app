@@ -42,7 +42,7 @@ export function PeopleSheet({ onClose }: { onClose: () => void }) {
     <>
       <Drawer open onOpenChange={(open) => !open && !adding && onClose()} autoFocus={false}>
         <DrawerContent className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl">
-          <div className="shrink-0 px-5 pb-3 pt-3">
+          <div className="shrink-0 px-5 pb-3 pt-3 typing:hidden">
             <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
               Pessoas
             </DrawerTitle>
@@ -85,7 +85,7 @@ export function PeopleSheet({ onClose }: { onClose: () => void }) {
               />
             ))}
           </div>
-          <SheetFooter>
+          <SheetFooter aside>
             <Button
               type="button"
               className="h-11 w-full rounded-xl font-bold"

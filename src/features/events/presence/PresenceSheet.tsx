@@ -89,7 +89,7 @@ export function PresenceSheet({ event, onClose }: { event: CommunityEvent; onClo
             </>
           ) : (
             <>
-              <div className="shrink-0 px-5 pb-3 pt-3">
+              <div className="shrink-0 px-5 pb-3 pt-3 typing:hidden">
                 <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
                   {event.title}
                 </p>
@@ -168,7 +168,7 @@ export function PresenceSheet({ event, onClose }: { event: CommunityEvent; onClo
                   </Disclosure>
                 )}
               </div>
-              <SheetFooter>
+              <SheetFooter aside>
                 <div className={cn("grid gap-2", perms.canPresence && "grid-cols-2")}>
                   {perms.canPresence && (
                     <Button

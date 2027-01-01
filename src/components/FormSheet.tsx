@@ -4,7 +4,6 @@ import { ErrorText } from "@/components/ErrorText";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { useAboveKeyboard } from "@/lib/use-above-keyboard";
 
 /** Tall sheet (94%) for forms: internal scroll, fixed Cancel/Save and guarded discard. */
 export function FormSheet({
@@ -52,7 +51,6 @@ export function FormSheet({
   blockClose?: boolean;
 }) {
   const [discard, setDiscard] = useState(false);
-  const aboveKeyboard = useAboveKeyboard();
   const body = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = 0;
@@ -69,21 +67,19 @@ export function FormSheet({
         open
         onOpenChange={(open) => !open && requestClose()}
         shouldScaleBackground={false}
-        repositionInputs={false}
         autoFocus={false}
       >
         {/* clip, not hidden: the drawer has a backdrop below the screen, and moving the focus
             would scroll "hidden" content down to it. */}
         <DrawerContent
           className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-clip"
-          style={aboveKeyboard}
           onEscapeKeyDown={(e) => {
             e.preventDefault();
             requestClose();
           }}
         >
           {inner}
-          <div className={inner ? "sr-only" : "shrink-0 px-5 pb-3 pt-3"}>
+          <div className={inner ? "sr-only" : "shrink-0 px-5 pb-3 pt-3 typing:hidden"}>
             {eyebrow && (
               <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 {eyebrow}
@@ -105,10 +101,10 @@ export function FormSheet({
               onSubmit();
             }}
           >
-            {top}
+            <div className="shrink-0 typing:hidden">{top}</div>
             <div
               ref={body}
-              className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6 pt-1"
+              className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6 pt-1 typing:pt-4"
               data-vaul-no-drag
             >
               {children}

@@ -98,7 +98,7 @@ export function SymbolPicker({
           <div
             role="tablist"
             aria-label="Tipo de símbolo"
-            className="grid grid-cols-2 rounded-xl bg-secondary p-1"
+            className="grid grid-cols-2 rounded-xl bg-secondary p-1 typing:hidden"
           >
             {(["icons", "emojis"] as const).map((t) => (
               <button
@@ -127,7 +127,10 @@ export function SymbolPicker({
             onChange={setQuery}
           />
           {!query.trim() && categories.length > 0 && (
-            <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5" aria-label="Categorias">
+            <div
+              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 typing:hidden"
+              aria-label="Categorias"
+            >
               {categories.map((c) => (
                 <button
                   key={c}

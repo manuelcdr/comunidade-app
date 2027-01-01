@@ -2,6 +2,12 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Writing with little screen left: see lib/typing.ts. */
+@custom-variant typing (&:where([data-typing] *));
+/* The same, but only where the page shrinks with the keyboard. */
+@custom-variant typing-fits (&:where([data-typing]:not([data-keyboard-over]) *));
+@custom-variant keyboard-over (&:where([data-keyboard-over] *));
+
 /*
  * Design system — Comunidade Vila Serena
  * Warm palette: cream, terracotta and sage. Fraunces for titles, Nunito Sans for text.

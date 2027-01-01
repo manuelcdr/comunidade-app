@@ -60,6 +60,12 @@ guardado.
 
 Um arquivo que passa de umas 250 linhas ou cuida de duas coisas costuma pedir divisão.
 
+## Teclado do celular
+
+`lib/typing.ts` avisa os estilos quando o teclado toma a maior parte da tela, e vale para todas as
+janelas. Use `typing:hidden` no que não ajuda quem está escrevendo (título, abas) e `SheetFooter aside`
+quando os botões não têm a ver com o campo, como em uma busca.
+
 ## Quando vier o banco de dados
 
 - `store/actions` é o único lugar que muda dados: cada ação passa a gravar no banco.

@@ -9,6 +9,7 @@ import { PersonProfileSheet } from "@/features/people/PersonProfileSheet";
 import { AppHeader } from "@/features/shell/AppHeader";
 import { BottomNav } from "@/features/shell/BottomNav";
 import { applyTheme } from "@/lib/theme";
+import { watchTyping } from "@/lib/typing";
 import { pagePath } from "@/lib/utils";
 import { startStore } from "@/store/actions/start";
 import { useApp } from "@/store/hooks";
@@ -29,6 +30,7 @@ export function App() {
       ),
     [],
   );
+  useEffect(watchTyping, []);
   useEffect(() => {
     if (ready) applyTheme(theme);
   }, [ready, theme]);

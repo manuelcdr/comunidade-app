@@ -41,7 +41,7 @@ export function QuestionEditor({
   const choices = q.kind === "one" || q.kind === "many";
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
-      <div className="flex shrink-0 items-center gap-2 px-3 pb-2">
+      <div className="flex shrink-0 items-center gap-2 px-3 pb-2 typing:hidden">
         <Button
           type="button"
           variant="ghost"

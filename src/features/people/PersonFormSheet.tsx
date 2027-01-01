@@ -101,7 +101,6 @@ export function PersonFormSheet({
           <Input
             value={d.name}
             maxLength={80}
-            autoComplete="off"
             onChange={(e) => set({ name: e.target.value })}
             className={fieldInput}
           />
@@ -112,7 +111,6 @@ export function PersonFormSheet({
           <Input
             value={d.nickname ?? ""}
             maxLength={40}
-            autoComplete="off"
             onChange={(e) => set({ nickname: e.target.value || undefined })}
             className={fieldInput}
           />
@@ -138,7 +136,6 @@ export function PersonFormSheet({
             <Input
               value={d.role}
               maxLength={60}
-              autoComplete="off"
               placeholder="Ex.: Coral · Regente"
               onChange={(e) => set({ role: e.target.value })}
               className={fieldInput}

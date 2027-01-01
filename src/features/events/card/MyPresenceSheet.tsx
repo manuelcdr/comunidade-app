@@ -118,7 +118,6 @@ export function MyPresenceSheet({
                   <Input
                     value={g.name}
                     maxLength={60}
-                    autoComplete="off"
                     aria-invalid={tried && !g.name.trim()}
                     onChange={(e) => setGuest(g.id, { name: e.target.value })}
                     className="mt-1.5 h-11 rounded-xl bg-background text-base font-normal md:text-base"

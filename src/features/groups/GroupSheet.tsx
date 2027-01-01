@@ -98,7 +98,7 @@ export function GroupSheet({
                       </DrawerDescription>
                     </>
                   ) : (
-                    <div className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-1">
+                    <div className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-1 typing:hidden">
                       <Button
                         type="button"
                         variant="ghost"

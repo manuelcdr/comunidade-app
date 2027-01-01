@@ -46,7 +46,7 @@ export function ContactStep({
           />
         </label>
       )}
-      <PhoneField phone={value.phone} whatsapp={value.whatsapp} onChange={onChange} />
+      <PhoneField own phone={value.phone} whatsapp={value.whatsapp} onChange={onChange} />
       {profile && (
         <>
           {settings.modules.birthdays && (

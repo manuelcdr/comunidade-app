@@ -51,7 +51,7 @@ export function RequestSheet({ id, onClose }: { id: string; onClose: () => void 
     <>
       <Drawer open onOpenChange={(next) => !next && !open && onClose()} autoFocus={false}>
         <DrawerContent className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl">
-          <div className="flex shrink-0 items-start justify-between gap-2 px-5 pb-3 pt-3">
+          <div className="flex shrink-0 items-start justify-between gap-2 px-5 pb-3 pt-3 typing:hidden">
             <div className="min-w-0">
               <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
                 {r.name}
@@ -177,7 +177,7 @@ export function RequestSheet({ id, onClose }: { id: string; onClose: () => void 
             )}
           </div>
           {waiting && p.team && (
-            <SheetFooter>
+            <SheetFooter aside>
               {p.decides ? (
                 <div className="grid grid-cols-[1fr_1.6fr] gap-2">
                   <Button
@@ -205,7 +205,7 @@ export function RequestSheet({ id, onClose }: { id: string; onClose: () => void 
             </SheetFooter>
           )}
           {r.personId && stage !== "left" && p.team && (
-            <SheetFooter>
+            <SheetFooter aside>
               <Button
                 type="button"
                 variant="secondary"
