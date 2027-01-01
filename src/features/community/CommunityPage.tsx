@@ -1,16 +1,28 @@
 import { useState } from "react";
-import { Cake, HandHeart, Link2, Plus, Settings2, UserCheck, Users } from "lucide-react";
+import {
+  Cake,
+  HandHeart,
+  Info,
+  Link2,
+  Plus,
+  Settings2,
+  ShieldCheck,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import { birthdaysAround, birthdayWhen } from "@/domain/birthdays";
 import { needsAttention, requestStage } from "@/domain/entry";
 import { findGroups } from "@/domain/groups";
 import { callName } from "@/domain/people";
 import { inEntryTeam, permissionsFor } from "@/domain/permissions";
-import { countText } from "@/domain/text";
+import { capitalize, countText, listText } from "@/domain/text";
 import { COMMUNITY, type GroupId } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { FilterChips } from "@/components/FilterChips";
 import { LoadingCards } from "@/components/LoadingCards";
 import { SearchField } from "@/components/SearchField";
+import { AboutSheet } from "@/features/community/AboutSheet";
+import { GeneralAdminSheet } from "@/features/community/GeneralAdminSheet";
 import { LinksSheet } from "@/features/community/LinksSheet";
 import { CommunitySettingsSheet } from "@/features/community/settings/CommunitySettingsSheet";
 import { ShortcutTile } from "@/features/community/ShortcutTile";
@@ -24,7 +36,7 @@ import { PeopleSheet } from "@/features/people/PeopleSheet";
 import { useApp, useRules } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui-store";
 
-type Open = "people" | "settings" | "newGroup" | "birthdays" | "links" | null;
+type Open = "about" | "people" | "admins" | "settings" | "newGroup" | "birthdays" | "links" | null;
 type Filter = "all" | "powered" | "archived";
 
 /** Second main page: groups, birthdays, links and what the administration does. */
@@ -51,6 +63,12 @@ export function CommunityPage() {
   const entries = (["welcome", "registration"] as const).filter((kind) => inEntryTeam(ctx, kind));
   const showLinks = settings.modules.links && settings.links.length > 0;
 
+  const { description, responsibles, whatsapp } = groups[COMMUNITY]!;
+  const about = [
+    ...(responsibles.length ? ["responsáveis"] : []),
+    ...(whatsapp ? ["grupo de WhatsApp"] : []),
+  ];
+
   const menu = [
     ctx.mine.has("manage_people") && {
       label: "Pessoas",
@@ -58,6 +76,11 @@ export function CommunityPage() {
       onSelect: () => setOpen("people"),
     },
     managesGroups && { label: "Criar grupo", icon: Plus, onSelect: () => setOpen("newGroup") },
+    permissionsFor(ctx, COMMUNITY).assignAdmins && {
+      label: "Administração geral",
+      icon: ShieldCheck,
+      onSelect: () => setOpen("admins"),
+    },
     ctx.mine.has("manage_community") && {
       label: "Configurar a comunidade",
       icon: Settings2,
@@ -80,9 +103,17 @@ export function CommunityPage() {
         />
       ) : (
         <>
-          <div className="mt-4">
-            <GroupCard group={groups[COMMUNITY]!} onOpen={(g) => setOpenId(g.id)} />
-          </div>
+          {(about.length > 0 || description) && (
+            <div className="mt-4 grid">
+              <ShortcutTile
+                row
+                icon={Info}
+                title="Sobre a comunidade"
+                detail={about.length ? capitalize(listText(about)) : description}
+                onOpen={() => setOpen("about")}
+              />
+            </div>
+          )}
           {(showBirthdays || showLinks) && (
             <div
               className={`mt-3 grid gap-3 ${showBirthdays && showLinks ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"}`}
@@ -184,6 +215,8 @@ export function CommunityPage() {
 
       <GroupSheet groupId={openId} onClose={() => setOpenId(null)} onOpenGroup={setOpenId} />
       {ready && entry && <EntrySheet kind={entry} onClose={() => ui.set({ entry: null })} />}
+      {open === "about" && <AboutSheet onClose={() => setOpen(null)} />}
+      {open === "admins" && <GeneralAdminSheet onClose={() => setOpen(null)} />}
       {open === "birthdays" && <BirthdaysSheet onClose={() => setOpen(null)} />}
       {open === "links" && <LinksSheet onClose={() => setOpen(null)} />}
       {open === "people" && <PeopleSheet onClose={() => setOpen(null)} />}

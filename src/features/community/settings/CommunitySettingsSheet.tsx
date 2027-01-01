@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { readSettings } from "@/domain/settings";
+import { contactsOf } from "@/domain/people";
+import { readSettings, toAbout, type CommunityAbout } from "@/domain/settings";
 import { wordsFor } from "@/domain/terms";
-import { COMMUNITY, type CommunitySettings } from "@/domain/types";
+import { COMMUNITY, type CommunitySettings, type EventContact } from "@/domain/types";
 import { FormSheet } from "@/components/FormSheet";
 import { Tabs } from "@/components/Tabs";
+import { ContactTab } from "@/features/community/settings/ContactTab";
 import { IdentityTab } from "@/features/community/settings/IdentityTab";
-import { LinksTab } from "@/features/community/settings/LinksTab";
 import { ModulesTab } from "@/features/community/settings/ModulesTab";
 import { ControlsFields } from "@/features/events/ControlsFields";
+import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { communityActions } from "@/store/actions/community";
 import { useApp } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
-type Tab = "identity" | "modules" | "defaults" | "links";
+type Tab = "identity" | "modules" | "defaults" | "contact";
 
 /** What the tabs that change the settings receive. */
 export interface SettingsTabProps {
@@ -25,12 +27,18 @@ export interface SettingsTabProps {
 
 /** Everything that adapts the app to a community, in one draft with one save. */
 export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
-  const { settings, groups } = useApp();
-  const [initial] = useState(() => ({ settings, controls: groups[COMMUNITY]!.controls }));
+  const { settings, groups, people } = useApp();
+  const [initial] = useState(() => ({
+    settings,
+    controls: groups[COMMUNITY]!.controls,
+    about: toAbout(groups[COMMUNITY]!),
+  }));
   const [d, setD] = useState(initial);
   const [tab, setTab] = useState<Tab>("identity");
   const [error, setError] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  /** People marked in the picker of responsibles; null while it is closed. */
+  const [picked, setPicked] = useState<EventContact[] | null>(null);
   const s = d.settings;
   const w = wordsFor(s.term);
   const props: SettingsTabProps = {
@@ -40,6 +48,11 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
       setD((c) => ({ ...c, settings: { ...c.settings, ...patch } }));
     },
     onDialog: setDialogOpen,
+  };
+
+  const setAbout = (patch: Partial<CommunityAbout>) => {
+    setError("");
+    setD((c) => ({ ...c, about: { ...c.about, ...patch } }));
   };
 
   // The chosen color is seen at once in the whole app and goes back if nothing is saved.
@@ -57,15 +70,31 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
       blockClose={dialogOpen}
       onClose={onClose}
       onSubmit={() => {
-        const result = readSettings(s);
+        const result = readSettings(s, d.about);
         if ("error" in result) {
           setTab(result.where);
           return setError(result.error);
         }
-        communityActions.saveSettings(result.settings, d.controls);
+        communityActions.saveSettings(result.settings, { ...result.about, controls: d.controls });
         toast("Configurações salvas");
         onClose();
       }}
+      onInnerClose={() => setPicked(null)}
+      inner={
+        picked && (
+          <PeoplePicker
+            title="Responsáveis"
+            selected={picked}
+            onChange={setPicked}
+            backLabel="Voltar"
+            onBack={() => setPicked(null)}
+            onDone={() => {
+              setAbout({ responsibles: picked.flatMap((c) => c.personId ?? []) });
+              setPicked(null);
+            }}
+          />
+        )
+      }
       tab={tab}
       top={
         <Tabs
@@ -74,7 +103,7 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
             ["identity", "Identidade"],
             ["modules", "Recursos"],
             ["defaults", w.Many],
-            ["links", "Links"],
+            ["contact", "Contato"],
           ]}
           value={tab}
           onChange={setTab}
@@ -83,7 +112,14 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
     >
       {tab === "identity" && <IdentityTab {...props} />}
       {tab === "modules" && <ModulesTab {...props} />}
-      {tab === "links" && <LinksTab {...props} />}
+      {tab === "contact" && (
+        <ContactTab
+          {...props}
+          about={d.about}
+          onAbout={setAbout}
+          onPickResponsibles={() => setPicked(contactsOf(people, d.about.responsibles))}
+        />
+      )}
       {tab === "defaults" && (
         <>
           <p className="text-sm text-muted-foreground">

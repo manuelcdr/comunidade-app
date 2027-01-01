@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { GroupPermissions } from "@/domain/permissions";
-import { COMMUNITY } from "@/domain/types";
 import { Tabs } from "@/components/Tabs";
 import { AccessesForm } from "@/features/groups/manage/AccessesForm";
 import { ControlsForm } from "@/features/groups/manage/ControlsForm";
@@ -28,8 +27,7 @@ export function ManageView({
     [
       ["info", "Perfil", perms.editProfile],
       ["participation", "Participação", perms.editParticipation],
-      // The defaults of the whole community live in "Configurar a comunidade".
-      ["controls", w.Many, perms.editControls && group.id !== COMMUNITY],
+      ["controls", w.Many, perms.editControls],
       ["accesses", "Acessos", perms.manageAccesses],
     ] as [ManageTab, string, boolean][]
   )

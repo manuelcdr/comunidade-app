@@ -12,6 +12,13 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Os encontros de exemplo ficam sempre perto de hoje. Os criados no app mantêm a data escolhida.
 - Pessoas, telefones e links do exemplo são inventados.
 
+## Tela Comunidade
+
+- Tudo o que se administra na comunidade fica em um só lugar: a engrenagem da tela. Cada pessoa vê
+  nela só o que pode fazer.
+- “Sobre a comunidade” é só para consultar: apresentação, responsáveis e grupo de WhatsApp.
+- “Toda a comunidade” aparece só como público de um encontro. Não é um grupo que se abre ou gerencia.
+
 ## Grupos
 
 - Existe um só tipo de grupo. Ele pode reunir pessoas, dar acessos, ou as duas coisas.
@@ -34,8 +41,8 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Grupo com acessos é sempre gerenciado: ninguém entra sozinho.
 - Só muda acessos, e os participantes de um grupo com acessos, quem gerencia grupos e acessos.
 - Ninguém dá um acesso que não tem.
-- **Administração geral** são os administradores de “Toda a comunidade”. Têm todos os acessos, e
-  sempre precisa haver pelo menos uma pessoa.
+- **Administração geral** tem todos os acessos, e sempre precisa haver pelo menos uma pessoa. Só quem
+  já está nela pode mudar.
 - O escudo e a lista de acessos só aparecem para quem gerencia grupos e acessos.
 
 | Acesso                     | O que permite                                                             |
@@ -49,7 +56,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 | Cuidar da acolhida         | Conversas e pedidos de quem está chegando (inclui ver recém-chegados)     |
 | Aprovar cadastros          | Pedidos de quem já participa e quer entrar no app                         |
 | Cadastrar pessoas          | Ver a lista completa, cadastrar, corrigir e desativar                     |
-| Configurar a comunidade    | Nome, cores, recursos, padrões e links                                    |
+| Configurar a comunidade    | Nome, cores, recursos, padrões, responsáveis, WhatsApp e links            |
 | Gerenciar grupos e acessos | Criar e arquivar grupos, dar e tirar acessos                              |
 
 ## Agenda

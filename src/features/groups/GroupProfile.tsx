@@ -4,22 +4,22 @@ import {
   ChevronRight,
   LogIn,
   LogOut,
-  MessageCircle,
   Settings,
   ShieldCheck,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { effectiveMembers, sourceNames } from "@/domain/groups";
-import { everyoneOf, findPerson } from "@/domain/people";
+import { everyoneOf } from "@/domain/people";
 import type { GroupPermissions } from "@/domain/permissions";
-import { COMMUNITY, type GroupState } from "@/domain/types";
+import type { GroupState } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { useAccessTexts } from "@/features/groups/access-texts";
 import { modeHelp } from "@/features/groups/group-form";
 import { GroupIcon } from "@/features/groups/GroupIcon";
-import { PersonRow } from "@/features/people/PersonRow";
+import { ResponsibleList } from "@/features/groups/ResponsibleList";
+import { WhatsappGroupButton } from "@/features/groups/WhatsappGroupButton";
 import { groupActions } from "@/store/actions/groups";
 import { useApp } from "@/store/hooks";
 
@@ -114,7 +114,7 @@ export function GroupProfile({
           </section>
         )}
 
-        {!group.archived && group.id !== COMMUNITY && (perms.isMember || perms.canJoin) && (
+        {!group.archived && (perms.isMember || perms.canJoin) && (
           <div className="mt-4 space-y-1">
             {perms.isMember ? (
               <div className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent/15 text-sm font-bold text-accent">
@@ -150,24 +150,10 @@ export function GroupProfile({
             )}
           </div>
         )}
-        {group.id === COMMUNITY && origin && (
-          <p className="mt-3 text-center text-sm text-muted-foreground">{origin}</p>
-        )}
 
-        {group.responsibles.length > 0 && (
-          <section className="mt-5">
-            <h3 className="px-2 text-sm font-bold">Responsáveis pelo grupo</h3>
-            <p className="px-2 text-xs text-muted-foreground">
-              Referências para dúvidas e contato.
-            </p>
-            <div className="mt-1">
-              {group.responsibles.map((id) => {
-                const person = findPerson(people, id);
-                return person && <PersonRow key={id} person={person} reference />;
-              })}
-            </div>
-          </section>
-        )}
+        <div className="mt-5 empty:hidden">
+          <ResponsibleList title="Responsáveis pelo grupo" ids={group.responsibles} />
+        </div>
 
         {(perms.viewParticipants || perms.viewAdmins) && (
           <Button
@@ -187,15 +173,7 @@ export function GroupProfile({
       </div>
       {perms.viewWhatsapp ? (
         <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
-          <Button
-            asChild
-            className="tap-target h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90"
-          >
-            <a href={group.whatsapp} target="_blank" rel="noreferrer">
-              <MessageCircle className="h-5 w-5" aria-hidden />
-              Abrir grupo no WhatsApp
-            </a>
-          </Button>
+          <WhatsappGroupButton href={group.whatsapp} />
         </div>
       ) : (
         <div className="pb-[max(1.25rem,env(safe-area-inset-bottom))]" />

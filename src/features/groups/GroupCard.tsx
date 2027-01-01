@@ -1,6 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 import { listText } from "@/domain/text";
-import { COMMUNITY, type GroupState } from "@/domain/types";
+import type { GroupState } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { useAccessTexts } from "@/features/groups/access-texts";
 import { GroupIcon } from "@/features/groups/GroupIcon";
@@ -39,7 +39,7 @@ export function GroupCard({
             Dá acesso a: {listText(group.accesses.map((key) => texts[key].short))}
           </span>
         )}
-        {participates && group.id !== COMMUNITY && (
+        {participates && (
           <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-accent">
             <Check aria-hidden className="!size-3.5" />
             Você participa

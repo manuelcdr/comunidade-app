@@ -1,4 +1,4 @@
-import { COMMUNITY, type GroupId } from "@/domain/types";
+import type { GroupId } from "@/domain/types";
 import { Section, Spec } from "@/features/design-system/Spec";
 import { GroupCard } from "@/features/groups/GroupCard";
 import { AppHeader } from "@/features/shell/AppHeader";
@@ -30,13 +30,6 @@ export function GroupsSection({ onGroup }: { onGroup: (id: GroupId) => void }) {
         <GroupCard group={groups["coral"]} participates onOpen={(g) => onGroup(g.id)} />
       )}
       {groups["jovens"] && <GroupCard group={groups["jovens"]} onOpen={(g) => onGroup(g.id)} />}
-      <Spec
-        name="Toda a comunidade"
-        code="GroupCard · comunidade"
-        use="Apresentação geral, separada da busca por grupos."
-        rule="Não oferece entrada ou saída."
-      />
-      <GroupCard group={groups[COMMUNITY]!} onOpen={(g) => onGroup(g.id)} />
       <Spec
         name="Apresentação do grupo"
         code="GroupSheet"

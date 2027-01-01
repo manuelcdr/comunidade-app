@@ -17,7 +17,7 @@ const kinds = [
 ] as const;
 
 /** Links and keys shown in "Links úteis". */
-export function LinksTab({ value: s, onChange, onDialog }: SettingsTabProps) {
+export function LinksFields({ value: s, onChange, onDialog }: SettingsTabProps) {
   const [pickingId, setPickingId] = useState<string | null>(null);
   const picking = s.links.find((l) => l.id === pickingId);
   const pick = (id: string | null) => {
