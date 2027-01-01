@@ -70,12 +70,30 @@ export function Agenda() {
   // The event may disappear while something is open over it.
   const target = open && "id" in open ? events.find((e) => e.id === open.id) : undefined;
 
+  const menu = ready && (
+    <AdminMenu
+      label="Opções da agenda"
+      items={[
+        canCreate && {
+          label: `Criar ${w.one}`,
+          icon: CalendarPlus,
+          onSelect: () => setOpen({ view: "create" }),
+        },
+        (canCreate || managesTemplates) && {
+          label: "Ver modelos",
+          icon: LayoutTemplate,
+          onSelect: () => setTemplatesOpen(true),
+        },
+      ]}
+    />
+  );
+
   return (
     <div className="min-h-screen">
       <main className="mx-auto w-full max-w-xl px-4 pb-36 pt-4">
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-1">
-            {showPast && (
+        {showPast ? (
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -86,33 +104,17 @@ export function Agenda() {
               >
                 <ArrowLeft aria-hidden className="h-5 w-5" />
               </Button>
-            )}
-            <h1 className="font-display text-2xl font-semibold leading-tight">
-              {showPast ? `${w.Many} passad${w.o}s` : `Próxim${w.o}s ${w.many}`}
-            </h1>
+              <h1 className="font-display text-2xl font-semibold leading-tight">
+                {w.Many} passad{w.o}s
+              </h1>
+            </div>
+            {menu}
           </div>
-          {ready && (
-            <AdminMenu
-              label="Opções da agenda"
-              items={[
-                canCreate && {
-                  label: `Criar ${w.one}`,
-                  icon: CalendarPlus,
-                  onSelect: () => setOpen({ view: "create" }),
-                },
-                (canCreate || managesTemplates) && {
-                  label: "Ver modelos",
-                  icon: LayoutTemplate,
-                  onSelect: () => setTemplatesOpen(true),
-                },
-              ]}
-            />
-          )}
-        </div>
-        {!showPast && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Escolha {w.o}s {w.many} que você quer frequentar e confirme sua presença.
-          </p>
+        ) : (
+          // The days speak for themselves; the title stays for screen readers.
+          <h1 className="sr-only">
+            Próxim{w.o}s {w.many}
+          </h1>
         )}
 
         {ready && !showPast && <CompleteProfile />}
@@ -120,16 +122,27 @@ export function Agenda() {
           <LoadingCards
             label="Carregando a agenda"
             count={2}
-            className="mt-6 space-y-4"
+            className="mt-4 space-y-4"
             cardClassName="h-56"
           />
         )}
-        {ready && days.length === 0 && <EmptyAgenda past={showPast} />}
+        {ready && days.length === 0 && (
+          <>
+            {!showPast && <div className="flex justify-end">{menu}</div>}
+            <EmptyAgenda past={showPast} />
+          </>
+        )}
         {ready &&
-          days.map((day) => (
-            <section key={day.key} className="mt-6 first-of-type:mt-4" aria-label={day.label}>
-              <div className="sticky top-[69px] z-10 -mx-4 bg-background/95 px-4 py-2 backdrop-blur">
+          days.map((day, index) => (
+            <section
+              key={day.key}
+              className={index === 0 && !showPast ? "mt-0" : "mt-6 first-of-type:mt-4"}
+              aria-label={day.label}
+            >
+              <div className="sticky top-[69px] z-10 -mx-4 flex items-center justify-between gap-3 bg-background/95 px-4 py-2 backdrop-blur">
                 <h2 className="font-display text-xl font-semibold tracking-tight">{day.label}</h2>
+                {/* Beside the first day, so the gear does not take a line of its own. */}
+                {index === 0 && !showPast && menu && <div className="-my-2">{menu}</div>}
               </div>
               <div className="mt-1.5 space-y-4">
                 {day.events.map((event) => (

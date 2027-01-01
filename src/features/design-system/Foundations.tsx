@@ -49,7 +49,7 @@ const groupColors = [
 ] as const;
 
 const typeScale = [
-  ["Título da página", "H1", "font-display text-2xl font-semibold", "Próximos encontros"],
+  ["Título da página", "H1", "font-display text-2xl font-semibold", "Comunidade"],
   ["Título de data / seção", "H2", "font-display text-xl font-semibold", "Terça, 29 de setembro"],
   ["Nome da comunidade", "Marca", "font-display text-lg font-semibold", "Comunidade Vila Serena"],
   ["Título do card", "H3", "text-lg font-extrabold", "Oficina de pão caseiro"],

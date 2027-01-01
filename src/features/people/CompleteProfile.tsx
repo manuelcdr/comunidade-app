@@ -14,7 +14,7 @@ export function CompleteProfile() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-3 flex min-h-16 w-full items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mb-3 flex min-h-16 w-full items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <UserPen aria-hidden className="h-6 w-6 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
