@@ -199,12 +199,3 @@ export function requestPermissions(
 /** Joining a request to someone with more power would hand over that account. */
 export const canJoinTo = (ctx: RuleContext, person: string) =>
   !hasMorePower(ctx.groups, person, ctx.viewer, ctx.everyone);
-
-/** Groups that may be given to someone who is entering: never one that gives power by surprise. */
-export const entryGroups = (ctx: RuleContext) =>
-  Object.values(ctx.groups).filter((g) => {
-    if (g.archived || g.id === COMMUNITY || (g.mode !== "open" && g.mode !== "managed"))
-      return false;
-    const p = permissionsFor(ctx, g.id);
-    return p.canSee && (p.editParticipants || !g.accesses.length);
-  });

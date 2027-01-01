@@ -3,15 +3,15 @@ import { toast } from "sonner";
 import { longDayLabel, timeLabel } from "@/domain/dates";
 import { matchesOf } from "@/domain/entry";
 import { nameOf } from "@/domain/people";
-import { canJoinTo, entryGroups } from "@/domain/permissions";
-import { byName } from "@/domain/text";
+import { canJoinTo } from "@/domain/permissions";
 import type { EntryRequest } from "@/domain/types";
+import { Confirm } from "@/components/Confirm";
 import { FormSheet } from "@/components/FormSheet";
 import { OptionCard } from "@/components/OptionCard";
 import { requestActions } from "@/store/actions/entry";
 import { useApp, useRules, useWords } from "@/store/hooks";
 
-/** Last look before the person enters: repeated registration, groups and first event. */
+/** Confirms the entry and, when the person seems to be registered already, asks whether it is them. */
 export function AcceptSheet({ request, onClose }: { request: EntryRequest; onClose: () => void }) {
   const { people, events, now } = useApp();
   const ctx = useRules();
@@ -20,21 +20,54 @@ export function AcceptSheet({ request, onClose }: { request: EntryRequest; onClo
   const candidates = [...(owner ? [owner] : []), ...alike];
   const [joinTo, setJoinTo] = useState<string | undefined>(owner?.personId);
   const [asked, setAsked] = useState(!candidates.length || Boolean(owner));
-  const [groups, setGroups] = useState<string[]>([]);
   const [error, setError] = useState("");
   const event = events.find((e) => e.id === request.eventId);
   const enters = event && event.status === "active" && event.date > now;
   const welcome = request.kind === "welcome";
   const first = request.name.split(" ")[0];
   const blocked = owner && !canJoinTo(ctx, owner.personId);
+  const title = welcome ? "Liberar a entrada" : "Aprovar o cadastro";
+  const action = welcome ? "Liberar" : "Aprovar";
+  const enter = () => {
+    requestActions.accept(request.id, { joinTo });
+    toast(joinTo ? `Juntado ao cadastro de ${nameOf(people, joinTo)}` : `${first} entrou`);
+    onClose();
+  };
+  // Who is already in the community only has the event to gain.
+  const outcome = (
+    <>
+      {!joinTo && `${first} passa a fazer parte da comunidade`}
+      {welcome && enters ? (
+        <>
+          {joinTo ? first : " e"} entra na lista de{" "}
+          <strong className="text-foreground">{event.title}</strong>, {longDayLabel(event.date)}, às{" "}
+          {timeLabel(event.date)}.
+        </>
+      ) : (
+        !joinTo && (welcome ? `, ainda sem ${w.one} marcad${w.o}.` : ".")
+      )}
+      {welcome && !joinTo && " Depois, a própria pessoa completa o cadastro."}
+    </>
+  );
+  if (!candidates.length)
+    return (
+      <Confirm
+        open
+        title={`${title}?`}
+        body={<p>{outcome}</p>}
+        action={action}
+        onCancel={onClose}
+        onConfirm={enter}
+      />
+    );
   return (
     <FormSheet
       eyebrow={request.name}
-      title={welcome ? "Liberar a entrada" : "Aprovar o cadastro"}
-      dirty={groups.length > 0}
+      title={title}
+      dirty={false}
       fresh
       valid={!blocked}
-      submitLabel={welcome ? "Liberar" : "Aprovar"}
+      submitLabel={action}
       error={
         blocked
           ? "Este telefone é de alguém com mais acessos que você. Peça à administração geral."
@@ -43,9 +76,7 @@ export function AcceptSheet({ request, onClose }: { request: EntryRequest; onClo
       onClose={onClose}
       onSubmit={() => {
         if (!asked) return setError("Diga se é a mesma pessoa.");
-        requestActions.accept(request.id, { joinTo, groups });
-        toast(joinTo ? `Juntado ao cadastro de ${nameOf(people, joinTo)}` : `${first} entrou`);
-        onClose();
+        enter();
       }}
     >
       {candidates.length > 0 && (
@@ -92,42 +123,7 @@ export function AcceptSheet({ request, onClose }: { request: EntryRequest; onClo
           </div>
         </section>
       )}
-      {welcome && (
-        <p className="text-base">
-          {enters ? (
-            <>
-              {first} entra na lista de <strong>{event.title}</strong>, {longDayLabel(event.date)},
-              às {timeLabel(event.date)}.
-            </>
-          ) : (
-            `${first} passa a fazer parte da comunidade, ainda sem ${w.one} marcad${w.o}.`
-          )}{" "}
-          Depois, a própria pessoa completa o cadastro.
-        </p>
-      )}
-      <section>
-        <h3 className="font-display text-lg font-semibold">
-          Grupos <span className="font-sans text-sm font-normal">(opcional)</span>
-        </h3>
-        <div className="mt-2 space-y-2">
-          {entryGroups(ctx)
-            .sort(byName)
-            .map((g) => (
-              <OptionCard
-                key={g.id}
-                multiple
-                on={groups.includes(g.id)}
-                title={g.name}
-                help={g.accesses.length ? "Dá acessos a quem participa" : undefined}
-                onSelect={() =>
-                  setGroups(
-                    groups.includes(g.id) ? groups.filter((x) => x !== g.id) : [...groups, g.id],
-                  )
-                }
-              />
-            ))}
-        </div>
-      </section>
+      {asked && <p className="text-base">{outcome}</p>}
     </FormSheet>
   );
 }

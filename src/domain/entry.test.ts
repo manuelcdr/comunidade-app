@@ -74,7 +74,7 @@ describe("situação do pedido", () => {
 
 describe("liberar e aprovar", () => {
   test("quem está chegando entra como recém-chegado e na lista do encontro", () => {
-    const after = accept(data, "pedido-clara", { groups: ["jovens"] }, "rosa", now);
+    const after = accept(data, "pedido-clara", {}, "rosa", now);
     const clara = after.people.at(-1)!;
     expect(clara).toMatchObject({
       name: "Clara Nunes",
@@ -82,21 +82,21 @@ describe("liberar e aprovar", () => {
       incomplete: true,
       privacy: { birthday: false, whatsapp: false },
     });
-    expect(after.groups["jovens"]!.members).toContain(clara.personId);
+    expect(after.groups).toBe(data.groups);
     const event = after.events.find((e) => e.id === "boas-vindas-1")!;
     expect(event.confirmations.map((c) => c.personId)).toContain(clara.personId);
     expect(request("pedido-clara", after)).toMatchObject({ status: "accepted", decidedBy: "rosa" });
-    expect(accept(after, "pedido-clara", { groups: [] }, "rosa", now)).toBe(after);
+    expect(accept(after, "pedido-clara", {}, "rosa", now)).toBe(after);
   });
   test("quem já participa entra com o perfil que escolheu", () => {
-    const after = accept(data, "pedido-teresa", { groups: [] }, "cida", now);
+    const after = accept(data, "pedido-teresa", {}, "cida", now);
     expect(after.people.at(-1)).toMatchObject({ name: "Teresa Lobo", birthday: "1970-04-18" });
     expect(after.people.at(-1)!.newcomer).toBeFalsy();
     expect(after.people.at(-1)!.incomplete).toBeFalsy();
   });
   test("juntar não cria outro cadastro nem apaga o que já havia", () => {
     expect(matchesOf(data.people, request("pedido-nilo")).alike[0]?.personId).toBe("nilo");
-    const after = accept(data, "pedido-nilo", { joinTo: "nilo", groups: [] }, "cida", now);
+    const after = accept(data, "pedido-nilo", { joinTo: "nilo" }, "cida", now);
     expect(after.people).toHaveLength(data.people.length);
     const before = data.people.find((p) => p.personId === "nilo")!;
     expect(after.people.find((p) => p.personId === "nilo")).toMatchObject({
@@ -107,7 +107,7 @@ describe("liberar e aprovar", () => {
   });
   test("um telefone nunca fica em dois cadastros", () => {
     const same = choose({ phone: data.people[0]!.phone });
-    expect(accept(same, "pedido-clara", { groups: [] }, "rosa", now)).toBe(same);
+    expect(accept(same, "pedido-clara", {}, "rosa", now)).toBe(same);
   });
   test("passar para o outro formulário guarda as respostas", () => {
     const moved = moveTo(data.requests, "pedido-clara", "registration");

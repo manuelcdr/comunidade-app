@@ -4,7 +4,6 @@ import {
   canEditPerson,
   canJoinTo,
   createContext,
-  entryGroups,
   groupPermissions,
   requestPermissions,
 } from "@/domain/permissions";
@@ -123,11 +122,7 @@ describe("pedidos de entrada", () => {
     );
     expect(p).toMatchObject({ team: false, answers: "open", notes: false });
   });
-  test("aprovar não dá poder: nem por grupo, nem juntando a quem tem mais acessos", () => {
-    const ids = entryGroups(as("rosa")).map((g) => g.id);
-    expect(ids).toContain("jovens");
-    expect(ids).not.toContain("recepcao");
-    expect(ids).not.toContain("acolhimento");
+  test("aprovar não dá poder juntando a quem tem mais acessos", () => {
     expect(canJoinTo(as("rosa"), "lucia")).toBe(true);
     expect(canJoinTo(as("rosa"), "paulo")).toBe(false);
     expect(canJoinTo(as("rosa"), "cida")).toBe(false);

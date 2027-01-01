@@ -1,6 +1,5 @@
 /** Requests of whoever wants to enter, and the talks offered to them. */
 import { acceptsMore, includePerson, seatsLeft } from "@/domain/events";
-import { addMembers } from "@/domain/groups";
 import { newId } from "@/domain/ids";
 import { findPerson, initialsOf, phoneOwner } from "@/domain/people";
 import { DAY_MS } from "@/domain/dates";
@@ -11,7 +10,6 @@ import type {
   EntryConfig,
   EntryKind,
   EntryRequest,
-  GroupId,
   Person,
   Talk,
   WelcomeConfig,
@@ -162,11 +160,13 @@ export function removeTalk<T extends Pick<CommunityData, "talks" | "requests">>(
 export interface Acceptance {
   /** Existing registration it belongs to; undefined creates one. */
   joinTo?: string | undefined;
-  groups: GroupId[];
 }
 
-/** Turns the request into a registration, in the groups and in the event that were chosen. */
-export function accept<T extends Pick<CommunityData, "people" | "groups" | "events" | "requests">>(
+/**
+ * Turns the request into a registration, on the list of the event that was chosen. Nobody enters in a
+ * group this way: that is done afterwards, by whoever takes care of the group.
+ */
+export function accept<T extends Pick<CommunityData, "people" | "events" | "requests">>(
   data: T,
   id: string,
   choice: Acceptance,
@@ -204,10 +204,6 @@ export function accept<T extends Pick<CommunityData, "people" | "groups" | "even
     people: existing
       ? data.people.map((p) => (p.personId === person.personId ? person : p))
       : [...data.people, person],
-    groups: choice.groups.reduce(
-      (all, group) => addMembers(all, group, [person.personId]),
-      data.groups,
-    ),
     events: data.events.map((e) =>
       r.kind === "welcome" && e.id === r.eventId && e.status === "active" && e.date > now
         ? includePerson(e, person.personId, person.name, by, now)

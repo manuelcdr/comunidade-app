@@ -145,7 +145,8 @@ O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado
 
 - Um telefone nunca fica em dois cadastros. Com telefone ou nome repetido, quem aprova é avisado e
   pode juntar ao cadastro que existe, sem perder o que já havia nele.
-- Quem aprova escolhe grupos, mas só os que poderia mudar: aprovar não dá poder a mais.
+- Ao liberar ou aprovar, a pessoa entra só na comunidade. Os grupos são escolhidos depois, em cada
+  grupo.
 - “Agora não” guarda o pedido e dá para reabrir. Pedido no formulário errado passa para o outro sem
   digitar de novo.
 - O histórico guarda todos os pedidos, inclusive de quem já participa. As respostas e anotações ficam
