@@ -1,18 +1,29 @@
 import { useMemo, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { searchPeople } from "@/domain/people";
+import { permissionsFor } from "@/domain/permissions";
 import { byName, capitalize } from "@/domain/text";
+import { COMMUNITY } from "@/domain/types";
 import { FilterChips } from "@/components/FilterChips";
 import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { PersonFormSheet } from "@/features/people/PersonFormSheet";
 import { PersonRow } from "@/features/people/PersonRow";
-import { useApp, useNewcomerWords } from "@/store/hooks";
+import { InnerPage, PageGate } from "@/features/shell/InnerPage";
+import { useApp, useNewcomerWords, useRules } from "@/store/hooks";
 
 /** Everyone registered. Only for whoever takes care of registrations. */
-export function PeopleSheet({ onClose }: { onClose: () => void }) {
+export function PeoplePage() {
+  const allowed = permissionsFor(useRules(), COMMUNITY).viewParticipants;
+  return (
+    <PageGate parent="/comunidade/geral" title="Pessoas" allowed={allowed}>
+      <People />
+    </PageGate>
+  );
+}
+
+function People() {
   const { people, settings } = useApp();
   const words = useNewcomerWords();
   const [search, setSearch] = useState("");
@@ -39,17 +50,12 @@ export function PeopleSheet({ onClose }: { onClose: () => void }) {
     [people, search, filter],
   );
   return (
-    <>
-      <Drawer open onOpenChange={(open) => !open && !adding && onClose()} autoFocus={false}>
-        <DrawerContent className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl">
-          <div className="shrink-0 px-5 pb-3 pt-3 typing:hidden">
-            <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
-              Pessoas
-            </DrawerTitle>
-            <DrawerDescription className="mt-1">
-              {people.length - stopped} pessoas cadastradas
-            </DrawerDescription>
-          </div>
+    <InnerPage
+      parent="/comunidade/geral"
+      eyebrow={`${people.length - stopped} cadastradas`}
+      title="Pessoas"
+      top={
+        <>
           <SearchField
             label="Buscar por nome ou telefone"
             value={search}
@@ -63,41 +69,42 @@ export function PeopleSheet({ onClose }: { onClose: () => void }) {
             value={filter}
             onChange={setFilter}
           />
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3" data-vaul-no-drag>
-            {list.length === 0 && (
-              <p role="status" className="p-3 text-sm text-muted-foreground">
-                Nenhuma pessoa encontrada.
-              </p>
-            )}
-            {list.map((p) => (
-              <PersonRow
-                key={p.personId}
-                person={p}
-                detail={p.role || p.phone}
-                badge={
-                  p.newcomer &&
-                  settings.modules.newcomers && (
-                    <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-secondary-foreground">
-                      {capitalize(words.one)}
-                    </span>
-                  )
-                }
-              />
-            ))}
-          </div>
-          <SheetFooter aside>
-            <Button
-              type="button"
-              className="h-11 w-full rounded-xl font-bold"
-              onClick={() => setAdding(true)}
-            >
-              <UserPlus aria-hidden className="h-4 w-4" />
-              Cadastrar pessoa
-            </Button>
-          </SheetFooter>
-        </DrawerContent>
-      </Drawer>
+        </>
+      }
+    >
+      <div className="flex-1 px-3 pb-8 pt-2">
+        {list.length === 0 && (
+          <p role="status" className="p-3 text-sm text-muted-foreground">
+            Nenhuma pessoa encontrada.
+          </p>
+        )}
+        {list.map((p) => (
+          <PersonRow
+            key={p.personId}
+            person={p}
+            detail={p.role || p.phone}
+            badge={
+              p.newcomer &&
+              settings.modules.newcomers && (
+                <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-secondary-foreground">
+                  {capitalize(words.one)}
+                </span>
+              )
+            }
+          />
+        ))}
+      </div>
+      <SheetFooter aside>
+        <Button
+          type="button"
+          className="h-11 w-full rounded-xl font-bold"
+          onClick={() => setAdding(true)}
+        >
+          <UserPlus aria-hidden className="h-4 w-4" />
+          Cadastrar pessoa
+        </Button>
+      </SheetFooter>
       {adding && <PersonFormSheet onClose={() => setAdding(false)} />}
-    </>
+    </InnerPage>
   );
 }

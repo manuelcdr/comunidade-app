@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { isAutomatic, type Participation } from "@/domain/groups";
 import { newId } from "@/domain/ids";
 import { findPerson, toContact } from "@/domain/people";
-import { COMMUNITY, type GroupState } from "@/domain/types";
-import { FormSheet } from "@/components/FormSheet";
+import { COMMUNITY, type GroupId, type GroupState } from "@/domain/types";
 import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,24 +18,38 @@ import { GroupInfoFields } from "@/features/groups/GroupInfoFields";
 import { ParticipationFields } from "@/features/groups/ParticipationFields";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonAvatar } from "@/features/people/PersonAvatar";
+import { FormPage } from "@/features/shell/FormPage";
+import { PageGate } from "@/features/shell/InnerPage";
 import { groupActions } from "@/store/actions/groups";
-import { useApp } from "@/store/hooks";
-
-export type NewGroupStart = Partial<
-  Pick<GroupState, "name" | "description" | "visibility" | "mode">
->;
+import { useApp, useRules } from "@/store/hooks";
 
 /** A new group starts as a simple one: accesses are given later, on purpose. */
-export function NewGroupSheet({
-  start = {},
-  onCreated,
-  onClose,
+export function NewGroupPage({
+  teamOf,
 }: {
-  /** Suggestion to begin with ("Equipe de …"). */
-  start?: NewGroupStart;
-  onCreated: (id: string) => void;
-  onClose: () => void;
+  /** Group for which a separate team is being created ("Equipe de …"). */
+  teamOf?: GroupId | undefined;
 }) {
+  const { groups } = useApp();
+  const allowed = useRules().mine.has("manage_groups");
+  const team = teamOf ? groups[teamOf] : undefined;
+  return (
+    <PageGate parent="/comunidade" title="Criar grupo" allowed={allowed}>
+      <NewGroup {...(team && { start: teamStart(team) })} />
+    </PageGate>
+  );
+}
+
+type Start = Partial<Pick<GroupState, "name" | "description" | "visibility" | "mode">>;
+
+const teamStart = (group: GroupState): Start => ({
+  name: `Equipe de ${group.name}`,
+  visibility: "private",
+  mode: "managed",
+});
+
+function NewGroup({ start = {} }: { start?: Start }) {
+  const navigate = useNavigate();
   const { groups, people, viewer } = useApp();
   const community = groups[COMMUNITY]!;
   const [id] = useState(() => newId("grupo"));
@@ -58,20 +72,17 @@ export function NewGroupSheet({
   }));
   const [d, setD] = useState(initial);
   const [picking, setPicking] = useState(false);
-  const [symbolOpen, setSymbolOpen] = useState(false);
   const admins = d.admins.flatMap((a) => findPerson(people, a) ?? []);
   const manual = !isAutomatic(d.participation.mode);
 
   return (
-    <FormSheet
+    <FormPage
+      parent="/comunidade"
       title="Criar grupo"
       dirty={JSON.stringify(d) !== JSON.stringify(initial)}
       fresh={Boolean(start.name)}
       valid={infoIsValid(d.info) && participationIsValid(d.participation) && d.admins.length > 0}
       submitLabel="Criar grupo"
-      blockClose={symbolOpen}
-      onClose={onClose}
-      onInnerClose={() => setPicking(false)}
       onSubmit={() => {
         groupActions.create({
           id,
@@ -85,7 +96,13 @@ export function NewGroupSheet({
           controls: { ...community.controls },
         });
         toast("Grupo criado");
-        onCreated(id);
+        // Takes the place of the form, so that going back does not open it again.
+        void navigate({
+          to: "/comunidade/grupos/$grupo",
+          params: { grupo: id },
+          replace: true,
+          ignoreBlocker: true,
+        });
       }}
       inner={
         picking ? (
@@ -101,11 +118,7 @@ export function NewGroupSheet({
         ) : undefined
       }
     >
-      <GroupInfoFields
-        value={d.info}
-        onPickerOpen={setSymbolOpen}
-        onChange={(info) => setD({ ...d, info })}
-      />
+      <GroupInfoFields value={d.info} onChange={(info) => setD({ ...d, info })} />
       <ParticipationFields
         id={id}
         groups={groups}
@@ -150,6 +163,6 @@ export function NewGroupSheet({
           Alterar administradores
         </Button>
       </section>
-    </FormSheet>
+    </FormPage>
   );
 }

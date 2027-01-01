@@ -7,6 +7,8 @@
 /* The same, but only where the page shrinks with the keyboard. */
 @custom-variant typing-fits (&:where([data-typing]:not([data-keyboard-over]) *));
 @custom-variant keyboard-over (&:where([data-keyboard-over] *));
+/* Inside a page that scrolls as a whole, for pieces that also live in sheets with their own scroll. */
+@custom-variant in-page (&:where([data-page] *));
 
 /*
  * Design system — Comunidade Vila Serena
@@ -115,4 +117,41 @@
 .cover-crop .ReactCrop__child-wrapper {
   height: 100%;
   max-height: none;
+}
+
+/* Inner pages slide in, and back out the same way: see slideOf in lib/page-path.ts. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide));
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--slide) * -0.5));
+  }
+}
+html:active-view-transition-type(forward) {
+  --slide: 2.5rem;
+}
+html:active-view-transition-type(back) {
+  --slide: -2.5rem;
+}
+/* What is under the finger answers even before the page finishes sliding. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  animation: page-out 180ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

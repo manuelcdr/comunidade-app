@@ -4,15 +4,17 @@ import { contactsOf } from "@/domain/people";
 import { readSettings, toAbout, type CommunityAbout } from "@/domain/settings";
 import { wordsFor } from "@/domain/terms";
 import { COMMUNITY, type CommunitySettings, type EventContact } from "@/domain/types";
-import { FormSheet } from "@/components/FormSheet";
 import { Tabs } from "@/components/Tabs";
 import { ContactTab } from "@/features/community/settings/ContactTab";
 import { IdentityTab } from "@/features/community/settings/IdentityTab";
 import { ModulesTab } from "@/features/community/settings/ModulesTab";
 import { ControlsFields } from "@/features/events/ControlsFields";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
+import { FormPage } from "@/features/shell/FormPage";
+import { PageGate } from "@/features/shell/InnerPage";
+import { useGoBack } from "@/features/shell/use-go-back";
 import { communityActions } from "@/store/actions/community";
-import { useApp } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
 type Tab = "identity" | "modules" | "defaults" | "contact";
@@ -21,12 +23,22 @@ type Tab = "identity" | "modules" | "defaults" | "contact";
 export interface SettingsTabProps {
   value: CommunitySettings;
   onChange: (patch: Partial<CommunitySettings>) => void;
-  /** Lets the sheet know that a dialog is on top of it. */
-  onDialog: (open: boolean) => void;
 }
 
+const parent = "/comunidade/geral";
+
 /** Everything that adapts the app to a community, in one draft with one save. */
-export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
+export function CommunitySettingsPage() {
+  const allowed = useRules().mine.has("manage_community");
+  return (
+    <PageGate parent={parent} title="Configurar a comunidade" allowed={allowed}>
+      <Settings />
+    </PageGate>
+  );
+}
+
+function Settings() {
+  const goBack = useGoBack(parent);
   const { settings, groups, people } = useApp();
   const [initial] = useState(() => ({
     settings,
@@ -36,7 +48,6 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
   const [d, setD] = useState(initial);
   const [tab, setTab] = useState<Tab>("identity");
   const [error, setError] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
   /** People marked in the picker of responsibles; null while it is closed. */
   const [picked, setPicked] = useState<EventContact[] | null>(null);
   const s = d.settings;
@@ -47,7 +58,6 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
       setError("");
       setD((c) => ({ ...c, settings: { ...c.settings, ...patch } }));
     },
-    onDialog: setDialogOpen,
   };
 
   const setAbout = (patch: Partial<CommunityAbout>) => {
@@ -62,13 +72,12 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
   }, [s.theme]);
 
   return (
-    <FormSheet
+    <FormPage
+      parent={parent}
       title="Configurar a comunidade"
       dirty={JSON.stringify(d) !== JSON.stringify(initial)}
       submitLabel="Salvar"
       error={error}
-      blockClose={dialogOpen}
-      onClose={onClose}
       onSubmit={() => {
         const result = readSettings(s, d.about);
         if ("error" in result) {
@@ -77,9 +86,8 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
         }
         communityActions.saveSettings(result.settings, { ...result.about, controls: d.controls });
         toast("Configurações salvas");
-        onClose();
+        goBack({ saved: true });
       }}
-      onInnerClose={() => setPicked(null)}
       inner={
         picked && (
           <PeoplePicker
@@ -133,6 +141,6 @@ export function CommunitySettingsSheet({ onClose }: { onClose: () => void }) {
           />
         </>
       )}
-    </FormSheet>
+    </FormPage>
   );
 }

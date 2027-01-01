@@ -14,11 +14,14 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 ## Tela Comunidade
 
-- “Toda a comunidade” mostra a apresentação, os responsáveis e o WhatsApp para todos. Funciona como o
-  perfil de um grupo: a engrenagem dentro dela é o único lugar de “Configurar a comunidade”.
+- “Toda a comunidade” mostra a apresentação, os responsáveis e o WhatsApp para todos. Funciona como a
+  página de um grupo: a engrenagem dentro dela é o único lugar de “Configurar a comunidade”.
 - Dentro dela também ficam “Pessoas” (para quem cadastra pessoas) e “Administração geral” (só para
   quem já está nela).
 - “Criar grupo” fica ao lado do título “Grupos”, para quem gerencia grupos.
+- Grupos, pessoas e configurações são páginas com endereço próprio. Quem não pode ver a página recebe
+  um aviso, sem saber se ela existe.
+- Voltar com algo sem salvar pergunta antes de descartar.
 - O número de pessoas no cartão de um grupo aparece só para quem administra aquele grupo.
 
 ## Grupos

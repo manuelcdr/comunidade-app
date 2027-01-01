@@ -6,7 +6,7 @@ import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsSheet";
+import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
 import { cn } from "@/lib/utils";
 import { SymbolGlyph } from "@/symbols/SymbolGlyph";
 import { SymbolPicker } from "@/symbols/SymbolPicker";
@@ -17,13 +17,9 @@ const kinds = [
 ] as const;
 
 /** Links and keys shown in "Links úteis". */
-export function LinksFields({ value: s, onChange, onDialog }: SettingsTabProps) {
+export function LinksFields({ value: s, onChange }: SettingsTabProps) {
   const [pickingId, setPickingId] = useState<string | null>(null);
   const picking = s.links.find((l) => l.id === pickingId);
-  const pick = (id: string | null) => {
-    setPickingId(id);
-    onDialog(id !== null);
-  };
   const setLink = (id: string, patch: Partial<UsefulLink>) =>
     onChange({ links: s.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
   return (
@@ -47,7 +43,7 @@ export function LinksFields({ value: s, onChange, onDialog }: SettingsTabProps) 
               size="icon"
               aria-label="Escolher símbolo do link"
               className="h-11 w-11 shrink-0 rounded-xl bg-secondary"
-              onClick={() => pick(link.id)}
+              onClick={() => setPickingId(link.id)}
             >
               <SymbolGlyph symbol={link.symbol} className="!size-7 text-[28px]" />
             </Button>
@@ -113,7 +109,7 @@ export function LinksFields({ value: s, onChange, onDialog }: SettingsTabProps) 
         <SymbolPicker
           value={picking.symbol}
           color="primary"
-          onClose={() => pick(null)}
+          onClose={() => setPickingId(null)}
           onSelect={(symbol) => setLink(picking.id, { symbol })}
         />
       )}

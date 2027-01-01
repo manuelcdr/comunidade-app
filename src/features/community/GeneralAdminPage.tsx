@@ -1,18 +1,33 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { permissionsFor } from "@/domain/permissions";
 import { contactsOf, findPerson, nameOf } from "@/domain/people";
 import { listText, sameItems } from "@/domain/text";
 import { COMMUNITY, type EventContact } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
-import { FormSheet } from "@/components/FormSheet";
 import { Button } from "@/components/ui/button";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonRow } from "@/features/people/PersonRow";
+import { FormPage } from "@/features/shell/FormPage";
+import { PageGate } from "@/features/shell/InnerPage";
+import { useGoBack } from "@/features/shell/use-go-back";
 import { groupActions } from "@/store/actions/groups";
-import { useApp } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
+
+const parent = "/comunidade/geral";
 
 /** Who has every access. Inside, they are the admins of the group that gathers everyone. */
-export function GeneralAdminSheet({ onClose }: { onClose: () => void }) {
+export function GeneralAdminPage() {
+  const allowed = permissionsFor(useRules(), COMMUNITY).assignAdmins;
+  return (
+    <PageGate parent={parent} title="Administração geral" allowed={allowed}>
+      <GeneralAdmin />
+    </PageGate>
+  );
+}
+
+function GeneralAdmin() {
+  const goBack = useGoBack(parent);
   const { groups, people } = useApp();
   const saved = groups[COMMUNITY]!.admins;
   const [list, setList] = useState(saved);
@@ -24,16 +39,14 @@ export function GeneralAdminSheet({ onClose }: { onClose: () => void }) {
   const leaving = saved.filter((id) => !list.includes(id));
   return (
     <>
-      <FormSheet
+      <FormPage
+        parent={parent}
         title="Administração geral"
         description="Quem está aqui tem todos os acessos da comunidade."
         dirty={!sameItems(list, saved)}
         valid={list.length > 0}
         submitLabel="Salvar"
         {...(!list.length && { error: "Precisa haver pelo menos uma pessoa." })}
-        blockClose={confirming}
-        onClose={onClose}
-        onInnerClose={() => setPicked(null)}
         onSubmit={() => setConfirming(true)}
         inner={
           picked && (
@@ -65,7 +78,7 @@ export function GeneralAdminSheet({ onClose }: { onClose: () => void }) {
         >
           Escolher pessoas
         </Button>
-      </FormSheet>
+      </FormPage>
       <Confirm
         open={confirming}
         title="Mudar a administração geral?"
@@ -74,7 +87,7 @@ export function GeneralAdminSheet({ onClose }: { onClose: () => void }) {
         onConfirm={() => {
           groupActions.saveRole(COMMUNITY, "admins", list);
           toast("Alterações salvas");
-          onClose();
+          goBack({ saved: true });
         }}
         body={
           <>

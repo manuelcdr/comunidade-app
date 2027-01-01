@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 /** What every tab of "Gerenciar grupo" receives. */
 export interface ManageTabProps {
   group: GroupState;
-  /** Tells the sheet that leaving now would lose something. */
+  /** Tells the page that leaving now would lose something. */
   setDirty: (dirty: boolean) => void;
 }
 
-/** One tab with its own scroll and its own save. */
+/** One tab with its own save. */
 export function ManageForm({
   changed,
   valid = true,
@@ -27,12 +27,7 @@ export function ManageForm({
   useEffect(() => setDirty(changed), [changed, setDirty]);
   return (
     <>
-      <div
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6"
-        data-vaul-no-drag
-      >
-        {children}
-      </div>
+      <div className="flex-1 space-y-5 px-5 pb-8 pt-4">{children}</div>
       <SheetFooter>
         <Button
           type="button"

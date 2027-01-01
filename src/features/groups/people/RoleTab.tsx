@@ -6,7 +6,7 @@ import { sameItems } from "@/domain/text";
 import type { EventContact } from "@/domain/types";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
-import type { PeopleTabProps } from "@/features/groups/people/PeopleView";
+import type { PeopleTabProps } from "@/features/groups/people/GroupPeoplePage";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonRow } from "@/features/people/PersonRow";
 import { groupActions } from "@/store/actions/groups";
@@ -66,12 +66,12 @@ export function RoleTab({
 
   return (
     <>
-      <p className="shrink-0 px-5 pb-2 text-sm text-muted-foreground">
+      <p className="px-5 pb-2 pt-4 text-sm text-muted-foreground">
         {!admins
           ? `Referências do grupo na vida real. São sugeridos como organizadores de nov${w.o}s ${w.many}.`
           : `Cuidam do grupo no app e criam ${w.many} para ele. Não precisam participar.`}
       </p>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3" data-vaul-no-drag>
+      <div className="flex-1 px-3 pb-8">
         {list.length === 0 && (
           <p role="status" className="p-3 text-sm text-muted-foreground">
             Ninguém neste papel ainda.

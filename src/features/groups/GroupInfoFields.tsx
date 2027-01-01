@@ -15,18 +15,11 @@ import { SymbolPicker } from "@/symbols/SymbolPicker";
 export function GroupInfoFields({
   value: d,
   onChange,
-  onPickerOpen,
 }: {
   value: GroupInfo;
   onChange: (value: GroupInfo) => void;
-  /** Lets the sheet know that a dialog is on top of it. */
-  onPickerOpen?: (open: boolean) => void;
 }) {
   const [picking, setPicking] = useState(false);
-  const pick = (open: boolean) => {
-    setPicking(open);
-    onPickerOpen?.(open);
-  };
   const linkError = d.whatsapp.trim() && !isValidWhatsappLink(d.whatsapp);
   return (
     <>
@@ -55,7 +48,7 @@ export function GroupInfoFields({
           type="button"
           variant="secondary"
           className="mt-1.5 h-12 w-full justify-start gap-3 rounded-xl"
-          onClick={() => pick(true)}
+          onClick={() => setPicking(true)}
         >
           <GroupIcon group={d} size="sm" />
           {symbolLabel(d.icon)}
@@ -65,7 +58,7 @@ export function GroupInfoFields({
         <SymbolPicker
           value={d.icon}
           color={d.color}
-          onClose={() => pick(false)}
+          onClose={() => setPicking(false)}
           onSelect={(icon) => onChange({ ...d, icon })}
         />
       )}

@@ -1,6 +1,6 @@
 import type { ModuleKey } from "@/domain/types";
 import { SwitchRow } from "@/components/SwitchRow";
-import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsSheet";
+import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
 
 const texts: Record<ModuleKey, { title: string; help: string }> = {
   birthdays: {

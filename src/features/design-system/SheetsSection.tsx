@@ -1,21 +1,42 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Section, Spec } from "@/features/design-system/Spec";
 import { EventFormSheet } from "@/features/events/form/EventFormSheet";
 import { useApp } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
-/** The two sizes of bottom sheet. */
+/** What is a place is a page; what is quick is a sheet. */
 export function SheetsSection() {
   const { people } = useApp();
   const [formOpen, setFormOpen] = useState(false);
   return (
     <>
       <Section
-        id="gavetas"
-        title="Gavetas"
-        intro="Painéis que sobem da base da tela, sempre com fundo escurecido."
+        id="paginas"
+        title="Páginas e gavetas"
+        intro="O que é um lugar vira página. O que é rápido abre em uma gaveta, e nunca uma gaveta em cima de outra."
       >
+        <Spec
+          name="Página interna"
+          code="InnerPage"
+          use="Um grupo, a lista de pessoas, as configurações."
+          rule="Seta de voltar no alto, endereço próprio e, se houver, a ação principal fixa na base."
+        >
+          <Button
+            asChild
+            variant="ghost"
+            className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+          >
+            <Link to="/comunidade/geral">Abrir exemplo</Link>
+          </Button>
+        </Spec>
+        <Spec
+          name="Página de preencher"
+          code="FormPage"
+          use="Criar grupo, configurar a comunidade."
+          rule="Um salvar só, sempre à vista. Voltar com algo sem salvar pergunta antes."
+        />
         <Spec
           name="Gaveta curta"
           code="ContentSheet"

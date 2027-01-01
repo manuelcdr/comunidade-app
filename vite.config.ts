@@ -16,10 +16,22 @@ export default defineConfig(({ command }) => ({
       server: { entry: "server" },
       ...(pagesBase && {
         prerender: { enabled: true, crawlLinks: false },
-        // Every route must be listed here to exist in the preview.
+        // Addresses that only exist in the browser, such as the one of a group, open from this file.
+        // The path is the one of a group so that it begins as an inner page, without the menu.
+        spa: {
+          enabled: true,
+          maskPath: "/comunidade/grupos/_",
+          prerender: { outputPath: "/404" },
+        },
+        // Every route without a parameter must be listed here to exist in the preview.
         pages: [
           { path: "/" },
           { path: "/comunidade" },
+          { path: "/comunidade/geral" },
+          { path: "/comunidade/pessoas" },
+          { path: "/comunidade/administracao" },
+          { path: "/comunidade/configurar" },
+          { path: "/comunidade/novo-grupo" },
           { path: "/entrar" },
           { path: "/quero-conhecer" },
           { path: "/ja-participo" },

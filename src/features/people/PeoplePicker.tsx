@@ -6,11 +6,12 @@ import type { EventContact, Person } from "@/domain/types";
 import { CheckMark } from "@/components/CheckMark";
 import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
+import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/features/people/PersonAvatar";
 import { useApp } from "@/store/hooks";
 
-/** Choosing people, in place of the content of the sheet that called it. */
+/** Choosing people, in place of the content of the sheet or page that called it. */
 export function PeoplePicker({
   selected,
   onChange,
@@ -35,44 +36,47 @@ export function PeoplePicker({
   emptyText?: string;
 }) {
   const [search, setSearch] = useState("");
+  useCloseOnBack(true, onBack);
   const directory = useApp().people;
   const results = searchPeople(people ?? directory.filter((p) => p.active), search).sort(byName);
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
-      <div className="flex shrink-0 items-center gap-2 px-3 pb-2 typing:hidden">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-11 w-11 shrink-0"
-          aria-label={backLabel}
-          onClick={onBack}
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div className="min-w-0 flex-1">
-          {subtitle && (
-            <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              {subtitle}
+      <div className="shrink-0 in-page:sticky in-page:top-0 in-page:z-10 in-page:border-b in-page:border-border in-page:bg-background in-page:pt-2">
+        <div className="flex items-center gap-2 px-3 pb-2 typing:hidden">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 shrink-0"
+            aria-label={backLabel}
+            onClick={onBack}
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="min-w-0 flex-1">
+            {subtitle && (
+              <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                {subtitle}
+              </p>
+            )}
+            <p className="font-display text-xl font-semibold leading-tight">{title}</p>
+            <p className="text-sm text-muted-foreground">
+              {countText(selected.length, "selecionado", "selecionados")}
             </p>
-          )}
-          <p className="font-display text-xl font-semibold leading-tight">{title}</p>
-          <p className="text-sm text-muted-foreground">
-            {countText(selected.length, "selecionado", "selecionados")}
-          </p>
+          </div>
         </div>
+        <SearchField
+          label="Buscar por nome ou telefone"
+          value={search}
+          onChange={setSearch}
+          className="mx-5 mb-3"
+        />
       </div>
-      <SearchField
-        label="Buscar por nome ou telefone"
-        value={search}
-        onChange={setSearch}
-        className="mx-5 mb-3"
-      />
       <p className="sr-only" role="status">
         {results.length} pessoas encontradas. {selected.length} selecionadas.
       </p>
       <div
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border in-page:overflow-visible in-page:overscroll-auto in-page:border-t-0"
         data-vaul-no-drag
         aria-label="Pessoas cadastradas"
       >

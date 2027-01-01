@@ -48,17 +48,32 @@ guardado.
 
 ## Onde colocar
 
-| Quero…                         | Onde                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| Mudar uma regra                | `domain`, com um teste ao lado, e atualizar `docs/regras.md`                                |
-| Criar uma permissão            | `domain/access.ts`, `domain/permissions.ts` e o texto em `features/groups/access-texts.ts`  |
-| Guardar um dado novo           | tipo em `domain/types.ts`, exemplo em `example`, ação em `store/actions`                    |
-| Criar uma tela ou gaveta       | na pasta do assunto, a partir de `FormSheet` (preencher) ou `ContentSheet` (ler e escolher) |
-| Usar uma peça em dois assuntos | sem estado: `components`; se fala de pessoas, grupos ou encontros: na pasta desse assunto   |
-| Criar uma página               | tela em `features`, rota em `routes` e o endereço em `pages`, no `vite.config.ts`           |
-| Ligar e desligar um recurso    | `ModuleKey` em `domain/types.ts` e o texto em `features/community/settings/ModulesTab.tsx`  |
+| Quero…                         | Onde                                                                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Mudar uma regra                | `domain`, com um teste ao lado, e atualizar `docs/regras.md`                                                           |
+| Criar uma permissão            | `domain/access.ts`, `domain/permissions.ts` e o texto em `features/groups/access-texts.ts`                             |
+| Guardar um dado novo           | tipo em `domain/types.ts`, exemplo em `example`, ação em `store/actions`                                               |
+| Criar uma página               | tela em `features`, a partir de `InnerPage` ou `FormPage`; rota em `routes` e endereço em `pages`, no `vite.config.ts` |
+| Criar uma gaveta               | na pasta do assunto, a partir de `ContentSheet`                                                                        |
+| Usar uma peça em dois assuntos | sem estado: `components`; se fala de pessoas, grupos ou encontros: na pasta desse assunto                              |
+| Ligar e desligar um recurso    | `ModuleKey` em `domain/types.ts` e o texto em `features/community/settings/ModulesTab.tsx`                             |
 
 Um arquivo que passa de umas 250 linhas ou cuida de duas coisas costuma pedir divisão.
+
+## Página ou gaveta
+
+O que é um lugar vira página: um grupo, a lista de pessoas, as configurações, qualquer formulário. O que
+é rápido abre em gaveta: ver alguém, aniversariantes, links. Nunca uma gaveta em cima de outra; a
+confirmação (`Confirm`) é a única que pode aparecer por cima.
+
+- `InnerPage` traz a seta de voltar, o título e o rodapé fixo; `FormPage`, também o salvar e a pergunta
+  antes de perder o que não foi salvo. Ficam em `features/shell`.
+- `PageGate` abre a página só para quem pode ver, e volta sozinho se a pessoa deixar de poder.
+- Escolher pessoas (`PeoplePicker`) ocupa a própria página, como um passo do formulário.
+- O “voltar” do celular fecha primeiro o que está por cima (`useCloseOnBack`).
+
+Acolhida, Cadastro, cadastro de pessoa e tudo de encontros ainda abrem em gaveta (`FormSheet`): são as
+próximas etapas.
 
 ## Teclado do celular
 

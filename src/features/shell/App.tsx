@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useRouterState } from "@tanstack/react-router";
+import { Outlet, useBlocker, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { PersonaSheet } from "@/features/demo/PersonaSheet";
@@ -8,9 +8,10 @@ import { MyProfileSheet } from "@/features/people/MyProfileSheet";
 import { PersonProfileSheet } from "@/features/people/PersonProfileSheet";
 import { AppHeader } from "@/features/shell/AppHeader";
 import { BottomNav } from "@/features/shell/BottomNav";
+import { overlays } from "@/lib/overlays";
+import { isMainPage, pagePath } from "@/lib/page-path";
 import { applyTheme } from "@/lib/theme";
 import { watchTyping } from "@/lib/typing";
-import { pagePath } from "@/lib/utils";
 import { startStore } from "@/store/actions/start";
 import { useApp } from "@/store/hooks";
 import { useUi } from "@/store/ui-store";
@@ -18,7 +19,7 @@ import { useUi } from "@/store/ui-store";
 /** What surrounds every page: header, menu, and the sheets that open from anywhere. */
 export function App() {
   const pathname = useRouterState({ select: (state) => pagePath(state.location.pathname) });
-  const isAppPage = pathname === "/" || pathname === "/comunidade";
+  const isAppPage = isMainPage(pathname);
   const { ready, settings } = useApp();
   const { themePreview } = useUi();
   const theme = themePreview ?? settings.theme;
@@ -30,6 +31,12 @@ export function App() {
       ),
     [],
   );
+  // "Back" closes what is open over the page. Only then does it leave the page.
+  useBlocker({
+    shouldBlockFn: ({ action }) =>
+      action !== "PUSH" && action !== "REPLACE" && overlays.closeLast(),
+    enableBeforeUnload: false,
+  });
   useEffect(watchTyping, []);
   useEffect(() => {
     if (ready) applyTheme(theme);
@@ -47,7 +54,8 @@ export function App() {
       <MyProfileSheet />
       <PersonProfileSheet />
       <PersonaSheet />
-      <Toaster position="top-center" />
+      {/* Below the top of the page, so it never covers the arrow to go back. */}
+      <Toaster position="top-center" offset={{ top: 76 }} mobileOffset={{ top: 76 }} />
     </>
   );
 }

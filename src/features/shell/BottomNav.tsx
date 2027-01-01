@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { CalendarHeart, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn, pagePath } from "@/lib/utils";
+import { pagePath } from "@/lib/page-path";
+import { cn } from "@/lib/utils";
 import { useWords } from "@/store/hooks";
 
 /** The two main pages, always within reach of the thumb. */

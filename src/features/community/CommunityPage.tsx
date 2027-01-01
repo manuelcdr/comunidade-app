@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Cake, HandHeart, Link2, Plus, UserCheck } from "lucide-react";
 import { birthdaysAround, birthdayWhen } from "@/domain/birthdays";
 import { needsAttention, requestStage } from "@/domain/entry";
@@ -11,37 +12,31 @@ import { FilterChips } from "@/components/FilterChips";
 import { LoadingCards } from "@/components/LoadingCards";
 import { SearchField } from "@/components/SearchField";
 import { Button } from "@/components/ui/button";
-import { CommunitySheet } from "@/features/community/CommunitySheet";
 import { LinksSheet } from "@/features/community/LinksSheet";
 import { ShortcutTile } from "@/features/community/ShortcutTile";
 import { ViewingAs } from "@/features/demo/ViewingAs";
 import { EntrySheet } from "@/features/entry/team/EntrySheet";
 import { GroupCard } from "@/features/groups/GroupCard";
-import { GroupSheet } from "@/features/groups/GroupSheet";
-import { NewGroupSheet } from "@/features/groups/NewGroupSheet";
 import { BirthdaysSheet } from "@/features/people/BirthdaysSheet";
 import { useApp, useRules } from "@/store/hooks";
-import { ui, useUi } from "@/store/ui-store";
+import { ui, useUi, type GroupFilter } from "@/store/ui-store";
 
-type Open = "community" | "newGroup" | "birthdays" | "links" | null;
-type Filter = "all" | "powered" | "archived";
+type Open = "birthdays" | "links" | null;
 
 /** Second main page: groups, birthdays, links and what the administration does. */
 export function CommunityPage() {
   const app = useApp();
   const { groups, people, settings, now, ready } = app;
-  const { entry } = useUi();
+  const { entry, groupQuery: query, groupFilter: chosen } = useUi();
   const ctx = useRules();
-  const [openId, setOpenId] = useState<GroupId | null>(null);
   const [open, setOpen] = useState<Open>(null);
-  const [query, setQuery] = useState("");
-  const [chosen, setFilter] = useState<Filter>("all");
 
   const managesGroups = ctx.mine.has("manage_groups");
   const known = findGroups(groups, query).filter((g) => permissionsFor(ctx, g.id).canSee);
   const archived = known.some((g) => g.archived);
   // Someone without the access may have been given a filter that no longer exists.
-  const filter: Filter = !managesGroups || (chosen === "archived" && !archived) ? "all" : chosen;
+  const filter: GroupFilter =
+    !managesGroups || (chosen === "archived" && !archived) ? "all" : chosen;
   const visible = known.filter((g) =>
     filter === "archived" ? g.archived : !g.archived && (filter === "all" || g.accesses.length > 0),
   );
@@ -68,7 +63,6 @@ export function CommunityPage() {
             <GroupCard
               group={groups[COMMUNITY]!}
               count={permissionsFor(ctx, COMMUNITY).viewParticipants ? count(COMMUNITY) : undefined}
-              onOpen={() => setOpen("community")}
             />
           </div>
           {(showBirthdays || showLinks) && (
@@ -130,17 +124,23 @@ export function CommunityPage() {
               </h2>
               {managesGroups && (
                 <Button
-                  type="button"
+                  asChild
                   variant="ghost"
                   className="-mr-2 h-11 rounded-xl px-3 font-bold text-primary hover:text-primary"
-                  onClick={() => setOpen("newGroup")}
                 >
-                  <Plus aria-hidden className="h-4 w-4" />
-                  Criar grupo
+                  <Link to="/comunidade/novo-grupo">
+                    <Plus aria-hidden className="h-4 w-4" />
+                    Criar grupo
+                  </Link>
                 </Button>
               )}
             </div>
-            <SearchField label="Buscar grupos" value={query} onChange={setQuery} className="mt-2" />
+            <SearchField
+              label="Buscar grupos"
+              value={query}
+              onChange={(groupQuery) => ui.set({ groupQuery })}
+              className="mt-2"
+            />
             {managesGroups && (
               <FilterChips
                 label="Filtrar grupos"
@@ -148,10 +148,10 @@ export function CommunityPage() {
                 options={[
                   ["all", "Todos"],
                   ["powered", "Com acessos"],
-                  ...(archived ? ([["archived", "Arquivados"]] as [Filter, string][]) : []),
+                  ...(archived ? ([["archived", "Arquivados"]] as [GroupFilter, string][]) : []),
                 ]}
                 value={filter}
-                onChange={setFilter}
+                onChange={(groupFilter) => ui.set({ groupFilter })}
               />
             )}
             <div className="mt-3 space-y-3">
@@ -164,7 +164,6 @@ export function CommunityPage() {
                     participates={p.isMember}
                     count={p.manager ? count(group.id) : undefined}
                     seeAccesses={p.seeAccesses}
-                    onOpen={(g) => setOpenId(g.id)}
                   />
                 );
               })}
@@ -184,20 +183,9 @@ export function CommunityPage() {
         </>
       )}
 
-      <GroupSheet groupId={openId} onClose={() => setOpenId(null)} onOpenGroup={setOpenId} />
       {ready && entry && <EntrySheet kind={entry} onClose={() => ui.set({ entry: null })} />}
-      {open === "community" && <CommunitySheet onClose={() => setOpen(null)} />}
       {open === "birthdays" && <BirthdaysSheet onClose={() => setOpen(null)} />}
       {open === "links" && <LinksSheet onClose={() => setOpen(null)} />}
-      {open === "newGroup" && (
-        <NewGroupSheet
-          onClose={() => setOpen(null)}
-          onCreated={(id) => {
-            setOpen(null);
-            setOpenId(id);
-          }}
-        />
-      )}
     </main>
   );
 }

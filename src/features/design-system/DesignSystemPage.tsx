@@ -1,5 +1,3 @@
-import { useState } from "react";
-import type { GroupId } from "@/domain/types";
 import { BackHeader } from "@/components/BackHeader";
 import { AdminSection } from "@/features/design-system/AdminSection";
 import { ButtonsSection } from "@/features/design-system/ButtonsSection";
@@ -9,7 +7,6 @@ import { Foundations, Principles } from "@/features/design-system/Foundations";
 import { GroupsSection } from "@/features/design-system/GroupsSection";
 import { PeopleSection } from "@/features/design-system/PeopleSection";
 import { SheetsSection } from "@/features/design-system/SheetsSection";
-import { GroupSheet } from "@/features/groups/GroupSheet";
 
 /** Index of the page: id of the section and its name. */
 const sections = [
@@ -26,12 +23,11 @@ const sections = [
   ["escolhas", "Escolhas"],
   ["cards", "Cards"],
   ["grupos", "Grupos"],
-  ["gavetas", "Gavetas"],
+  ["paginas", "Páginas e gavetas"],
 ] as const;
 
 /** Visual guide. Shows the real components, so it never gets outdated by itself. */
 export function DesignSystemPage() {
-  const [group, setGroup] = useState<GroupId | null>(null);
   return (
     <div className="min-h-screen">
       <BackHeader>
@@ -60,16 +56,15 @@ export function DesignSystemPage() {
           </nav>
         </div>
         <Principles />
-        <AdminSection onGroup={setGroup} />
+        <AdminSection />
         <Foundations />
         <ButtonsSection />
         <PeopleSection />
         <FormsSection />
         <CardsSection />
-        <GroupsSection onGroup={setGroup} />
+        <GroupsSection />
         <SheetsSection />
       </main>
-      <GroupSheet groupId={group} onClose={() => setGroup(null)} onOpenGroup={setGroup} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsSheet";
+import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
 import { LinksFields } from "@/features/community/settings/LinksFields";
 import { useApp } from "@/store/hooks";
 

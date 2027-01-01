@@ -1,12 +1,11 @@
 import { Copy, Pencil, Users } from "lucide-react";
-import type { GroupId } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { Section, Spec } from "@/features/design-system/Spec";
 import { GroupCard } from "@/features/groups/GroupCard";
 import { useApp } from "@/store/hooks";
 
 /** Where the tools of whoever administers are. */
-export function AdminSection({ onGroup }: { onGroup: (id: GroupId) => void }) {
+export function AdminSection() {
   const { groups } = useApp();
   const powered = Object.values(groups).find((g) => g.accesses.length > 0);
   return (
@@ -54,7 +53,7 @@ export function AdminSection({ onGroup }: { onGroup: (id: GroupId) => void }) {
         use="Marca os grupos que dão acessos aos participantes, com a frase “Dá acesso a…” no card."
         rule="Só quem administra grupos e acessos vê o escudo e a frase. Para as outras pessoas, o grupo é igual a qualquer outro."
       >
-        {powered && <GroupCard group={powered} seeAccesses onOpen={() => onGroup(powered.id)} />}
+        {powered && <GroupCard group={powered} seeAccesses />}
       </Spec>
     </Section>
   );

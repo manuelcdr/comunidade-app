@@ -41,6 +41,8 @@ export function watchTyping() {
     if (over && viewport) {
       root.style.setProperty("--visible-top", `${viewport.offsetTop}px`);
       root.style.setProperty("--visible-height", `${viewport.height}px`);
+      const below = window.innerHeight - viewport.offsetTop - viewport.height;
+      root.style.setProperty("--keyboard", `${Math.max(0, below)}px`);
     }
     if (started || (typing && height < before)) center();
   };

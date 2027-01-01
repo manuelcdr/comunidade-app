@@ -65,6 +65,8 @@ export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, eve
     editControls: manager || community,
     editParticipation: !global && (controller || (isAdmin && group.grants.editAccess && !powered)),
     manageAccesses: controller,
+    /** Something to change in "Gerenciar grupo". */
+    canManage: live && (manager || community),
     /** Shield and list of accesses: only for whoever controls them. */
     seeAccesses: mine.has("manage_groups"),
     canJoin:

@@ -18,7 +18,7 @@ import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
 import { useAccessTexts } from "@/features/groups/access-texts";
-import type { PeopleTabProps } from "@/features/groups/people/PeopleView";
+import type { PeopleTabProps } from "@/features/groups/people/GroupPeoplePage";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonRow } from "@/features/people/PersonRow";
 import { groupActions } from "@/store/actions/groups";
@@ -83,7 +83,7 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
     : [];
   return (
     <>
-      <div className="shrink-0 px-5 pb-3">
+      <div className="px-5 pb-3 pt-4">
         <SearchField
           label="Buscar participante"
           hint="Buscar por nome"
@@ -100,7 +100,7 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
           </p>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3" data-vaul-no-drag>
+      <div className="flex-1 px-3 pb-8">
         {list.length === 0 && (
           <p role="status" className="p-3 text-sm text-muted-foreground">
             {search ? "Nenhuma pessoa encontrada." : "Nenhum participante ainda."}

@@ -11,6 +11,9 @@ export interface OpenPerson {
   reference?: boolean | undefined;
 }
 
+/** Groups shown in Comunidade: all of them, the ones that give accesses or the archived ones. */
+export type GroupFilter = "all" | "powered" | "archived";
+
 interface UiState {
   /** Profile of someone. */
   person: OpenPerson | null;
@@ -20,6 +23,9 @@ interface UiState {
   personaOpen: boolean;
   /** Team area of one of the ways in, over the page Comunidade. */
   entry: EntryKind | null;
+  /** Search and filter of the groups, kept while the person opens one and comes back. */
+  groupQuery: string;
+  groupFilter: GroupFilter;
   /** Color being tried in the settings, before saving. */
   themePreview: string | null;
 }
@@ -29,6 +35,8 @@ let state: UiState = {
   profileOpen: false,
   personaOpen: false,
   entry: null,
+  groupQuery: "",
+  groupFilter: "all",
   themePreview: null,
 };
 const listeners = new Set<() => void>();

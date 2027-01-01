@@ -1,19 +1,23 @@
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
+import { useCloseOnBack } from "@/components/use-close-on-back";
 import { cn } from "@/lib/utils";
 
 const Drawer = ({
   shouldScaleBackground = true,
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
-  // The keyboard is taken care of by lib/typing.ts, the same way for every sheet.
-  <DrawerPrimitive.Root
-    shouldScaleBackground={shouldScaleBackground}
-    repositionInputs={false}
-    {...props}
-  />
-);
+}: React.ComponentProps<typeof DrawerPrimitive.Root>) => {
+  useCloseOnBack(props.open ?? false, () => props.onOpenChange?.(false));
+  return (
+    // The keyboard is taken care of by lib/typing.ts, the same way for every sheet.
+    <DrawerPrimitive.Root
+      shouldScaleBackground={shouldScaleBackground}
+      repositionInputs={false}
+      {...props}
+    />
+  );
+};
 Drawer.displayName = "Drawer";
 
 const DrawerTrigger = DrawerPrimitive.Trigger;

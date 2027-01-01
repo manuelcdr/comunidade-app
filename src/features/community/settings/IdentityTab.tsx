@@ -6,18 +6,14 @@ import { TermField } from "@/components/TermField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CommunityMark } from "@/features/community/CommunityMark";
-import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsSheet";
+import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
 import { themes } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { SymbolPicker } from "@/symbols/SymbolPicker";
 
 /** Name, symbol, color and vocabulary: what makes the app look like it belongs to them. */
-export function IdentityTab({ value: s, onChange, onDialog }: SettingsTabProps) {
+export function IdentityTab({ value: s, onChange }: SettingsTabProps) {
   const [picking, setPicking] = useState(false);
-  const pick = (open: boolean) => {
-    setPicking(open);
-    onDialog(open);
-  };
   const w = wordsFor(s.term);
   return (
     <>
@@ -48,7 +44,7 @@ export function IdentityTab({ value: s, onChange, onDialog }: SettingsTabProps) 
             type="button"
             variant="secondary"
             className="h-11 flex-1 rounded-xl"
-            onClick={() => pick(true)}
+            onClick={() => setPicking(true)}
           >
             Escolher símbolo
           </Button>
@@ -106,7 +102,7 @@ export function IdentityTab({ value: s, onChange, onDialog }: SettingsTabProps) 
         <SymbolPicker
           value={s.symbol ?? { kind: "icon", name: "handshake" }}
           color="primary"
-          onClose={() => pick(false)}
+          onClose={() => setPicking(false)}
           onSelect={(symbol) => onChange({ symbol })}
         />
       )}
