@@ -14,8 +14,8 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 ## Menu
 
-- Não há barra no topo. O menu de baixo tem de 3 a 5 itens e nunca rola para o lado.
-- **Comunidade** e **Perfil** ficam sempre. Os outros, de 1 a 3, a comunidade escolhe e ordena em
+- Não há barra no topo. O menu de baixo tem de 2 a 4 itens e nunca rola para o lado.
+- **Comunidade** fica sempre. Os outros, de 1 a 3, a comunidade escolhe e ordena em
   “Configurar a comunidade”, na aba Recursos: Encontros, Aniversariantes, Links úteis, Acolhida e Cadastro.
   O menu é o mesmo para todos, e uma comunidade nova começa com Encontros.
 - O primeiro do menu abre o app. Ele é sempre algo que todos veem.
@@ -23,17 +23,23 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - O que está ligado e não está no menu fica como um cartão na tela Comunidade, sem repetir.
 - Um recurso desligado sai dos dois lugares e volta para onde estava ao ser ligado de novo. Links úteis
   só aparece quando há algum link.
-- Se nada do que todos veem estiver ligado, o app abre na Comunidade.
+- Se nada do que todos veem estiver ligado, o app abre na Comunidade. Sem nenhum recurso para mostrar,
+  o menu some.
 - Mudar o menu não quebra links já enviados: o endereço antigo leva ao lugar atual.
-- O nome, o símbolo e a frase da comunidade aparecem no alto da tela Comunidade.
 
 ## Tela Comunidade
 
+- A ordem segue o uso: primeiro os cartões do que se olha toda semana, depois os grupos. O que se usa de
+  vez em quando fica no alto sem ocupar espaço: tocar no nome da comunidade abre “Toda a comunidade”, e
+  tocar na própria foto abre o perfil.
+- Os cartões de Acolhida e Cadastro dizem quantos pedidos esperam a equipe.
+- Os grupos de que a pessoa participa vêm primeiro. A busca e os filtros abrem na lupa; fechar a busca
+  mostra todos de novo.
 - “Toda a comunidade” mostra a apresentação, os responsáveis e o WhatsApp para todos. Funciona como a
   gaveta de um grupo: a engrenagem dentro dela é o único lugar de “Configurar a comunidade”.
 - Dentro dela também ficam “Pessoas” (para quem cadastra pessoas) e “Administração geral” (só para
   quem já está nela).
-- “Criar grupo” fica ao lado do título “Grupos”, para quem gerencia grupos.
+- “Criar grupo” é o “+” ao lado do título “Grupos”, para quem gerencia grupos.
 - Grupos, pessoas e configurações têm endereço próprio. Quem não pode ver a página recebe
   um aviso, sem saber se ela existe.
 - Voltar com algo sem salvar pergunta antes de descartar.
@@ -67,7 +73,8 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Ninguém dá um acesso que não tem.
 - **Administração geral** tem todos os acessos, e sempre precisa haver pelo menos uma pessoa. Só quem
   já está nela pode mudar.
-- O escudo e a lista de acessos só aparecem para quem gerencia grupos e acessos.
+- No cartão, todos os grupos são parecidos. O escudo e a lista do que o grupo pode ficam na gaveta dele,
+  e só aparecem para quem gerencia grupos e acessos.
 
 | Acesso                     | O que permite                                                             |
 | -------------------------- | ------------------------------------------------------------------------- |

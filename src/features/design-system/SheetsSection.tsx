@@ -21,8 +21,8 @@ export function SheetsSection() {
         <Spec
           name="Menu de baixo"
           code="MenuBar"
-          use="Até 3 recursos escolhidos pela comunidade, Comunidade e Perfil."
-          rule="Nunca rola para o lado. Com 3 itens, o ícone fica ao lado do nome; com 4 ou 5, em cima. O primeiro abre o app."
+          use="Até 3 recursos escolhidos pela comunidade, e Comunidade."
+          rule="Nunca rola para o lado. Com 2 itens, o ícone fica ao lado do nome; com 3 ou 4, em cima, todos da mesma largura. O primeiro abre o app."
         >
           <div className="-mx-4 space-y-3 bg-secondary px-1 py-4">
             {([["events"], ["events", "birthdays", "welcome"]] as PlaceKey[][]).map((menu) => (

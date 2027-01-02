@@ -5,6 +5,7 @@ import {
   canJoinTo,
   createContext,
   groupPermissions,
+  groupsSeenBy,
   requestPermissions,
 } from "@/domain/permissions";
 import { COMMUNITY, type GroupMap } from "@/domain/types";
@@ -48,6 +49,22 @@ describe("permissões do grupo", () => {
       false,
     ]);
     expect(p.assignAdmins).toBe(true);
+  });
+  test("na lista, primeiro os grupos de que a pessoa participa, cada parte por nome", () => {
+    const seen = (viewer: string, query?: string) =>
+      groupsSeenBy(
+        createContext({
+          groups: all,
+          everyone: people,
+          viewer,
+          modules: seed.settings.modules,
+          now: new Date(),
+        }),
+        query,
+      ).map((x) => x.id);
+    expect(seen("anselmo")).toEqual(["convivencia", "oracao", "coral", "jovens"]);
+    expect(seen("anselmo", "co")).toEqual(["convivencia", "coral"]);
+    expect(seen("cida").slice(0, 2)).toEqual(["convivencia", "coral"]);
   });
   test("só quem cuida dos acessos vê o escudo e muda os participantes desses grupos", () => {
     const map = change("recepcao", { admins: ["paulo"] });

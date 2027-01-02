@@ -78,7 +78,7 @@ const layoutRules = [
   [
     "Menu principal",
     "BottomNav",
-    "De 1 a 3 recursos escolhidos, Comunidade e Perfil; flutua a 16px da base",
+    "De 1 a 3 recursos escolhidos, e Comunidade; flutua a 16px da base",
   ],
   ["Largura do conteúdo", "max-w-xl", "Máx. 576px, centralizado; margem lateral 16px"],
   ["Título → descrição", "mt-1", "4px"],

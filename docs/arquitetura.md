@@ -67,7 +67,8 @@ acusa o que faltar.
 1. A chave em `PlaceKey` (`domain/types.ts`) e em `placeKeys` (`domain/places.ts`), com a regra de quem
    vê, se não for para todos.
 2. O nome do endereço em `placeNames` (`lib/page-path.ts`).
-3. Ícone, nome e a linha do cartão em `features/places/places.ts`.
+3. Ícone, nome e a linha do cartão (e quantos esperam a equipe, se for o caso) em
+   `features/places/places.ts`.
 4. A tela, dentro de `PlaceGate` (quem pode abrir) e `PlaceFrame` (página principal no menu, página com
    seta quando aberta pela Comunidade).
 5. As duas rotas, `/nome` e `/comunidade/nome`, com os endereços em `pages`, no `vite.config.ts`.

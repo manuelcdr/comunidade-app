@@ -81,23 +81,25 @@ export function MenuFields({ value: s, onChange }: SettingsTabProps) {
           Menu de baixo
         </h2>
         <p className="text-sm text-muted-foreground">
-          O primeiro abre o app. Comunidade e Perfil ficam sempre.
+          O primeiro abre o app. Comunidade fica sempre.
         </p>
       </div>
-      {/* As wide as the screen, so that it fits here exactly what fits there. */}
-      <div aria-hidden className="-mx-5 flex justify-center bg-secondary px-1 py-4">
-        <MenuBar items={menuEntries(app, menu, menu[0] ?? "community")}>
-          {({ key }, className, content) => (
-            <span key={key} className={className}>
-              {content}
-            </span>
-          )}
-        </MenuBar>
-      </div>
       {menu.length > 0 && (
-        <List title="No menu" aside={`${menu.length} de ${MENU_LIMIT}`}>
-          {menu.map(row)}
-        </List>
+        <>
+          {/* As wide as the screen, so that it fits here exactly what fits there. */}
+          <div aria-hidden className="-mx-5 flex justify-center bg-secondary px-1 py-4">
+            <MenuBar items={menuEntries(app, menu, menu[0])}>
+              {({ key }, className, content) => (
+                <span key={key} className={className}>
+                  {content}
+                </span>
+              )}
+            </MenuBar>
+          </div>
+          <List title="No menu" aside={`${menu.length} de ${MENU_LIMIT}`}>
+            {menu.map(row)}
+          </List>
+        </>
       )}
       {others.length > 0 && (
         <List title="Na tela Comunidade" aside={full && "Para pôr outro no menu, tire um"}>

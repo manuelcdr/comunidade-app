@@ -6,7 +6,6 @@ import { needsAttention, requestStage } from "@/domain/entry";
 import { callName } from "@/domain/people";
 import type { RuleContext } from "@/domain/permissions";
 import { wordsFor } from "@/domain/terms";
-import { countText } from "@/domain/text";
 import type { EntryKind, PlaceKey } from "@/domain/types";
 import type { AppState } from "@/store/state";
 
@@ -17,19 +16,17 @@ interface Place {
   short?: string;
   /** What is there now: second line of the card in Comunidade. */
   detail: (app: AppState, ctx: RuleContext) => string;
+  /** How many wait for the team; while there are any, the card says so instead. */
+  waiting?: (app: AppState) => number;
 }
 
 const entry = (kind: EntryKind, icon: LucideIcon): Place => ({
   icon,
   title: (app) => app.entrySetup[kind].name,
-  detail: (app) => {
-    const waiting = app.requests.filter(
-      (r) => r.kind === kind && needsAttention(requestStage(r, app, app.now)),
-    ).length;
-    return waiting
-      ? `${countText(waiting, "pedido espera", "pedidos esperam")} você`
-      : "Nada esperando você";
-  },
+  detail: () => "Ninguém esperando",
+  waiting: (app) =>
+    app.requests.filter((r) => r.kind === kind && needsAttention(requestStage(r, app, app.now)))
+      .length,
 });
 
 /**

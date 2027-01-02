@@ -1,7 +1,7 @@
 import { Copy, Pencil, Users } from "lucide-react";
 import { AdminMenu } from "@/components/AdminMenu";
 import { Section, Spec } from "@/features/design-system/Spec";
-import { GroupCard } from "@/features/groups/GroupCard";
+import { GroupIcon } from "@/features/groups/GroupIcon";
 import { useApp } from "@/store/hooks";
 
 /** Where the tools of whoever administers are. */
@@ -50,10 +50,10 @@ export function AdminSection() {
       <Spec
         name="Escudo de acessos"
         code="GroupIcon · shield"
-        use="Marca os grupos que dão acessos aos participantes, com a frase “Dá acesso a…” no card."
-        rule="Só quem administra grupos e acessos vê o escudo e a frase. Para as outras pessoas, o grupo é igual a qualquer outro."
+        use="Na gaveta do grupo, marca os que dão acessos aos participantes, com a lista “O que este grupo pode”."
+        rule="Só quem administra grupos e acessos vê o escudo e a lista. Na tela Comunidade, todos os grupos têm o mesmo card."
       >
-        {powered && <GroupCard group={powered} seeAccesses />}
+        {powered && <GroupIcon group={powered} size="lg" shield />}
       </Spec>
     </Section>
   );

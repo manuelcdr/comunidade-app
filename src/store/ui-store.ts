@@ -24,6 +24,7 @@ interface UiState {
   /** The agenda shows what has already happened. */
   pastEvents: boolean;
   /** Search and filter of the groups, kept while the person opens one and comes back. */
+  groupSearch: boolean;
   groupQuery: string;
   groupFilter: GroupFilter;
   /** Tab of Acolhida, kept while the person opens a request and comes back. */
@@ -37,6 +38,7 @@ let state: UiState = {
   profileOpen: false,
   personaOpen: false,
   pastEvents: false,
+  groupSearch: false,
   groupQuery: "",
   groupFilter: "all",
   entryTab: "talks",

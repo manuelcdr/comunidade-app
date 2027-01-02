@@ -1,7 +1,7 @@
 /** Every answer to "may this person…?". Screens ask here and never decide by themselves. */
 import { accessesOf, controlsAccesses, isGeneralAdmin } from "@/domain/access";
 import { confirmationOf, mainGroup } from "@/domain/events";
-import { effectiveMembers } from "@/domain/groups";
+import { effectiveMembers, findGroups } from "@/domain/groups";
 import {
   COMMUNITY,
   type AccessKey,
@@ -12,6 +12,7 @@ import {
   type EventControls,
   type GroupId,
   type GroupMap,
+  type GroupState,
   type ModuleKey,
   type Talk,
 } from "@/domain/types";
@@ -84,6 +85,16 @@ export type GroupPermissions = ReturnType<typeof groupPermissions>;
 
 export const permissionsFor = (ctx: RuleContext, id: GroupId) =>
   groupPermissions(ctx.groups, id, ctx.viewer, ctx.everyone);
+
+/** What this person finds in the list of groups: first the ones they take part in. */
+export function groupsSeenBy(ctx: RuleContext, query = ""): GroupState[] {
+  const seen = findGroups(ctx.groups, query)
+    .map((group) => ({ group, ...permissionsFor(ctx, group.id) }))
+    .filter((g) => g.canSee);
+  return [...seen.filter((g) => g.isMember), ...seen.filter((g) => !g.isMember)].map(
+    (g) => g.group,
+  );
+}
 
 /* ---------- Events ---------- */
 

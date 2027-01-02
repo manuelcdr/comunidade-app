@@ -1,19 +1,18 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** With more than this, the icon goes above the name. */
-const INLINE = 3;
+/** With more than this, the icon goes above the name and all of them have the same width. */
+const INLINE = 2;
 
 const look = {
   inline: {
-    capped: "",
-    bar: "rounded-full p-1 min-[360px]:gap-1 min-[360px]:p-1.5",
-    item: "h-11 gap-1 rounded-full px-2 text-xs min-[360px]:gap-1.5 min-[360px]:px-3 sm:gap-2 sm:px-4 sm:text-sm",
+    bar: "gap-1 rounded-full p-1.5",
+    // Only the last one, Comunidade, never has a name given by the community.
+    item: "h-11 gap-1.5 rounded-full px-3 text-xs last:shrink-0 min-[360px]:px-4 min-[360px]:text-sm sm:gap-2",
   },
   stacked: {
-    capped: "max-w-[4.5rem] min-[360px]:max-w-[5.75rem] sm:max-w-32",
     bar: "w-full max-w-md rounded-[1.75rem] p-1",
-    item: "h-[3.25rem] flex-auto flex-col gap-0.5 rounded-3xl px-1 text-[0.625rem] leading-tight min-[360px]:px-1.5 min-[360px]:text-[0.6875rem] sm:text-xs",
+    item: "h-[3.25rem] flex-1 basis-0 flex-col gap-0.5 rounded-3xl px-1 text-[0.625rem] leading-tight min-[360px]:px-1.5 min-[360px]:text-[0.6875rem] sm:text-xs",
   },
 };
 
@@ -22,8 +21,6 @@ export interface MenuEntry {
   label: string;
   icon: ReactNode;
   active?: boolean;
-  /** A community may give a long name to the others. */
-  whole?: boolean;
 }
 
 /** The pill of the bottom menu, also shown in the settings while it is being set up. */
@@ -49,9 +46,6 @@ export function MenuBar({
           cn(
             "inline-flex min-w-0 items-center justify-center whitespace-nowrap font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             style.item,
-            // A long name does not take the room of the short ones.
-            item.whole ? "shrink-0" : "shrink",
-            !item.whole && style.capped,
             item.active
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground",
