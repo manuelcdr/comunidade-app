@@ -65,6 +65,35 @@ describe("exemplo guardado no navegador", () => {
     expect(dayOf(again.talks.find((t) => t.id === "conversa-1")!.date)).toBe("2026-10-14");
     expect(again.events.filter((e) => e.welcome)).toHaveLength(2);
   });
+  test("cópia de quando o pagamento era só pago ou não soma o que já estava marcado", () => {
+    const old = seed.events.map((e) =>
+      e.id === "almoco-comunidade"
+        ? {
+            ...e,
+            confirmations: [
+              {
+                personId: "sergio",
+                tierId: "adulto",
+                paid: true,
+                guests: [
+                  { id: "a", name: "Marta", tierId: "convidado", paid: true },
+                  { id: "b", name: "Theo", tierId: "crianca", paid: false },
+                ],
+              },
+              { personId: "bia", tierId: "adulto", paid: false, guests: [] },
+            ],
+          }
+        : e,
+    );
+    const back = deserialize(serialize({ ...state, events: old }), now)!;
+    const again = deserialize(serialize(back), now)!;
+    for (const s of [back, again]) {
+      const [sergio, bia] = s.events.find((e) => e.id === "almoco-comunidade")!.confirmations;
+      expect(sergio!.payment).toEqual({ amount: 55 });
+      expect(JSON.stringify([sergio, bia])).not.toContain("paid");
+      expect(bia!.payment).toBeUndefined();
+    }
+  });
   test("cópia estragada não derruba o app", () => {
     expect(deserialize("{", now)).toBeNull();
     expect(deserialize("{}", now)).toBeNull();

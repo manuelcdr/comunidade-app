@@ -180,7 +180,7 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
         <ControlsFields
           value={event.controls}
           modules={settings.modules}
-          priced={event.contribution.kind === "valor"}
+          contribution={event.contribution.kind}
           onChange={form.setControls}
         />
       </div>

@@ -2,7 +2,7 @@
 
 Referência única das regras em vigor. O código correspondente fica em `src/domain`, com testes ao
 lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts` (presença),
-`money.ts` (valores), `registration.ts` (cadastro), `entry.ts`, `entry-form.ts` e `newcomers.ts`
+`money.ts` (valores), `payments.ts` (pagamentos), `registration.ts` (cadastro), `entry.ts`, `entry-form.ts` e `newcomers.ts`
 (acolhida e pedidos de cadastro).
 
 ## Fase atual
@@ -59,7 +59,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 | Ver todos os encontros     | Acompanhar encontros de qualquer grupo, sem poder confirmar               |
 | Criar e editar encontros   | Para qualquer grupo ou para todos (inclui ver todos)                      |
 | Registrar presença         | Marcar, incluir e retirar pessoas em qualquer encontro (inclui ver todos) |
-| Marcar pagamentos          | Em qualquer encontro com valor (inclui ver todos)                         |
+| Marcar pagamentos          | Pagamentos e contribuições de qualquer encontro (inclui ver todos)        |
 | Gerenciar modelos          | Criar e editar os modelos de encontro                                     |
 | Ver recém-chegados         | Ver o nome dos recém-chegados que confirmaram                             |
 | Cuidar da acolhida         | Conversas e pedidos de quem está chegando (inclui ver recém-chegados)     |
@@ -91,6 +91,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
   fora entra com um toque em “Incluir”.
 - Incluir ou retirar alguém fica registrado, com o nome de quem mudou. Marcar “Veio” no próprio
   dia não gera registro; mudar depois do dia, sim.
+- Cada pessoa da lista pode ter uma observação, em qualquer encontro. Só quem cuida da lista vê.
 - Convidados ocupam vaga, contam no total e mostram quem os convidou.
 - Recém-chegados entram no total. Para quem não tem acesso, aparece “e mais 2 recém-chegados”, sem
   nomes. Quem registra a presença vê os nomes, porque precisa deles.
@@ -100,7 +101,15 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Um encontro é gratuito, de contribuição voluntária ou tem um ou mais valores com nome.
 - Um valor com “convidado” ou “visitante” no nome é sugerido para convidados e não aparece como
   opção para o próprio participante.
-- O app só marca quem pagou. Não recebe dinheiro.
+- O app só anota o que foi recebido. Não recebe dinheiro.
+- O pagamento é de quem confirmou, junto com os convidados. Um toque anota o valor previsto e outro
+  desfaz.
+- A exceção aceita qualquer valor. Se for menos, quem anota diz se o resto fica para depois ou se
+  ficou combinado assim; zero combinado aparece como “Isento”. Um toque nunca apaga uma exceção.
+- “Recebido” soma o que entrou de verdade. “Falta receber” não conta o que foi combinado. Se um
+  convidado entra depois, a diferença volta a faltar.
+- Na contribuição voluntária dá para marcar quem contribuiu, com ou sem o valor. Nunca falta nada.
+- A pessoa vê no próprio cartão quanto pagou e quanto falta.
 
 ## Padrões (presença, pagamento, convidados, quem vê os confirmados)
 

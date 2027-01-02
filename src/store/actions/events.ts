@@ -1,14 +1,14 @@
 import {
+  adjustLine,
   applyForm,
   cancelEvent,
   includePerson,
   markPresence,
   reactivateEvent,
   removePerson,
-  type LineChange,
 } from "@/domain/events";
 import { copyTemplate } from "@/domain/templates";
-import type { CommunityEvent, EventContact, EventTemplate } from "@/domain/types";
+import type { CommunityEvent, EventContact, EventTemplate, LineAdjustment } from "@/domain/types";
 import { appStore } from "@/store/app-store";
 
 /** A change over the latest version of the event, whatever the screen had in hand. */
@@ -44,8 +44,10 @@ export const presenceActions = {
   mark: (
     id: string,
     line: { person: string; guestId?: string | undefined; name: string },
-    mark: LineChange,
-  ) => change(id, (e, now) => markPresence(e, line, mark, appStore.get().viewer, now)),
+    attended: boolean,
+  ) => change(id, (e, now) => markPresence(e, line, attended, appStore.get().viewer, now)),
+  adjust: (id: string, line: { person: string; name: string }, adjustment: LineAdjustment) =>
+    change(id, (e, now) => adjustLine(e, line, adjustment, appStore.get().viewer, now)),
 };
 
 export const templateActions = {

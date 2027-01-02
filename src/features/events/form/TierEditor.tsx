@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { newTier, type TierDraft } from "@/domain/tier-draft";
+import { MoneyInput } from "@/components/MoneyInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -28,20 +29,11 @@ export function TierEditor({
               className="h-11 min-w-0 flex-1 rounded-xl bg-card text-base md:text-base"
             />
           )}
-          <div className={several ? "relative w-28 shrink-0" : "relative flex-1"}>
-            <span
-              aria-hidden
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground"
-            >
-              R$
-            </span>
-            <Input
+          <div className={several ? "w-28 shrink-0" : "flex-1"}>
+            <MoneyInput
               aria-label={several ? `Valor de ${t.label || index + 1}` : "Valor por pessoa"}
-              inputMode="decimal"
-              placeholder="0,00"
               value={t.amount}
               onChange={(e) => set(t.id, { amount: e.target.value })}
-              className="h-11 rounded-xl bg-card pl-10 text-base md:text-base"
             />
           </div>
           {several && (

@@ -23,9 +23,12 @@ export type AdminMenuItems = (AdminMenuItem | false)[];
 /** Discreet top-right gear that opens an overlay menu of admin actions. */
 export function AdminMenu({
   label,
+  icon: TriggerIcon = Settings,
   items: given,
 }: {
   label: string;
+  /** Three dots for what may be done with a line of a list. */
+  icon?: LucideIcon;
   /** No items, no gear. */
   items: AdminMenuItems;
 }) {
@@ -40,7 +43,7 @@ export function AdminMenu({
           aria-label={label}
           className="h-11 w-11 shrink-0 rounded-full text-muted-foreground hover:text-foreground data-[state=open]:bg-secondary data-[state=open]:text-foreground"
         >
-          <Settings aria-hidden className="h-5 w-5" />
+          <TriggerIcon aria-hidden className="h-5 w-5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

@@ -1,4 +1,4 @@
-import type { EventControls, ModuleKey } from "@/domain/types";
+import type { Contribution, EventControls, ModuleKey } from "@/domain/types";
 import { fieldLabel } from "@/components/field-styles";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Stepper } from "@/components/Stepper";
@@ -16,13 +16,13 @@ export function ControlsFields({
   value,
   onChange,
   modules,
-  priced,
+  contribution,
 }: {
   value: EventControls;
   onChange: (value: EventControls) => void;
   modules: Record<ModuleKey, boolean>;
-  /** Event without a price: payment control has nothing to track. Undefined for defaults. */
-  priced?: boolean;
+  /** A free event has no payments to track. Undefined for defaults. */
+  contribution?: Contribution["kind"];
 }) {
   const w = useWords();
   const set = (patch: Partial<EventControls>) => onChange({ ...value, ...patch });
@@ -34,13 +34,15 @@ export function ControlsFields({
         checked={value.attendance}
         onChange={(attendance) => set({ attendance })}
       />
-      {modules.payments && priced !== false && (
+      {modules.payments && contribution !== "gratuito" && (
         <SwitchRow
-          title="Controlar pagamento"
+          title={contribution === "voluntario" ? "Anotar contribuições" : "Controlar pagamento"}
           help={
-            priced === undefined
-              ? `Marca quem já pagou, n${w.o}s ${w.many} com valor.`
-              : "Marca quem já pagou."
+            contribution === "voluntario"
+              ? "Marca quem contribuiu e, se quiser, com quanto."
+              : contribution === "valor"
+                ? "Marca quem já pagou, mesmo que seja outro valor."
+                : `Marca quem já pagou ou contribuiu, n${w.o}s ${w.many} que não são gratuit${w.o}s.`
           }
           checked={value.payment}
           onChange={(payment) => set({ payment })}

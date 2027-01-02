@@ -2,7 +2,6 @@
 import { accessesOf, controlsAccesses, isGeneralAdmin } from "@/domain/access";
 import { confirmationOf, mainGroup } from "@/domain/events";
 import { effectiveMembers } from "@/domain/groups";
-import { tiersOf } from "@/domain/money";
 import {
   COMMUNITY,
   type AccessKey,
@@ -118,7 +117,9 @@ export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
   const controls = activeControls(e.controls, ctx.modules);
   const canPresence = canEdit || mine.has("manage_attendance");
   const canPayment =
-    controls.payment && tiersOf(e).length > 0 && (canEdit || mine.has("manage_payments"));
+    controls.payment &&
+    e.contribution.kind !== "gratuito" &&
+    (canEdit || mine.has("manage_payments"));
   const manages = canPresence || canPayment;
   return {
     visible: belongs || confirmed || organizes || adminOfAny || mine.has("see_all_events"),

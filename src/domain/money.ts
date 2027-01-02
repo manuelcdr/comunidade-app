@@ -10,6 +10,12 @@ const cents = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 export const formatMoney = (value: number) =>
   (Number.isInteger(value) ? whole : cents).format(value).replace(/\u00a0/g, " ");
 
+/** Cents only: sums of decimals leave crumbs. */
+export const roundMoney = (value: number) => Math.round(value * 100) / 100;
+
+/** An amount ready to be edited: "25", "25,5". */
+export const moneyText = (value: number) => String(value).replace(".", ",");
+
 /** "25", "25,50", "R$ 1.250,00" → number; null when it is not a valid amount. */
 export function parseMoney(text: string): number | null {
   const clean = text.replace(/[^\d.,]/g, "");
@@ -19,7 +25,7 @@ export function parseMoney(text: string): number | null {
       ? clean.replace(/\./g, "").replace(",", ".")
       : clean,
   );
-  return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : null;
+  return Number.isFinite(value) && value >= 0 ? roundMoney(value) : null;
 }
 
 export const tiersOf = (e: Pick<CommunityEvent, "contribution">): PriceTier[] =>
@@ -38,22 +44,12 @@ export const tierText = (tier: PriceTier, only: boolean) =>
 
 /** Amount owed by a person together with their guests. */
 export const amountDue = (e: Pick<CommunityEvent, "contribution">, c: Confirmation) =>
-  [c.tierId, ...c.guests.map((g) => g.tierId)].reduce(
-    (sum, id) => sum + (tierOf(e, id)?.amount ?? 0),
-    0,
+  roundMoney(
+    [c.tierId, ...c.guests.map((g) => g.tierId)].reduce(
+      (sum, id) => sum + (tierOf(e, id)?.amount ?? 0),
+      0,
+    ),
   );
-
-export function paymentTotals(e: Pick<CommunityEvent, "contribution" | "confirmations">) {
-  let expected = 0;
-  let received = 0;
-  for (const c of e.confirmations)
-    for (const line of [c, ...c.guests]) {
-      const amount = tierOf(e, line.tierId)?.amount ?? 0;
-      expected += amount;
-      if (line.paid) received += amount;
-    }
-  return { expected, received };
-}
 
 const forGuests = (t: PriceTier) => /convidad|visitante/i.test(t.label);
 

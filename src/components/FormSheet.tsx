@@ -4,8 +4,12 @@ import { ErrorText } from "@/components/ErrorText";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { cn } from "@/lib/utils";
 
-/** Tall sheet (94%) for a few short answers, where a page would be too much: internal scroll, fixed Cancel/Save and guarded discard. */
+/**
+ * Sheet for a few short answers, where a page would be too much: internal scroll, fixed Cancel/Save
+ * and guarded discard. Tall (94%), unless `compact`.
+ */
 export function FormSheet({
   title,
   eyebrow,
@@ -15,6 +19,7 @@ export function FormSheet({
   fresh,
   submitLabel,
   error,
+  compact,
   children,
   onSubmit,
   onClose,
@@ -29,6 +34,8 @@ export function FormSheet({
   submitLabel: string;
   /** Why it could not be saved. Shown beside the buttons, so it is never out of sight. */
   error?: string;
+  /** One or two fields: only as tall as they are. */
+  compact?: boolean;
   children: ReactNode;
   onSubmit: () => void;
   onClose: () => void;
@@ -50,7 +57,7 @@ export function FormSheet({
         {/* clip, not hidden: the drawer has a backdrop below the screen, and moving the focus
             would scroll "hidden" content down to it. */}
         <DrawerContent
-          className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-clip"
+          className={cn("mx-auto max-h-[94dvh] max-w-xl overflow-clip", !compact && "h-[94dvh]")}
           onEscapeKeyDown={(e) => {
             e.preventDefault();
             requestClose();

@@ -1,5 +1,6 @@
 /** The copy of the state kept in the browser. Goes away when there is a database. */
 import { DAY_MS, dayOf, daysBetween } from "@/domain/dates";
+import { roundMoney, tierOf } from "@/domain/money";
 import { COMMUNITY, type CommunityData, type CommunityEvent } from "@/domain/types";
 import { exampleIds } from "@/example";
 import { freshState, type AppState } from "@/store/state";
@@ -80,6 +81,30 @@ function withEntries(saved: Partial<AppState>, fresh: AppState): Partial<AppStat
   };
 }
 
+/** Copies made when a payment was only a yes/no for each person and each guest. */
+function withPayments(events: CommunityEvent[]): CommunityEvent[] {
+  type OldLine = { tierId?: string; paid?: boolean };
+  const without = <T extends object>(line: T) => {
+    const { paid: _paid, ...rest } = line as T & OldLine;
+    return rest as T;
+  };
+  return events.map((e) => ({
+    ...e,
+    confirmations: e.confirmations.map((c) => {
+      const lines = [c, ...c.guests] as OldLine[];
+      if (!lines.some((line) => "paid" in line)) return c;
+      const amount = lines
+        .filter((line) => line.paid)
+        .reduce((sum, line) => sum + (tierOf(e, line.tierId)?.amount ?? 0), 0);
+      return {
+        ...without(c),
+        guests: c.guests.map(without),
+        ...(amount > 0 && { payment: { amount: roundMoney(amount) } }),
+      };
+    }),
+  }));
+}
+
 /** Null when the text is damaged or incomplete. Fields created later come from a fresh state. */
 export function deserialize(text: string, now: Date): AppState | null {
   try {
@@ -93,11 +118,11 @@ export function deserialize(text: string, now: Date): AppState | null {
       { talks: [], requests: [], ...copy } as Moving,
       daysBetween(copy.day ?? today, today),
     );
-    const saved = withEntries({ ...copy, events: old.events }, fresh);
+    const saved = withEntries({ ...copy, events: withPayments(old.events) }, fresh);
     return {
       ...fresh,
       ...saved,
-      ...(copy.requests && old),
+      ...(copy.requests && { talks: old.talks, requests: old.requests }),
       settings: {
         ...fresh.settings,
         ...copy.settings,

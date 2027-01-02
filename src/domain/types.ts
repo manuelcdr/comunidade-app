@@ -120,7 +120,7 @@ export type Contribution =
 export interface EventControls {
   /** Record who actually came. */
   attendance: boolean;
-  /** Track paid/pending; only meaningful when the event has a price. */
+  /** Track what was received; meaningless in a free event. */
   payment: boolean;
   guests: boolean;
   /** Maximum guests per person. */
@@ -134,7 +134,14 @@ export interface Guest {
   name: string;
   tierId?: string | undefined;
   attended?: boolean | undefined;
-  paid?: boolean | undefined;
+}
+
+/** What was received from a person and their guests, whatever the amount. */
+export interface Payment {
+  /** In reais. Without it, contributed to a voluntary event and nobody wrote how much. */
+  amount?: number;
+  /** Part of the price that was agreed not to be paid. */
+  waived?: number;
 }
 
 export interface Confirmation {
@@ -142,7 +149,15 @@ export interface Confirmation {
   tierId?: string | undefined;
   guests: Guest[];
   attended?: boolean | undefined;
-  paid?: boolean | undefined;
+  payment?: Payment | undefined;
+  /** Something to remember about this person in this event. Only who takes care of the list sees it. */
+  note?: string | undefined;
+}
+
+/** What is left as it was is not in the object. */
+export interface LineAdjustment {
+  payment?: Payment | undefined;
+  note?: string;
 }
 
 /** Trace of presence changes, shown to whoever manages presence. */

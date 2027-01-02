@@ -5,7 +5,6 @@ import {
   headcount,
   includePerson,
   isPast,
-  markLine,
   presenceState,
   removePerson,
   updateParticipation,
@@ -17,7 +16,7 @@ import {
   cancelEvent,
   reactivateEvent,
 } from "@/domain/events";
-import { amountDue, formatMoney, parseMoney, paymentTotals, tierOf } from "@/domain/money";
+import { amountDue, formatMoney, parseMoney, tierOf } from "@/domain/money";
 import { audienceOptions, createContext, eventPermissions } from "@/domain/permissions";
 import { COMMUNITY, type CommunityEvent } from "@/domain/types";
 import { createExample } from "@/example";
@@ -160,12 +159,6 @@ describe("valores", () => {
   test("faixa removida passa para a primeira, sem ninguém sem valor", () => {
     expect(tierOf(e, "inexistente")?.id).toBe("adulto");
   });
-  test("previsto e recebido acompanham as marcações", () => {
-    const before = paymentTotals(e);
-    const after = paymentTotals(markLine(e, "sergio", "g-almoco-2", { paid: true }));
-    expect(after.received - before.received).toBe(12);
-    expect(after.expected).toBe(before.expected);
-  });
   test("lê valores escritos de vários jeitos", () => {
     expect(["25", "25,50", "R$ 1.250,00", "12.5", "1.250", ""].map(parseMoney)).toEqual([
       25,
@@ -193,9 +186,9 @@ describe("lista de presença", () => {
     expect(at("2026-12-01T07:00:00-03:00")).toBe(true);
   });
   test("marcar no dia não deixa registro; mudar depois do dia deixa", () => {
-    const sameDay = markPresence(event, line, { attended: true }, "cida", later(event, 30));
+    const sameDay = markPresence(event, line, true, "cida", later(event, 30));
     expect(sameDay.log).toEqual(event.log);
-    const nextDay = markPresence(event, line, { attended: true }, "cida", later(event, 60 * 24));
+    const nextDay = markPresence(event, line, true, "cida", later(event, 60 * 24));
     expect(nextDay.log).toHaveLength(event.log.length + 1);
     expect(nextDay.log.at(-1)?.by).toBe("cida");
   });

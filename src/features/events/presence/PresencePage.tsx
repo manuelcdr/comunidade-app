@@ -3,7 +3,8 @@ import { History, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { momentLabel } from "@/domain/dates";
 import { attendedCount, callIsOpen, headcount } from "@/domain/events";
-import { formatMoney, paymentTotals } from "@/domain/money";
+import { formatMoney } from "@/domain/money";
+import { balanceOf, isVoluntary, paymentTotals } from "@/domain/payments";
 import { nameOf, toContact } from "@/domain/people";
 import { eventPermissions } from "@/domain/permissions";
 import { searchPresence } from "@/domain/presence-search";
@@ -12,7 +13,9 @@ import { Confirm } from "@/components/Confirm";
 import { Disclosure } from "@/components/Disclosure";
 import { SearchField } from "@/components/SearchField";
 import { Button } from "@/components/ui/button";
-import { PresenceRow } from "@/features/events/presence/PresenceRow";
+import { NoteSheet } from "@/features/events/presence/NoteSheet";
+import { PaymentSheet } from "@/features/events/presence/PaymentSheet";
+import { PresenceRow, type LineView, type Marking } from "@/features/events/presence/PresenceRow";
 import { PersonRow } from "@/features/people/PersonRow";
 import { InnerPage, PageGate } from "@/features/shell/InnerPage";
 import { presenceActions } from "@/store/actions/events";
@@ -21,7 +24,7 @@ import { useApp, useRules } from "@/store/hooks";
 /** At the bottom, so it does not cover the search while several people are included. */
 const notify = (text: string) => toast(text, { position: "bottom-center" });
 
-/** Who confirmed, who came and who paid. Everything is saved at once, as in a paper list. */
+/** Who confirmed, who came and what was received. Everything is saved at once, as in a paper list. */
 export function PresencePage({ id }: { id: string }) {
   const event = useApp().events.find((e) => e.id === id);
   const ctx = useRules();
@@ -39,16 +42,23 @@ function Presence({ event }: { event: CommunityEvent }) {
   const { people, now } = useApp();
   const perms = eventPermissions(event, useRules());
   const [search, setSearch] = useState("");
-  const [removing, setRemoving] = useState<Person | null>(null);
+  const [open, setOpen] = useState<{ view: LineView; person: Person } | null>(null);
+  const close = () => setOpen(null);
 
   const calls = perms.canPresence && perms.controls.attendance;
-  const marking = { attendance: calls && callIsOpen(event, now), payment: perms.canPayment };
+  const marking: Marking = {
+    attendance: calls && callIsOpen(event, now),
+    payment: perms.canPayment,
+  };
   const { listed, others } = useMemo(
     () => searchPresence(event, people, search),
     [event, people, search],
   );
   // Whoever only takes care of payments does not change the list.
   const addable = perms.canPresence ? others : [];
+  const current = open && event.confirmations.find((c) => c.personId === open.person.personId);
+  const line = open && current && { event, person: open.person, confirmation: current };
+  const received = current ? balanceOf(event, current).received : 0;
   const searching = search.trim() !== "";
 
   return (
@@ -83,7 +93,8 @@ function Presence({ event }: { event: CommunityEvent }) {
               person={person}
               confirmation={confirmation}
               marking={marking}
-              onRemove={perms.canPresence ? () => setRemoving(person) : undefined}
+              removable={perms.canPresence}
+              onOpen={(view) => setOpen({ view, person })}
             />
           ))}
         </ul>
@@ -92,7 +103,7 @@ function Presence({ event }: { event: CommunityEvent }) {
             <ListTitle>Fora da lista</ListTitle>
             <ul className="divide-y divide-border/70">
               {addable.map((person) => (
-                <li key={person.personId} className="flex items-center gap-2 px-5 py-3">
+                <li key={person.personId} className="flex items-center gap-2 px-5 py-1.5">
                   <PersonRow
                     person={person}
                     large
@@ -119,17 +130,21 @@ function Presence({ event }: { event: CommunityEvent }) {
           </Disclosure>
         )}
       </div>
+      {line && open.view === "payment" && <PaymentSheet {...line} onClose={close} />}
+      {line && open.view === "note" && <NoteSheet {...line} onClose={close} />}
       <Confirm
-        open={removing !== null}
-        title={`Retirar ${removing?.name ?? ""} da lista?`}
-        body="A presença é cancelada, junto com os convidados dessa pessoa. A mudança fica registrada com o seu nome."
+        open={open?.view === "remove"}
+        title={`Retirar ${open?.person.name ?? ""} da lista?`}
+        body={`A presença é cancelada, junto com os convidados dessa pessoa${
+          marking.payment && received ? ` e a anotação de que pagou ${formatMoney(received)}` : ""
+        }. A mudança fica registrada com o seu nome.`}
         action="Retirar"
         danger
-        onCancel={() => setRemoving(null)}
+        onCancel={close}
         onConfirm={() => {
-          presenceActions.remove(event.id, removing!);
-          setRemoving(null);
-          notify(`${removing!.name} saiu da lista`);
+          presenceActions.remove(event.id, open!.person);
+          close();
+          notify(`${open!.person.name} saiu da lista`);
         }}
       />
     </InnerPage>
@@ -166,25 +181,27 @@ function Summary({
   calls,
 }: {
   event: CommunityEvent;
-  marking: { attendance: boolean; payment: boolean };
+  marking: Marking;
   /** Attendance will be marked in this event. */
   calls: boolean;
 }) {
   const money = paymentTotals(event);
+  const voluntary = isVoluntary(event);
   const total = headcount(event);
   return (
     <div className="border-b border-border/70 px-5 py-4 typing:hidden">
-      <dl className="flex flex-wrap gap-x-6 gap-y-2">
+      <dl className="flex flex-wrap gap-x-4 gap-y-2">
         <Figure
           label="Confirmados"
           value={event.capacity != null ? `${total}/${event.capacity}` : `${total}`}
         />
         {marking.attendance && <Figure label="Vieram" value={`${attendedCount(event)}`} />}
-        {marking.payment && (
-          <Figure
-            label="Recebido"
-            value={`${formatMoney(money.received)} de ${formatMoney(money.expected)}`}
-          />
+        {marking.payment && voluntary && (
+          <Figure label="Contribuíram" value={`${money.contributors}`} />
+        )}
+        {marking.payment && <Figure label="Recebido" value={formatMoney(money.received)} />}
+        {marking.payment && !voluntary && (
+          <Figure label="Falta receber" value={formatMoney(money.missing)} />
         )}
       </dl>
       {event.capacity != null && total > event.capacity && (

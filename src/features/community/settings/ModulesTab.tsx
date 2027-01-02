@@ -11,7 +11,7 @@ const texts: Record<ModuleKey, { title: string; help: string }> = {
   guests: { title: "Convidados", help: "Quem confirma pode levar alguém de fora." },
   payments: {
     title: "Controle de pagamento",
-    help: "Marca quem já pagou. O app não recebe dinheiro.",
+    help: "Marca quem já pagou ou contribuiu. O app não recebe dinheiro.",
   },
   newcomers: {
     title: "Separar quem está chegando",

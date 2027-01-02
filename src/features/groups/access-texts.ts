@@ -36,8 +36,8 @@ const accessTexts = (
   },
   manage_payments: {
     short: "pagamentos",
-    verb: `marcar quem já pagou em qualquer ${w.one} com valor`,
-    help: "Vê o total previsto e o recebido.",
+    verb: `anotar pagamentos e contribuições em qualquer ${w.one}`,
+    help: "Vê quanto foi recebido e quanto falta.",
   },
   manage_templates: {
     short: "modelos",

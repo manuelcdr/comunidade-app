@@ -49,7 +49,7 @@ export function exampleEvents(now: Date, people: Person[]): CommunityEvent[] {
       audience: [COMMUNITY],
       contribution: { kind: "voluntario" },
       symbol: { kind: "icon", name: "coffee" },
-      controls: controls({ attendance: true, guests: true }),
+      controls: controls({ attendance: true, payment: true, guests: true }),
       confirmations: [
         ...come(["cida", "lucia", "mariana", "paulo", "joana", "davi"]),
         {
@@ -155,19 +155,25 @@ export function exampleEvents(now: Date, people: Person[]): CommunityEvent[] {
       symbol: { kind: "icon", name: "fork-knife" },
       controls: controls({ attendance: true, payment: true, guests: true, guestLimit: 4 }),
       confirmations: [
-        { personId: "lucia", tierId: "adulto", paid: true, guests: [] },
+        { personId: "lucia", tierId: "adulto", payment: { amount: 40 }, guests: [] },
         {
           personId: "sergio",
           tierId: "adulto",
-          paid: true,
+          payment: { amount: 55 },
           guests: [
-            { id: "g-almoco-1", name: "Marta", tierId: "convidado", paid: true },
+            { id: "g-almoco-1", name: "Marta", tierId: "convidado" },
             { id: "g-almoco-2", name: "Theo", tierId: "crianca" },
           ],
         },
-        { personId: "bia", tierId: "adulto", guests: [] },
-        { personId: "rosa", tierId: "adulto", paid: true, guests: [] },
-        { personId: "aline", tierId: "adulto", guests: [] },
+        { personId: "bia", tierId: "adulto", note: "Chega depois das 13h", guests: [] },
+        { personId: "rosa", tierId: "adulto", payment: { amount: 25 }, guests: [] },
+        {
+          personId: "aline",
+          tierId: "adulto",
+          payment: { amount: 15, waived: 10 },
+          note: "Vai ajudar na cozinha",
+          guests: [],
+        },
       ],
       guidance: ["Cada família leva seu refrigerante ou suco; a comida fica por conta da equipe."],
       contacts: [contact(people, "cida")],

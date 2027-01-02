@@ -1,6 +1,7 @@
 import { dayOf } from "@/domain/dates";
 import { newId } from "@/domain/ids";
 import { memberTiersOf } from "@/domain/money";
+import { paymentTrace } from "@/domain/payments";
 import {
   COMMUNITY,
   type CommunityEvent,
@@ -8,6 +9,7 @@ import {
   type EventControls,
   type GroupId,
   type Guest,
+  type LineAdjustment,
   type PresenceLog,
 } from "@/domain/types";
 
@@ -140,17 +142,12 @@ export function undoWithdraw(e: CommunityEvent, before: CommunityEvent, person: 
   };
 }
 
-export interface LineChange {
-  attended?: boolean | undefined;
-  paid?: boolean | undefined;
-}
-
-/** Marks a person (or one of their guests) as present/absent or paid/pending. */
+/** Marks a person (or one of their guests) as present or absent. */
 export function markLine(
   e: CommunityEvent,
   person: string,
   guestId: string | null,
-  change: LineChange,
+  attended: boolean,
 ): CommunityEvent {
   const current = confirmationOf(e, person);
   if (!current) return e;
@@ -159,10 +156,38 @@ export function markLine(
     guestId
       ? {
           ...current,
-          guests: current.guests.map((g) => (g.id === guestId ? { ...g, ...change } : g)),
+          guests: current.guests.map((g) => (g.id === guestId ? { ...g, attended } : g)),
         }
-      : { ...current, ...change },
+      : { ...current, attended },
   );
+}
+
+/** Payment and note of a person. After the day of the event, a change of payment leaves a trace. */
+export function adjustLine(
+  e: CommunityEvent,
+  line: { person: string; name: string },
+  change: LineAdjustment,
+  by: string,
+  now: Date,
+): CommunityEvent {
+  const current = confirmationOf(e, line.person);
+  if (!current) return e;
+  const next = replace(e, {
+    ...current,
+    ...change,
+    ...(change.note !== undefined && { note: change.note.trim() || undefined }),
+  });
+  const samePayment =
+    !("payment" in change) ||
+    (Boolean(change.payment) === Boolean(current.payment) &&
+      change.payment?.amount === current.payment?.amount &&
+      change.payment?.waived === current.payment?.waived);
+  return samePayment || !isPast(e, now)
+    ? next
+    : {
+        ...next,
+        log: [...next.log, entry(by, now, paymentTrace(e, change.payment, line.name))],
+      };
 }
 
 /** Someone with access includes a person, even when full, closed or already started. */
@@ -208,16 +233,13 @@ export function removePerson(
 export function markPresence(
   e: CommunityEvent,
   line: { person: string; guestId?: string | undefined; name: string },
-  change: LineChange,
+  attended: boolean,
   by: string,
   now: Date,
 ): CommunityEvent {
-  const next = markLine(e, line.person, line.guestId ?? null, change);
+  const next = markLine(e, line.person, line.guestId ?? null, attended);
   if (!isPast(e, now)) return next;
-  const text =
-    "attended" in change
-      ? `marcou que ${line.name} ${change.attended ? "veio" : "não veio"}`
-      : `marcou ${line.name} como ${change.paid ? "pago" : "a pagar"}`;
+  const text = `marcou que ${line.name} ${attended ? "veio" : "não veio"}`;
   return { ...next, log: [...next.log, entry(by, now, text)] };
 }
 

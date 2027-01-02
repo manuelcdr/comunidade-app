@@ -1,5 +1,5 @@
 import { newId } from "@/domain/ids";
-import { parseMoney } from "@/domain/money";
+import { moneyText, parseMoney } from "@/domain/money";
 import type { PriceTier } from "@/domain/types";
 
 /** Tier while it is being typed: the amount stays as text until saving. */
@@ -12,7 +12,7 @@ export interface TierDraft {
 export const toDraft = (t: PriceTier): TierDraft => ({
   id: t.id,
   label: t.label,
-  amount: String(t.amount).replace(".", ","),
+  amount: moneyText(t.amount),
 });
 
 export const newTier = (label = ""): TierDraft => ({ id: newId("faixa"), label, amount: "" });

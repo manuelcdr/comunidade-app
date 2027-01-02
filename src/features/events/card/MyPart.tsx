@@ -1,5 +1,6 @@
 import { UserPlus } from "lucide-react";
 import { amountDue, formatMoney, tierOf, tiersOf } from "@/domain/money";
+import { paymentText } from "@/domain/payments";
 import { countText } from "@/domain/text";
 import type { CommunityEvent, Confirmation } from "@/domain/types";
 import { Button } from "@/components/ui/button";
@@ -32,21 +33,18 @@ export function MyPart({
         Você pode levar até {countText(guestLimit, "convidado", "convidados")}
       </p>
     );
-  if (!mine || (!tiers.length && !guestLimit && !mine.guests.length)) return null;
+  if (!mine || (!tiers.length && !guestLimit && !mine.guests.length && !(payment && mine.payment)))
+    return null;
 
   const people = [
     tiers.length > 1 && tierOf(event, mine.tierId)?.label,
     mine.guests.length > 0 && countText(mine.guests.length, "convidado", "convidados"),
   ].filter(Boolean);
-  const due = amountDue(event, mine);
-  const settled = mine.paid && mine.guests.every((g) => g.paid);
-  const money = tiers.length
-    ? payment
-      ? settled
-        ? `${formatMoney(due)} pago`
-        : `${formatMoney(due)} a pagar`
-      : formatMoney(due)
-    : "";
+  const money = payment
+    ? paymentText(event, mine)
+    : tiers.length
+      ? formatMoney(amountDue(event, mine))
+      : "";
   const text = [people.join(" + "), money].filter(Boolean).join(" · ");
   const canAdjust = editable && (tiers.length > 1 || guestLimit > 0 || mine.guests.length > 0);
 
