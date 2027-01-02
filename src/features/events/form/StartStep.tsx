@@ -14,7 +14,7 @@ export function StartStep({
 }) {
   const { groups, templates } = useApp();
   return (
-    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-6" data-vaul-no-drag>
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-6">
       <p className="text-base font-semibold text-muted-foreground">Como deseja começar?</p>
       <button
         type="button"

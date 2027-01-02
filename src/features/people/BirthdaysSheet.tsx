@@ -1,49 +1,49 @@
-import { Cake } from "lucide-react";
-import { birthdaysAround, birthdayWhen, type BirthdayEntry } from "@/domain/birthdays";
-import { ContentSheet } from "@/components/ContentSheet";
-import { PersonRow } from "@/features/people/PersonRow";
+import { useNavigate } from "@tanstack/react-router";
+import { birthdaysAround, birthdayWhen } from "@/domain/birthdays";
+import { Button } from "@/components/ui/button";
+import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { BirthdayList } from "@/features/people/BirthdayList";
+import { PlaceSheet } from "@/features/shell/PlaceSheet";
 import { useApp } from "@/store/hooks";
 
-/** Only day and month, and only of whoever allows it. */
-export function BirthdaysSheet({ onClose }: { onClose: () => void }) {
+/** Who has a birthday today and this week. Dragging it up shows the whole year. */
+export function BirthdaysSheet({ open }: { open: boolean }) {
   const { people, now } = useApp();
-  const list = birthdaysAround(people, now);
-  const sections: [string, BirthdayEntry[]][] = [
-    ["Hoje", list.filter((b) => b.offset === 0)],
-    ["Próximos", list.filter((b) => b.offset > 0)],
-    ["Últimos dias", list.filter((b) => b.offset < 0).reverse()],
-  ];
+  const navigate = useNavigate();
+  const near = birthdaysAround(people, now, 0, 364);
+  const week = near.filter((b) => b.offset <= 7);
+  const next = week.length ? undefined : near[0];
+  const grow = () =>
+    void navigate({ to: "/comunidade/aniversariantes/todos", state: { grewFrom: "place" } });
   return (
-    <ContentSheet
-      title="Aniversariantes"
-      description="Toque em alguém para mandar os parabéns."
-      className="space-y-5"
-      onClose={onClose}
-    >
-      {list.length === 0 && (
-        <div className="flex flex-col items-center gap-2 py-8 text-center text-muted-foreground">
-          <Cake aria-hidden className="h-8 w-8" />
-          <p className="text-sm">Nenhum aniversário nos próximos dois meses.</p>
-        </div>
+    <PlaceSheet open={open} onGrow={grow} className="space-y-4">
+      <div className="pr-12">
+        <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
+          Aniversariantes
+        </DrawerTitle>
+        <DrawerDescription className="sr-only">De hoje e desta semana</DrawerDescription>
+      </div>
+      <BirthdayList title="Hoje" entries={week.filter((b) => b.offset === 0)} />
+      <BirthdayList title="Próximos 7 dias" entries={week.filter((b) => b.offset > 0)} />
+      {!week.length && (
+        <p className="text-sm text-muted-foreground">Ninguém faz aniversário nesta semana.</p>
       )}
-      {sections.map(
-        ([title, entries]) =>
-          entries.length > 0 && (
-            <section key={title}>
-              <h3 className="text-sm font-bold">{title}</h3>
-              <div className="-mx-2 mt-1">
-                {entries.map(({ person, offset, label }) => (
-                  <PersonRow
-                    key={person.personId}
-                    person={person}
-                    large
-                    detail={offset ? `${label} · ${birthdayWhen(offset).toLowerCase()}` : label}
-                  />
-                ))}
-              </div>
-            </section>
-          ),
+      {next && (
+        <BirthdayList
+          title={`O próximo é ${birthdayWhen(next.offset).toLowerCase()}`}
+          entries={[next]}
+        />
       )}
-    </ContentSheet>
+      {near.length > 0 && (
+        <Button
+          type="button"
+          variant="secondary"
+          className="h-11 w-full rounded-xl font-bold"
+          onClick={grow}
+        >
+          Ver o ano todo
+        </Button>
+      )}
+    </PlaceSheet>
   );
 }

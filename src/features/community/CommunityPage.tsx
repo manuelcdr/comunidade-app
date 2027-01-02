@@ -15,21 +15,18 @@ import { Button } from "@/components/ui/button";
 import { LinksSheet } from "@/features/community/LinksSheet";
 import { ShortcutTile } from "@/features/community/ShortcutTile";
 import { ViewingAs } from "@/features/demo/ViewingAs";
-import { EntrySheet } from "@/features/entry/team/EntrySheet";
+import { entryPaths } from "@/features/entry/entry-paths";
 import { GroupCard } from "@/features/groups/GroupCard";
-import { BirthdaysSheet } from "@/features/people/BirthdaysSheet";
 import { useApp, useRules } from "@/store/hooks";
 import { ui, useUi, type GroupFilter } from "@/store/ui-store";
-
-type Open = "birthdays" | "links" | null;
 
 /** Second main page: groups, birthdays, links and what the administration does. */
 export function CommunityPage() {
   const app = useApp();
   const { groups, people, settings, now, ready } = app;
-  const { entry, groupQuery: query, groupFilter: chosen } = useUi();
+  const { groupQuery: query, groupFilter: chosen } = useUi();
   const ctx = useRules();
-  const [open, setOpen] = useState<Open>(null);
+  const [links, setLinks] = useState(false);
 
   const managesGroups = ctx.mine.has("manage_groups");
   const known = findGroups(groups, query).filter((g) => permissionsFor(ctx, g.id).canSee);
@@ -49,22 +46,21 @@ export function CommunityPage() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-36 pt-4">
-      <h1 className="font-display text-2xl font-semibold leading-tight">Comunidade</h1>
+      {/* The menu already says where the person is. */}
+      <h1 className="sr-only">Comunidade</h1>
       {!ready ? (
         <LoadingCards
           label="Carregando a comunidade"
           count={4}
-          className="mt-4 space-y-3"
+          className="space-y-3"
           cardClassName="h-[4.5rem]"
         />
       ) : (
         <>
-          <div className="mt-4">
-            <GroupCard
-              group={groups[COMMUNITY]!}
-              count={permissionsFor(ctx, COMMUNITY).viewParticipants ? count(COMMUNITY) : undefined}
-            />
-          </div>
+          <GroupCard
+            group={groups[COMMUNITY]!}
+            count={permissionsFor(ctx, COMMUNITY).viewParticipants ? count(COMMUNITY) : undefined}
+          />
           {(showBirthdays || showLinks) && (
             <div
               className={`mt-3 grid gap-3 ${showBirthdays && showLinks ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"}`}
@@ -78,7 +74,7 @@ export function CommunityPage() {
                       ? `${birthdayWhen(nextBirthday.offset)}: ${callName(nextBirthday.person)}`
                       : "Ninguém nos próximos dias"
                   }
-                  onOpen={() => setOpen("birthdays")}
+                  link={{ to: "/comunidade/aniversariantes", state: { over: true } }}
                 />
               )}
               {showLinks && (
@@ -86,7 +82,7 @@ export function CommunityPage() {
                   icon={Link2}
                   title="Links úteis"
                   detail={settings.links.map((l) => l.title).join(", ")}
-                  onOpen={() => setOpen("links")}
+                  onOpen={() => setLinks(true)}
                 />
               )}
             </div>
@@ -110,7 +106,7 @@ export function CommunityPage() {
                         ? `${countText(waiting, "pedido espera", "pedidos esperam")} você`
                         : "Nada esperando você"
                     }
-                    onOpen={() => ui.set({ entry: kind })}
+                    link={{ to: "/comunidade/$entrada", params: { entrada: entryPaths[kind] } }}
                   />
                 );
               })}
@@ -183,9 +179,7 @@ export function CommunityPage() {
         </>
       )}
 
-      {ready && entry && <EntrySheet kind={entry} onClose={() => ui.set({ entry: null })} />}
-      {open === "birthdays" && <BirthdaysSheet onClose={() => setOpen(null)} />}
-      {open === "links" && <LinksSheet onClose={() => setOpen(null)} />}
+      {links && <LinksSheet onClose={() => setLinks(false)} />}
     </main>
   );
 }

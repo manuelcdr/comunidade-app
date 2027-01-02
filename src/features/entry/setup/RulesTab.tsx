@@ -6,7 +6,7 @@ import { Stepper } from "@/components/Stepper";
 import { SwitchRow } from "@/components/SwitchRow";
 import { TermField } from "@/components/TermField";
 import { Input } from "@/components/ui/input";
-import type { SetupTabProps } from "@/features/entry/setup/EntrySetupSheet";
+import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
 import { useWords } from "@/store/hooks";
 
 const keepOptions = [

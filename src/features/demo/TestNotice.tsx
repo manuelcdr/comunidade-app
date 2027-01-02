@@ -3,9 +3,9 @@ import { Eye, FlaskConical } from "lucide-react";
 import { findPerson } from "@/domain/people";
 import type { EntryKind } from "@/domain/types";
 import { Button } from "@/components/ui/button";
+import { entryPaths } from "@/features/entry/entry-paths";
 import { demoActions } from "@/store/actions/demo";
 import { useApp } from "@/store/hooks";
-import { ui } from "@/store/ui-store";
 
 /** While there is no database, nothing sent here reaches anyone. */
 export function TestNotice() {
@@ -29,11 +29,9 @@ export function SeeAsTeam({ kind, leaderId }: { kind: EntryKind; leaderId?: stri
       className="h-auto min-h-12 w-full whitespace-normal rounded-xl border border-dashed border-foreground/25 font-bold text-muted-foreground"
     >
       <Link
-        to="/comunidade"
-        onClick={() => {
-          demoActions.viewAs(id);
-          ui.set({ entry: kind });
-        }}
+        to="/comunidade/$entrada"
+        params={{ entrada: entryPaths[kind] }}
+        onClick={() => demoActions.viewAs(id)}
       >
         <Eye aria-hidden className="h-4 w-4" />
         Teste: ver como o pedido chega para {findPerson(people, id)?.name}

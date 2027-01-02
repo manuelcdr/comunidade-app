@@ -1,13 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { CalendarHeart, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { pagePath } from "@/lib/page-path";
+import { basePage } from "@/lib/page-path";
 import { cn } from "@/lib/utils";
 import { useWords } from "@/store/hooks";
 
 /** The two main pages, always within reach of the thumb. */
 export function BottomNav() {
-  const pathname = useRouterState({ select: (state) => pagePath(state.location.pathname) });
+  const pathname = useRouterState({ select: (state) => basePage(state.location.pathname) });
   const items = [
     { id: "encontros", to: "/", label: useWords().Many, icon: CalendarHeart },
     { id: "comunidade", to: "/comunidade", label: "Comunidade", icon: Users },

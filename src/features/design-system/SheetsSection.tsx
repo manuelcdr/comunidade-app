@@ -6,7 +6,7 @@ import { EventFormSheet } from "@/features/events/form/EventFormSheet";
 import { useApp } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
-/** What is a place is a page; what is quick is a sheet. */
+/** The summary of a place is a sheet; what asks for room is a page. */
 export function SheetsSection() {
   const { people } = useApp();
   const [formOpen, setFormOpen] = useState(false);
@@ -15,13 +15,13 @@ export function SheetsSection() {
       <Section
         id="paginas"
         title="Páginas e gavetas"
-        intro="O que é um lugar vira página. O que é rápido abre em uma gaveta, e nunca uma gaveta em cima de outra."
+        intro="O resumo abre em uma gaveta. O que pede espaço ocupa a tela toda. Nunca uma gaveta em cima de outra."
       >
         <Spec
-          name="Página interna"
-          code="InnerPage"
-          use="Um grupo, a lista de pessoas, as configurações."
-          rule="Seta de voltar no alto, endereço próprio e, se houver, a ação principal fixa na base."
+          name="Gaveta que cresce"
+          code="PlaceSheet"
+          use="Um grupo, Toda a comunidade, aniversariantes."
+          rule="Largura total no celular. Fecha no X ou arrastando. Gerenciar ou ver mais a faz crescer até ocupar a tela, e voltar a encolhe de novo."
         >
           <Button
             asChild
@@ -32,15 +32,29 @@ export function SheetsSection() {
           </Button>
         </Spec>
         <Spec
+          name="Página interna"
+          code="InnerPage"
+          use="A lista de pessoas, Acolhida, Cadastro."
+          rule="Seta de voltar no alto, endereço próprio e, se houver, a ação principal fixa na base."
+        >
+          <Button
+            asChild
+            variant="ghost"
+            className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+          >
+            <Link to="/comunidade/aniversariantes/todos">Abrir exemplo</Link>
+          </Button>
+        </Spec>
+        <Spec
           name="Página de preencher"
           code="FormPage"
-          use="Criar grupo, configurar a comunidade."
+          use="Criar grupo, editar cadastro, configurar."
           rule="Um salvar só, sempre à vista. Voltar com algo sem salvar pergunta antes."
         />
         <Spec
           name="Gaveta curta"
           code="ContentSheet"
-          use="Perfil de pessoa e conteúdos breves."
+          use="Links úteis e conteúdos breves."
           rule="Altura automática pelo conteúdo."
         >
           <Button

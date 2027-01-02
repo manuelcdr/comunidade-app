@@ -4,35 +4,47 @@ import { isGeneralAdmin } from "@/domain/access";
 import { dayOf } from "@/domain/dates";
 import { newId } from "@/domain/ids";
 import { findPerson, hasWhatsapp } from "@/domain/people";
+import { canEditPerson } from "@/domain/permissions";
 import { readRegistration } from "@/domain/registration";
 import { capitalize } from "@/domain/text";
 import { COMMUNITY, type Person } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
-import { FormSheet } from "@/components/FormSheet";
 import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneField } from "@/features/people/PhoneField";
 import { PhotoField } from "@/features/people/PhotoField";
 import { SharingFields } from "@/features/people/SharingFields";
+import { FormPage } from "@/features/shell/FormPage";
+import { PageGate } from "@/features/shell/InnerPage";
+import { useGoBack } from "@/features/shell/use-go-back";
 import { peopleActions } from "@/store/actions/people";
 import { useApp, useNewcomerWords, useRules } from "@/store/hooks";
 
-/** Registration: the same form for "Meu perfil", for editing someone and for a new person. */
-export function PersonFormSheet({
-  personId,
-  onClose,
-}: {
-  /** Undefined to register someone new. */
-  personId?: string | undefined;
-  onClose: () => void;
-}) {
+/** Registration: the same form for the own data, for editing someone and for a new person. */
+export function PersonFormPage({ id }: { /** Undefined to register someone new. */ id?: string }) {
+  const { people, viewer, groups } = useApp();
+  const ctx = useRules();
+  const manages = ctx.mine.has("manage_people");
+  const existing = findPerson(people, id);
+  const allowed = id
+    ? Boolean(existing) && (id === viewer || canEditPerson(groups, viewer, id, ctx.everyone))
+    : manages;
+  const parent = manages ? "/comunidade/pessoas" : "/comunidade";
+  return (
+    <PageGate parent={parent} title={id ? "Cadastro" : "Cadastrar pessoa"} allowed={allowed}>
+      <PersonForm existing={existing} parent={parent} />
+    </PageGate>
+  );
+}
+
+function PersonForm({ existing, parent }: { existing: Person | undefined; parent: string }) {
+  const goBack = useGoBack(parent);
   const { people, viewer, groups, settings, now } = useApp();
   const ctx = useRules();
   const newcomer = useNewcomerWords();
-  const existing = findPerson(people, personId);
-  const self = personId === viewer;
+  const self = existing?.personId === viewer;
   const manages = ctx.mine.has("manage_people");
   const [initial] = useState<Person>(
     () =>
@@ -61,7 +73,7 @@ export function PersonFormSheet({
     if ("error" in result) return setError(result.error);
     peopleActions.save(result.person);
     toast(existing ? "Dados salvos" : `${result.person.name} entrou na comunidade`);
-    onClose();
+    goBack({ saved: true });
   };
 
   const lastAdmin =
@@ -69,7 +81,8 @@ export function PersonFormSheet({
 
   return (
     <>
-      <FormSheet
+      <FormPage
+        parent={parent}
         title={
           completing
             ? "Complete seu cadastro"
@@ -86,8 +99,6 @@ export function PersonFormSheet({
         fresh={!existing || completing}
         submitLabel={existing ? "Salvar" : "Cadastrar"}
         error={error}
-        blockClose={stopping}
-        onClose={onClose}
         onSubmit={submit}
       >
         <PhotoField
@@ -182,7 +193,7 @@ export function PersonFormSheet({
             )}
           </div>
         )}
-      </FormSheet>
+      </FormPage>
       <Confirm
         open={stopping}
         title={`Desativar ${existing?.name ?? ""}?`}
@@ -194,7 +205,7 @@ export function PersonFormSheet({
           peopleActions.deactivate(d.personId);
           toast("Cadastro desativado");
           setStopping(false);
-          onClose();
+          goBack({ saved: true });
         }}
       />
     </>

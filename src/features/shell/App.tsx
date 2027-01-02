@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useBlocker, useRouterState } from "@tanstack/react-router";
+import { Outlet, useBlocker, useHydrated, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { PersonaSheet } from "@/features/demo/PersonaSheet";
@@ -9,7 +9,7 @@ import { PersonProfileSheet } from "@/features/people/PersonProfileSheet";
 import { AppHeader } from "@/features/shell/AppHeader";
 import { BottomNav } from "@/features/shell/BottomNav";
 import { overlays } from "@/lib/overlays";
-import { isMainPage, pagePath } from "@/lib/page-path";
+import { isMainPage, pagePath, sheetOf } from "@/lib/page-path";
 import { applyTheme } from "@/lib/theme";
 import { watchTyping } from "@/lib/typing";
 import { startStore } from "@/store/actions/start";
@@ -19,7 +19,11 @@ import { useUi } from "@/store/ui-store";
 /** What surrounds every page: header, menu, and the sheets that open from anywhere. */
 export function App() {
   const pathname = useRouterState({ select: (state) => pagePath(state.location.pathname) });
-  const isAppPage = isMainPage(pathname);
+  // The sheet that grew into this page waits behind it.
+  const grewFrom = useRouterState({ select: (state) => state.location.state.grewFrom });
+  // The address of a group is only known in the browser: see "spa" in vite.config.ts.
+  const hydrated = useHydrated();
+  const isAppPage = isMainPage(pathname) || (hydrated && sheetOf(pathname) !== null);
   const { ready, settings } = useApp();
   const { themePreview } = useUi();
   const theme = themePreview ?? settings.theme;
@@ -51,8 +55,8 @@ export function App() {
       </div>
       <Outlet />
       {isAppPage && <BottomNav />}
-      <MyProfileSheet />
-      <PersonProfileSheet />
+      {grewFrom !== "profile" && <MyProfileSheet />}
+      {grewFrom !== "person" && <PersonProfileSheet />}
       <PersonaSheet />
       {/* Below the top of the page, so it never covers the arrow to go back. */}
       <Toaster position="top-center" offset={{ top: 76 }} mobileOffset={{ top: 76 }} />

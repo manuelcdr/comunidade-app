@@ -4,12 +4,11 @@ import { DAY_MS, dayOf, fromSpParts, spParts } from "@/domain/dates";
 import { isWaiting, talkPeople } from "@/domain/entry";
 import { newId } from "@/domain/ids";
 import { nameOf } from "@/domain/people";
-import { welcomeTeam } from "@/domain/permissions";
+import { inEntryTeam, welcomeTeam } from "@/domain/permissions";
 import { countText } from "@/domain/text";
 import type { Talk } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
-import { FormSheet } from "@/components/FormSheet";
 import { Stepper } from "@/components/Stepper";
 import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
@@ -21,11 +20,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FormPage } from "@/features/shell/FormPage";
+import { PageGate } from "@/features/shell/InnerPage";
+import { useGoBack } from "@/features/shell/use-go-back";
 import { talkActions } from "@/store/actions/entry";
 import { useApp, useRules, useTalkWords } from "@/store/hooks";
 
-/** One time to receive people: when, who leads and how many fit. */
-export function TalkFormSheet({ talk, onClose }: { talk?: Talk | undefined; onClose: () => void }) {
+const parent = "/comunidade/acolhida";
+
+/** One time to receive people: when, who leads and how many fit. Without `id`, a new one. */
+export function TalkPage({ id }: { id?: string | undefined }) {
+  const { talks, entrySetup } = useApp();
+  const t = useTalkWords();
+  const talk = talks.find((x) => x.id === id);
+  const allowed =
+    inEntryTeam(useRules(), "welcome") && entrySetup.welcome.talk && Boolean(talk || !id);
+  return (
+    <PageGate parent={parent} title={t.One} allowed={allowed}>
+      <TalkForm talk={talk} />
+    </PageGate>
+  );
+}
+
+function TalkForm({ talk: given }: { talk: Talk | undefined }) {
+  const goBack = useGoBack(parent);
+  // Canceling it takes it from the list before the page closes.
+  const [talk] = useState(given);
   const { talks, requests, people, viewer, now } = useApp();
   const ctx = useRules();
   const t = useTalkWords();
@@ -58,20 +78,19 @@ export function TalkFormSheet({ talk, onClose }: { talk?: Talk | undefined; onCl
   const moved = Boolean(talk && waiting.length && d.date.getTime() !== talk.date.getTime());
   return (
     <>
-      <FormSheet
+      <FormPage
+        parent={parent}
         title={talk ? `Editar ${t.one}` : `${t.O === "A" ? "Nova" : "Novo"} ${t.one}`}
         dirty={JSON.stringify(d) !== JSON.stringify(initial)}
         fresh={!talk}
         submitLabel={talk ? "Salvar" : "Criar"}
         error={error}
-        blockClose={removing}
-        onClose={onClose}
         onSubmit={() => {
           if (!talk && d.date <= now) return setError("Escolha uma data que ainda não passou.");
           if (!team.includes(d.leaderId)) return setError("Escolha quem conduz.");
           talkActions.save({ ...d, place: d.place.trim() });
           toast(talk ? "Alterações salvas" : `${t.One} criad${t.o}`);
-          onClose();
+          goBack({ saved: true });
         }}
       >
         <div className="grid grid-cols-2 gap-3">
@@ -157,7 +176,7 @@ export function TalkFormSheet({ talk, onClose }: { talk?: Talk | undefined; onCl
             Cancelar {t.one}
           </Button>
         )}
-      </FormSheet>
+      </FormPage>
       <Confirm
         open={removing}
         title={`Cancelar ${t.o === "a" ? "esta" : "este"} ${t.one}?`}
@@ -173,7 +192,6 @@ export function TalkFormSheet({ talk, onClose }: { talk?: Talk | undefined; onCl
           if (talk) talkActions.remove(talk.id);
           toast(`${t.One} cancelad${t.o}`);
           setRemoving(false);
-          onClose();
         }}
       />
     </>

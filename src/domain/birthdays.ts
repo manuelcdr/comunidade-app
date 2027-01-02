@@ -57,3 +57,25 @@ export function birthdayWhen(offset: number) {
   if (offset === -1) return "Ontem";
   return offset > 0 ? `Em ${offset} dias` : `Há ${-offset} dias`;
 }
+
+/** The same order, split by month: "janeiro", "fevereiro"… and, in another year, "março de 2027". */
+export function birthdaysByMonth(entries: BirthdayEntry[], now: Date) {
+  const [y, mo, da] = dayOf(now).split("-").map(Number) as [number, number, number];
+  const months: { key: string; title: string; entries: BirthdayEntry[] }[] = [];
+  for (const entry of entries) {
+    const date = new Date(utc(y, mo, da) + entry.offset * DAY_MS);
+    const key = date.toISOString().slice(0, 7);
+    if (months.at(-1)?.key !== key)
+      months.push({
+        key,
+        title: date.toLocaleDateString("pt-BR", {
+          month: "long",
+          ...(date.getUTCFullYear() !== y && { year: "numeric" }),
+          timeZone: "UTC",
+        }),
+        entries: [],
+      });
+    months.at(-1)!.entries.push(entry);
+  }
+  return months;
+}

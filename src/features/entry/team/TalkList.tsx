@@ -70,10 +70,7 @@ export function TalkList({
   };
 
   return (
-    <div
-      className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 pb-6"
-      data-vaul-no-drag
-    >
+    <div className="flex-1 space-y-3 px-5 pb-8 pt-4">
       {past.length > 0 && (
         <>
           <h2 className="font-display text-lg font-semibold">Aguardando decisão</h2>

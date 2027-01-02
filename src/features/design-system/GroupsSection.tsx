@@ -23,15 +23,15 @@ export function GroupsSection() {
         name="Card de grupo"
         code="GroupCard"
         use="Item da lista: ícone na cor do grupo, nome e “Você participa”. Quem administra vê também quantas pessoas."
-        rule="Sem descrição nem ações; toda a área abre a página do grupo."
+        rule="Sem descrição nem ações; toda a área abre a gaveta do grupo."
       />
       {groups["coral"] && <GroupCard group={groups["coral"]} participates count={6} />}
       {groups["jovens"] && <GroupCard group={groups["jovens"]} />}
       <Spec
         name="Apresentação do grupo"
-        code="GroupPage"
-        use="Página do grupo, que leva a Pessoas e a Gerenciar grupo. Toque nos cards acima."
-        rule="A seta volta uma página; cada formulário salva sozinho e pede confirmação antes de descartar."
+        code="GroupSheet"
+        use="Gaveta do grupo, que leva a Pessoas e a Gerenciar grupo. Toque nos cards acima."
+        rule="Pessoas e Gerenciar fazem a gaveta crescer até ocupar a tela; cada formulário salva sozinho e pede confirmação antes de descartar."
       />
     </Section>
   );

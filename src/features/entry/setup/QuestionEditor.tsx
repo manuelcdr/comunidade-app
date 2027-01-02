@@ -3,6 +3,7 @@ import type { FormStep, Question, QuestionKind } from "@/domain/types";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { SheetFooter } from "@/components/SheetFooter";
 import { SwitchRow } from "@/components/SwitchRow";
+import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,6 +28,7 @@ export function QuestionEditor({
   onChange: (steps: FormStep[]) => void;
   onClose: () => void;
 }) {
+  useCloseOnBack(true, onClose);
   const step = steps.find((s) => s.questions.some((q) => q.id === id));
   const q = step?.questions.find((x) => x.id === id);
   if (!step || !q) return null;
@@ -40,13 +42,13 @@ export function QuestionEditor({
     );
   const choices = q.kind === "one" || q.kind === "many";
   return (
-    <div className="flex min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
-      <div className="flex shrink-0 items-center gap-2 px-3 pb-2 typing:hidden">
+    <div className="flex flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
+      <div className="sticky top-0 z-10 flex min-h-16 items-center gap-2 border-b border-border/70 bg-background px-2 py-2 typing:static">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="h-11 w-11 shrink-0"
+          className="h-11 w-11 shrink-0 rounded-full"
           aria-label="Voltar às perguntas"
           onClick={onClose}
         >
@@ -54,10 +56,7 @@ export function QuestionEditor({
         </Button>
         <p className="font-display text-xl font-semibold leading-tight">Pergunta</p>
       </div>
-      <div
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6 pt-1"
-        data-vaul-no-drag
-      >
+      <div className="flex-1 space-y-5 px-5 pb-8 pt-4">
         <label className={fieldLabel}>
           O que perguntar *
           <Input

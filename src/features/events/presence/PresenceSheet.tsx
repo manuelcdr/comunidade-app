@@ -58,7 +58,7 @@ export function PresenceSheet({ event, onClose }: { event: CommunityEvent; onClo
   return (
     <>
       <Drawer open onOpenChange={(open) => !open && !removing && onClose()} autoFocus={false}>
-        <DrawerContent className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl">
+        <DrawerContent steps={picking} className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl">
           {picking ? (
             <>
               <DrawerTitle className="sr-only">Incluir pessoas</DrawerTitle>
@@ -90,7 +90,7 @@ export function PresenceSheet({ event, onClose }: { event: CommunityEvent; onClo
           ) : (
             <>
               <div className="shrink-0 px-5 pb-3 pt-3 typing:hidden">
-                <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                <p className="truncate pr-12 text-xs font-bold uppercase tracking-wide text-muted-foreground">
                   {event.title}
                 </p>
                 <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
@@ -132,10 +132,7 @@ export function PresenceSheet({ event, onClose }: { event: CommunityEvent; onClo
                 onChange={setSearch}
                 className="mx-5 mb-3"
               />
-              <div
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border"
-                data-vaul-no-drag
-              >
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border">
                 {rows.length === 0 && (
                   <p role="status" className="p-5 text-sm text-muted-foreground">
                     {search ? "Ninguém com esse nome na lista." : "Ninguém confirmou ainda."}

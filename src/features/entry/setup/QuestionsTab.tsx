@@ -5,7 +5,7 @@ import type { FormStep } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { SetupTabProps } from "@/features/entry/setup/EntrySetupSheet";
+import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
 import { questionKinds } from "@/features/entry/setup/question-kinds";
 
 const icon = "h-11 w-10 shrink-0 rounded-full text-muted-foreground";

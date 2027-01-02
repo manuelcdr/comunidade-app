@@ -73,13 +73,14 @@ export function FormSheet({
             would scroll "hidden" content down to it. */}
         <DrawerContent
           className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-clip"
+          steps={Boolean(inner)}
           onEscapeKeyDown={(e) => {
             e.preventDefault();
             requestClose();
           }}
         >
           {inner}
-          <div className={inner ? "sr-only" : "shrink-0 px-5 pb-3 pt-3 typing:hidden"}>
+          <div className={inner ? "sr-only" : "shrink-0 pb-3 pl-5 pr-16 pt-3 typing:hidden"}>
             {eyebrow && (
               <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 {eyebrow}

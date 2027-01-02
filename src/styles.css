@@ -132,11 +132,34 @@
     transform: translateX(calc(var(--slide) * -0.5));
   }
 }
+html {
+  --slide: 0px;
+}
 html:active-view-transition-type(forward) {
   --slide: 2.5rem;
 }
 html:active-view-transition-type(back) {
   --slide: -2.5rem;
+}
+/* A sheet found open when it appears: see Drawer in components/ui/drawer.tsx. */
+[data-settled][data-state="open"] {
+  animation: none !important;
+}
+/* A sheet grows until it is the page, and shrinks back. With the sheet open, the page under it stays. */
+html:active-view-transition-type(grow, shrink) [data-vaul-drawer],
+html:active-view-transition-type(grow, shrink):not(:has([data-vaul-drawer])) [data-page] {
+  view-transition-name: place;
+}
+::view-transition-group(place) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.3, 0.75, 0.15, 1);
+  overflow: clip;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--color-background);
+}
+::view-transition-old(place),
+::view-transition-new(place) {
+  animation-duration: 200ms;
 }
 /* What is under the finger answers even before the page finishes sliding. */
 ::view-transition {

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompararRouteImport } from './routes/comparar'
+import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as JaParticipoRouteImport } from './routes/ja-participo'
@@ -20,10 +21,19 @@ import { Route as ComunidadeAdministracaoRouteImport } from './routes/comunidade
 import { Route as ComunidadeConfigurarRouteImport } from './routes/comunidade.configurar'
 import { Route as ComunidadeGeralRouteImport } from './routes/comunidade.geral'
 import { Route as ComunidadeNovoGrupoRouteImport } from './routes/comunidade.novo-grupo'
-import { Route as ComunidadePessoasRouteImport } from './routes/comunidade.pessoas'
+import { Route as ComunidadeEntradaIndexRouteImport } from './routes/comunidade.$entrada.index'
+import { Route as ComunidadeEntradaConfigurarRouteImport } from './routes/comunidade.$entrada.configurar'
+import { Route as ComunidadeAniversariantesIndexRouteImport } from './routes/comunidade.aniversariantes.index'
+import { Route as ComunidadeAniversariantesTodosRouteImport } from './routes/comunidade.aniversariantes.todos'
+import { Route as ComunidadePessoasIndexRouteImport } from './routes/comunidade.pessoas.index'
+import { Route as ComunidadePessoasNovaRouteImport } from './routes/comunidade.pessoas.nova'
+import { Route as ComunidadeEntradaPedidosPedidoRouteImport } from './routes/comunidade.$entrada.pedidos.$pedido'
+import { Route as ComunidadeAcolhidaConversasConversaRouteImport } from './routes/comunidade.acolhida.conversas.$conversa'
 import { Route as ComunidadeGruposGrupoIndexRouteImport } from './routes/comunidade.grupos.$grupo.index'
 import { Route as ComunidadeGruposGrupoGerenciarRouteImport } from './routes/comunidade.grupos.$grupo.gerenciar'
 import { Route as ComunidadeGruposGrupoPessoasRouteImport } from './routes/comunidade.grupos.$grupo.pessoas'
+import { Route as ComunidadePessoasPessoaIndexRouteImport } from './routes/comunidade.pessoas.$pessoa.index'
+import { Route as ComunidadePessoasPessoaAcessosRouteImport } from './routes/comunidade.pessoas.$pessoa.acessos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
 const CompararRoute = CompararRouteImport.update({
   id: '/comparar',
   path: '/comparar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComunidadeRoute = ComunidadeRouteImport.update({
+  id: '/comunidade',
+  path: '/comunidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignSystemRoute = DesignSystemRouteImport.update({
@@ -56,57 +71,110 @@ const QueroConhecerRoute = QueroConhecerRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComunidadeIndexRoute = ComunidadeIndexRouteImport.update({
-  id: '/comunidade/',
-  path: '/comunidade/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => ComunidadeRoute,
 } as any)
 const ComunidadeAdministracaoRoute = ComunidadeAdministracaoRouteImport.update({
-  id: '/comunidade/administracao',
-  path: '/comunidade/administracao',
-  getParentRoute: () => rootRouteImport,
+  id: '/administracao',
+  path: '/administracao',
+  getParentRoute: () => ComunidadeRoute,
 } as any)
 const ComunidadeConfigurarRoute = ComunidadeConfigurarRouteImport.update({
-  id: '/comunidade/configurar',
-  path: '/comunidade/configurar',
-  getParentRoute: () => rootRouteImport,
+  id: '/configurar',
+  path: '/configurar',
+  getParentRoute: () => ComunidadeRoute,
 } as any)
 const ComunidadeGeralRoute = ComunidadeGeralRouteImport.update({
-  id: '/comunidade/geral',
-  path: '/comunidade/geral',
-  getParentRoute: () => rootRouteImport,
+  id: '/geral',
+  path: '/geral',
+  getParentRoute: () => ComunidadeRoute,
 } as any)
 const ComunidadeNovoGrupoRoute = ComunidadeNovoGrupoRouteImport.update({
-  id: '/comunidade/novo-grupo',
-  path: '/comunidade/novo-grupo',
-  getParentRoute: () => rootRouteImport,
+  id: '/novo-grupo',
+  path: '/novo-grupo',
+  getParentRoute: () => ComunidadeRoute,
 } as any)
-const ComunidadePessoasRoute = ComunidadePessoasRouteImport.update({
-  id: '/comunidade/pessoas',
-  path: '/comunidade/pessoas',
-  getParentRoute: () => rootRouteImport,
+const ComunidadeEntradaIndexRoute = ComunidadeEntradaIndexRouteImport.update({
+  id: '/$entrada/',
+  path: '/$entrada/',
+  getParentRoute: () => ComunidadeRoute,
 } as any)
+const ComunidadeEntradaConfigurarRoute =
+  ComunidadeEntradaConfigurarRouteImport.update({
+    id: '/$entrada/configurar',
+    path: '/$entrada/configurar',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
+const ComunidadeAniversariantesIndexRoute =
+  ComunidadeAniversariantesIndexRouteImport.update({
+    id: '/aniversariantes/',
+    path: '/aniversariantes/',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
+const ComunidadeAniversariantesTodosRoute =
+  ComunidadeAniversariantesTodosRouteImport.update({
+    id: '/aniversariantes/todos',
+    path: '/aniversariantes/todos',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
+const ComunidadePessoasIndexRoute = ComunidadePessoasIndexRouteImport.update({
+  id: '/pessoas/',
+  path: '/pessoas/',
+  getParentRoute: () => ComunidadeRoute,
+} as any)
+const ComunidadePessoasNovaRoute = ComunidadePessoasNovaRouteImport.update({
+  id: '/pessoas/nova',
+  path: '/pessoas/nova',
+  getParentRoute: () => ComunidadeRoute,
+} as any)
+const ComunidadeEntradaPedidosPedidoRoute =
+  ComunidadeEntradaPedidosPedidoRouteImport.update({
+    id: '/$entrada/pedidos/$pedido',
+    path: '/$entrada/pedidos/$pedido',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
+const ComunidadeAcolhidaConversasConversaRoute =
+  ComunidadeAcolhidaConversasConversaRouteImport.update({
+    id: '/acolhida/conversas/$conversa',
+    path: '/acolhida/conversas/$conversa',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
 const ComunidadeGruposGrupoIndexRoute =
   ComunidadeGruposGrupoIndexRouteImport.update({
-    id: '/comunidade/grupos/$grupo/',
-    path: '/comunidade/grupos/$grupo/',
-    getParentRoute: () => rootRouteImport,
+    id: '/grupos/$grupo/',
+    path: '/grupos/$grupo/',
+    getParentRoute: () => ComunidadeRoute,
   } as any)
 const ComunidadeGruposGrupoGerenciarRoute =
   ComunidadeGruposGrupoGerenciarRouteImport.update({
-    id: '/comunidade/grupos/$grupo/gerenciar',
-    path: '/comunidade/grupos/$grupo/gerenciar',
-    getParentRoute: () => rootRouteImport,
+    id: '/grupos/$grupo/gerenciar',
+    path: '/grupos/$grupo/gerenciar',
+    getParentRoute: () => ComunidadeRoute,
   } as any)
 const ComunidadeGruposGrupoPessoasRoute =
   ComunidadeGruposGrupoPessoasRouteImport.update({
-    id: '/comunidade/grupos/$grupo/pessoas',
-    path: '/comunidade/grupos/$grupo/pessoas',
-    getParentRoute: () => rootRouteImport,
+    id: '/grupos/$grupo/pessoas',
+    path: '/grupos/$grupo/pessoas',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
+const ComunidadePessoasPessoaIndexRoute =
+  ComunidadePessoasPessoaIndexRouteImport.update({
+    id: '/pessoas/$pessoa/',
+    path: '/pessoas/$pessoa/',
+    getParentRoute: () => ComunidadeRoute,
+  } as any)
+const ComunidadePessoasPessoaAcessosRoute =
+  ComunidadePessoasPessoaAcessosRouteImport.update({
+    id: '/pessoas/$pessoa/acessos',
+    path: '/pessoas/$pessoa/acessos',
+    getParentRoute: () => ComunidadeRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/comparar': typeof CompararRoute
+  '/comunidade': typeof ComunidadeRouteWithChildren
   '/design-system': typeof DesignSystemRoute
   '/entrar': typeof EntrarRoute
   '/ja-participo': typeof JaParticipoRoute
@@ -115,11 +183,20 @@ export interface FileRoutesByFullPath {
   '/comunidade/configurar': typeof ComunidadeConfigurarRoute
   '/comunidade/geral': typeof ComunidadeGeralRoute
   '/comunidade/novo-grupo': typeof ComunidadeNovoGrupoRoute
-  '/comunidade/pessoas': typeof ComunidadePessoasRoute
   '/comunidade/': typeof ComunidadeIndexRoute
+  '/comunidade/$entrada/configurar': typeof ComunidadeEntradaConfigurarRoute
+  '/comunidade/aniversariantes/todos': typeof ComunidadeAniversariantesTodosRoute
+  '/comunidade/pessoas/nova': typeof ComunidadePessoasNovaRoute
+  '/comunidade/$entrada/': typeof ComunidadeEntradaIndexRoute
+  '/comunidade/aniversariantes/': typeof ComunidadeAniversariantesIndexRoute
+  '/comunidade/pessoas/': typeof ComunidadePessoasIndexRoute
+  '/comunidade/$entrada/pedidos/$pedido': typeof ComunidadeEntradaPedidosPedidoRoute
+  '/comunidade/acolhida/conversas/$conversa': typeof ComunidadeAcolhidaConversasConversaRoute
   '/comunidade/grupos/$grupo/gerenciar': typeof ComunidadeGruposGrupoGerenciarRoute
   '/comunidade/grupos/$grupo/pessoas': typeof ComunidadeGruposGrupoPessoasRoute
+  '/comunidade/pessoas/$pessoa/acessos': typeof ComunidadePessoasPessoaAcessosRoute
   '/comunidade/grupos/$grupo/': typeof ComunidadeGruposGrupoIndexRoute
+  '/comunidade/pessoas/$pessoa/': typeof ComunidadePessoasPessoaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -132,16 +209,26 @@ export interface FileRoutesByTo {
   '/comunidade/configurar': typeof ComunidadeConfigurarRoute
   '/comunidade/geral': typeof ComunidadeGeralRoute
   '/comunidade/novo-grupo': typeof ComunidadeNovoGrupoRoute
-  '/comunidade/pessoas': typeof ComunidadePessoasRoute
   '/comunidade': typeof ComunidadeIndexRoute
+  '/comunidade/$entrada/configurar': typeof ComunidadeEntradaConfigurarRoute
+  '/comunidade/aniversariantes/todos': typeof ComunidadeAniversariantesTodosRoute
+  '/comunidade/pessoas/nova': typeof ComunidadePessoasNovaRoute
+  '/comunidade/$entrada': typeof ComunidadeEntradaIndexRoute
+  '/comunidade/aniversariantes': typeof ComunidadeAniversariantesIndexRoute
+  '/comunidade/pessoas': typeof ComunidadePessoasIndexRoute
+  '/comunidade/$entrada/pedidos/$pedido': typeof ComunidadeEntradaPedidosPedidoRoute
+  '/comunidade/acolhida/conversas/$conversa': typeof ComunidadeAcolhidaConversasConversaRoute
   '/comunidade/grupos/$grupo/gerenciar': typeof ComunidadeGruposGrupoGerenciarRoute
   '/comunidade/grupos/$grupo/pessoas': typeof ComunidadeGruposGrupoPessoasRoute
+  '/comunidade/pessoas/$pessoa/acessos': typeof ComunidadePessoasPessoaAcessosRoute
   '/comunidade/grupos/$grupo': typeof ComunidadeGruposGrupoIndexRoute
+  '/comunidade/pessoas/$pessoa': typeof ComunidadePessoasPessoaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/comparar': typeof CompararRoute
+  '/comunidade': typeof ComunidadeRouteWithChildren
   '/design-system': typeof DesignSystemRoute
   '/entrar': typeof EntrarRoute
   '/ja-participo': typeof JaParticipoRoute
@@ -150,17 +237,27 @@ export interface FileRoutesById {
   '/comunidade/configurar': typeof ComunidadeConfigurarRoute
   '/comunidade/geral': typeof ComunidadeGeralRoute
   '/comunidade/novo-grupo': typeof ComunidadeNovoGrupoRoute
-  '/comunidade/pessoas': typeof ComunidadePessoasRoute
   '/comunidade/': typeof ComunidadeIndexRoute
+  '/comunidade/$entrada/configurar': typeof ComunidadeEntradaConfigurarRoute
+  '/comunidade/aniversariantes/todos': typeof ComunidadeAniversariantesTodosRoute
+  '/comunidade/pessoas/nova': typeof ComunidadePessoasNovaRoute
+  '/comunidade/$entrada/': typeof ComunidadeEntradaIndexRoute
+  '/comunidade/aniversariantes/': typeof ComunidadeAniversariantesIndexRoute
+  '/comunidade/pessoas/': typeof ComunidadePessoasIndexRoute
+  '/comunidade/$entrada/pedidos/$pedido': typeof ComunidadeEntradaPedidosPedidoRoute
+  '/comunidade/acolhida/conversas/$conversa': typeof ComunidadeAcolhidaConversasConversaRoute
   '/comunidade/grupos/$grupo/gerenciar': typeof ComunidadeGruposGrupoGerenciarRoute
   '/comunidade/grupos/$grupo/pessoas': typeof ComunidadeGruposGrupoPessoasRoute
+  '/comunidade/pessoas/$pessoa/acessos': typeof ComunidadePessoasPessoaAcessosRoute
   '/comunidade/grupos/$grupo/': typeof ComunidadeGruposGrupoIndexRoute
+  '/comunidade/pessoas/$pessoa/': typeof ComunidadePessoasPessoaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/comparar'
+    | '/comunidade'
     | '/design-system'
     | '/entrar'
     | '/ja-participo'
@@ -169,11 +266,20 @@ export interface FileRouteTypes {
     | '/comunidade/configurar'
     | '/comunidade/geral'
     | '/comunidade/novo-grupo'
-    | '/comunidade/pessoas'
     | '/comunidade/'
+    | '/comunidade/$entrada/configurar'
+    | '/comunidade/aniversariantes/todos'
+    | '/comunidade/pessoas/nova'
+    | '/comunidade/$entrada/'
+    | '/comunidade/aniversariantes/'
+    | '/comunidade/pessoas/'
+    | '/comunidade/$entrada/pedidos/$pedido'
+    | '/comunidade/acolhida/conversas/$conversa'
     | '/comunidade/grupos/$grupo/gerenciar'
     | '/comunidade/grupos/$grupo/pessoas'
+    | '/comunidade/pessoas/$pessoa/acessos'
     | '/comunidade/grupos/$grupo/'
+    | '/comunidade/pessoas/$pessoa/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,15 +292,25 @@ export interface FileRouteTypes {
     | '/comunidade/configurar'
     | '/comunidade/geral'
     | '/comunidade/novo-grupo'
-    | '/comunidade/pessoas'
     | '/comunidade'
+    | '/comunidade/$entrada/configurar'
+    | '/comunidade/aniversariantes/todos'
+    | '/comunidade/pessoas/nova'
+    | '/comunidade/$entrada'
+    | '/comunidade/aniversariantes'
+    | '/comunidade/pessoas'
+    | '/comunidade/$entrada/pedidos/$pedido'
+    | '/comunidade/acolhida/conversas/$conversa'
     | '/comunidade/grupos/$grupo/gerenciar'
     | '/comunidade/grupos/$grupo/pessoas'
+    | '/comunidade/pessoas/$pessoa/acessos'
     | '/comunidade/grupos/$grupo'
+    | '/comunidade/pessoas/$pessoa'
   id:
     | '__root__'
     | '/'
     | '/comparar'
+    | '/comunidade'
     | '/design-system'
     | '/entrar'
     | '/ja-participo'
@@ -203,29 +319,30 @@ export interface FileRouteTypes {
     | '/comunidade/configurar'
     | '/comunidade/geral'
     | '/comunidade/novo-grupo'
-    | '/comunidade/pessoas'
     | '/comunidade/'
+    | '/comunidade/$entrada/configurar'
+    | '/comunidade/aniversariantes/todos'
+    | '/comunidade/pessoas/nova'
+    | '/comunidade/$entrada/'
+    | '/comunidade/aniversariantes/'
+    | '/comunidade/pessoas/'
+    | '/comunidade/$entrada/pedidos/$pedido'
+    | '/comunidade/acolhida/conversas/$conversa'
     | '/comunidade/grupos/$grupo/gerenciar'
     | '/comunidade/grupos/$grupo/pessoas'
+    | '/comunidade/pessoas/$pessoa/acessos'
     | '/comunidade/grupos/$grupo/'
+    | '/comunidade/pessoas/$pessoa/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompararRoute: typeof CompararRoute
+  ComunidadeRoute: typeof ComunidadeRouteWithChildren
   DesignSystemRoute: typeof DesignSystemRoute
   EntrarRoute: typeof EntrarRoute
   JaParticipoRoute: typeof JaParticipoRoute
   QueroConhecerRoute: typeof QueroConhecerRoute
-  ComunidadeAdministracaoRoute: typeof ComunidadeAdministracaoRoute
-  ComunidadeConfigurarRoute: typeof ComunidadeConfigurarRoute
-  ComunidadeGeralRoute: typeof ComunidadeGeralRoute
-  ComunidadeNovoGrupoRoute: typeof ComunidadeNovoGrupoRoute
-  ComunidadePessoasRoute: typeof ComunidadePessoasRoute
-  ComunidadeIndexRoute: typeof ComunidadeIndexRoute
-  ComunidadeGruposGrupoGerenciarRoute: typeof ComunidadeGruposGrupoGerenciarRoute
-  ComunidadeGruposGrupoPessoasRoute: typeof ComunidadeGruposGrupoPessoasRoute
-  ComunidadeGruposGrupoIndexRoute: typeof ComunidadeGruposGrupoIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -242,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/comparar'
       fullPath: '/comparar'
       preLoaderRoute: typeof CompararRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comunidade': {
+      id: '/comunidade'
+      path: '/comunidade'
+      fullPath: '/comunidade'
+      preLoaderRoute: typeof ComunidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/design-system': {
@@ -274,86 +398,188 @@ declare module '@tanstack/react-router' {
     }
     '/comunidade/': {
       id: '/comunidade/'
-      path: '/comunidade'
+      path: '/'
       fullPath: '/comunidade/'
       preLoaderRoute: typeof ComunidadeIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/administracao': {
       id: '/comunidade/administracao'
-      path: '/comunidade/administracao'
+      path: '/administracao'
       fullPath: '/comunidade/administracao'
       preLoaderRoute: typeof ComunidadeAdministracaoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/configurar': {
       id: '/comunidade/configurar'
-      path: '/comunidade/configurar'
+      path: '/configurar'
       fullPath: '/comunidade/configurar'
       preLoaderRoute: typeof ComunidadeConfigurarRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/geral': {
       id: '/comunidade/geral'
-      path: '/comunidade/geral'
+      path: '/geral'
       fullPath: '/comunidade/geral'
       preLoaderRoute: typeof ComunidadeGeralRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/novo-grupo': {
       id: '/comunidade/novo-grupo'
-      path: '/comunidade/novo-grupo'
+      path: '/novo-grupo'
       fullPath: '/comunidade/novo-grupo'
       preLoaderRoute: typeof ComunidadeNovoGrupoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
-    '/comunidade/pessoas': {
-      id: '/comunidade/pessoas'
-      path: '/comunidade/pessoas'
-      fullPath: '/comunidade/pessoas'
-      preLoaderRoute: typeof ComunidadePessoasRouteImport
-      parentRoute: typeof rootRouteImport
+    '/comunidade/$entrada/': {
+      id: '/comunidade/$entrada/'
+      path: '/$entrada'
+      fullPath: '/comunidade/$entrada/'
+      preLoaderRoute: typeof ComunidadeEntradaIndexRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/$entrada/configurar': {
+      id: '/comunidade/$entrada/configurar'
+      path: '/$entrada/configurar'
+      fullPath: '/comunidade/$entrada/configurar'
+      preLoaderRoute: typeof ComunidadeEntradaConfigurarRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/aniversariantes/': {
+      id: '/comunidade/aniversariantes/'
+      path: '/aniversariantes'
+      fullPath: '/comunidade/aniversariantes/'
+      preLoaderRoute: typeof ComunidadeAniversariantesIndexRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/aniversariantes/todos': {
+      id: '/comunidade/aniversariantes/todos'
+      path: '/aniversariantes/todos'
+      fullPath: '/comunidade/aniversariantes/todos'
+      preLoaderRoute: typeof ComunidadeAniversariantesTodosRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/pessoas/': {
+      id: '/comunidade/pessoas/'
+      path: '/pessoas'
+      fullPath: '/comunidade/pessoas/'
+      preLoaderRoute: typeof ComunidadePessoasIndexRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/pessoas/nova': {
+      id: '/comunidade/pessoas/nova'
+      path: '/pessoas/nova'
+      fullPath: '/comunidade/pessoas/nova'
+      preLoaderRoute: typeof ComunidadePessoasNovaRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/$entrada/pedidos/$pedido': {
+      id: '/comunidade/$entrada/pedidos/$pedido'
+      path: '/$entrada/pedidos/$pedido'
+      fullPath: '/comunidade/$entrada/pedidos/$pedido'
+      preLoaderRoute: typeof ComunidadeEntradaPedidosPedidoRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/acolhida/conversas/$conversa': {
+      id: '/comunidade/acolhida/conversas/$conversa'
+      path: '/acolhida/conversas/$conversa'
+      fullPath: '/comunidade/acolhida/conversas/$conversa'
+      preLoaderRoute: typeof ComunidadeAcolhidaConversasConversaRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/grupos/$grupo/': {
       id: '/comunidade/grupos/$grupo/'
-      path: '/comunidade/grupos/$grupo'
+      path: '/grupos/$grupo'
       fullPath: '/comunidade/grupos/$grupo/'
       preLoaderRoute: typeof ComunidadeGruposGrupoIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/grupos/$grupo/gerenciar': {
       id: '/comunidade/grupos/$grupo/gerenciar'
-      path: '/comunidade/grupos/$grupo/gerenciar'
+      path: '/grupos/$grupo/gerenciar'
       fullPath: '/comunidade/grupos/$grupo/gerenciar'
       preLoaderRoute: typeof ComunidadeGruposGrupoGerenciarRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
     '/comunidade/grupos/$grupo/pessoas': {
       id: '/comunidade/grupos/$grupo/pessoas'
-      path: '/comunidade/grupos/$grupo/pessoas'
+      path: '/grupos/$grupo/pessoas'
       fullPath: '/comunidade/grupos/$grupo/pessoas'
       preLoaderRoute: typeof ComunidadeGruposGrupoPessoasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/pessoas/$pessoa/': {
+      id: '/comunidade/pessoas/$pessoa/'
+      path: '/pessoas/$pessoa'
+      fullPath: '/comunidade/pessoas/$pessoa/'
+      preLoaderRoute: typeof ComunidadePessoasPessoaIndexRouteImport
+      parentRoute: typeof ComunidadeRoute
+    }
+    '/comunidade/pessoas/$pessoa/acessos': {
+      id: '/comunidade/pessoas/$pessoa/acessos'
+      path: '/pessoas/$pessoa/acessos'
+      fullPath: '/comunidade/pessoas/$pessoa/acessos'
+      preLoaderRoute: typeof ComunidadePessoasPessoaAcessosRouteImport
+      parentRoute: typeof ComunidadeRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  CompararRoute: CompararRoute,
-  DesignSystemRoute: DesignSystemRoute,
-  EntrarRoute: EntrarRoute,
-  JaParticipoRoute: JaParticipoRoute,
-  QueroConhecerRoute: QueroConhecerRoute,
+interface ComunidadeRouteChildren {
+  ComunidadeAdministracaoRoute: typeof ComunidadeAdministracaoRoute
+  ComunidadeConfigurarRoute: typeof ComunidadeConfigurarRoute
+  ComunidadeGeralRoute: typeof ComunidadeGeralRoute
+  ComunidadeNovoGrupoRoute: typeof ComunidadeNovoGrupoRoute
+  ComunidadeIndexRoute: typeof ComunidadeIndexRoute
+  ComunidadeEntradaConfigurarRoute: typeof ComunidadeEntradaConfigurarRoute
+  ComunidadeAniversariantesTodosRoute: typeof ComunidadeAniversariantesTodosRoute
+  ComunidadePessoasNovaRoute: typeof ComunidadePessoasNovaRoute
+  ComunidadeEntradaIndexRoute: typeof ComunidadeEntradaIndexRoute
+  ComunidadeAniversariantesIndexRoute: typeof ComunidadeAniversariantesIndexRoute
+  ComunidadePessoasIndexRoute: typeof ComunidadePessoasIndexRoute
+  ComunidadeEntradaPedidosPedidoRoute: typeof ComunidadeEntradaPedidosPedidoRoute
+  ComunidadeAcolhidaConversasConversaRoute: typeof ComunidadeAcolhidaConversasConversaRoute
+  ComunidadeGruposGrupoGerenciarRoute: typeof ComunidadeGruposGrupoGerenciarRoute
+  ComunidadeGruposGrupoPessoasRoute: typeof ComunidadeGruposGrupoPessoasRoute
+  ComunidadePessoasPessoaAcessosRoute: typeof ComunidadePessoasPessoaAcessosRoute
+  ComunidadeGruposGrupoIndexRoute: typeof ComunidadeGruposGrupoIndexRoute
+  ComunidadePessoasPessoaIndexRoute: typeof ComunidadePessoasPessoaIndexRoute
+}
+
+const ComunidadeRouteChildren: ComunidadeRouteChildren = {
   ComunidadeAdministracaoRoute: ComunidadeAdministracaoRoute,
   ComunidadeConfigurarRoute: ComunidadeConfigurarRoute,
   ComunidadeGeralRoute: ComunidadeGeralRoute,
   ComunidadeNovoGrupoRoute: ComunidadeNovoGrupoRoute,
-  ComunidadePessoasRoute: ComunidadePessoasRoute,
   ComunidadeIndexRoute: ComunidadeIndexRoute,
+  ComunidadeEntradaConfigurarRoute: ComunidadeEntradaConfigurarRoute,
+  ComunidadeAniversariantesTodosRoute: ComunidadeAniversariantesTodosRoute,
+  ComunidadePessoasNovaRoute: ComunidadePessoasNovaRoute,
+  ComunidadeEntradaIndexRoute: ComunidadeEntradaIndexRoute,
+  ComunidadeAniversariantesIndexRoute: ComunidadeAniversariantesIndexRoute,
+  ComunidadePessoasIndexRoute: ComunidadePessoasIndexRoute,
+  ComunidadeEntradaPedidosPedidoRoute: ComunidadeEntradaPedidosPedidoRoute,
+  ComunidadeAcolhidaConversasConversaRoute:
+    ComunidadeAcolhidaConversasConversaRoute,
   ComunidadeGruposGrupoGerenciarRoute: ComunidadeGruposGrupoGerenciarRoute,
   ComunidadeGruposGrupoPessoasRoute: ComunidadeGruposGrupoPessoasRoute,
+  ComunidadePessoasPessoaAcessosRoute: ComunidadePessoasPessoaAcessosRoute,
   ComunidadeGruposGrupoIndexRoute: ComunidadeGruposGrupoIndexRoute,
+  ComunidadePessoasPessoaIndexRoute: ComunidadePessoasPessoaIndexRoute,
+}
+
+const ComunidadeRouteWithChildren = ComunidadeRoute._addFileChildren(
+  ComunidadeRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CompararRoute: CompararRoute,
+  ComunidadeRoute: ComunidadeRouteWithChildren,
+  DesignSystemRoute: DesignSystemRoute,
+  EntrarRoute: EntrarRoute,
+  JaParticipoRoute: JaParticipoRoute,
+  QueroConhecerRoute: QueroConhecerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

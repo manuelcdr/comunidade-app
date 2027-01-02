@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { UserPlus } from "lucide-react";
 import { searchPeople } from "@/domain/people";
 import { permissionsFor } from "@/domain/permissions";
@@ -8,7 +9,6 @@ import { FilterChips } from "@/components/FilterChips";
 import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
-import { PersonFormSheet } from "@/features/people/PersonFormSheet";
 import { PersonRow } from "@/features/people/PersonRow";
 import { InnerPage, PageGate } from "@/features/shell/InnerPage";
 import { useApp, useNewcomerWords, useRules } from "@/store/hooks";
@@ -28,7 +28,6 @@ function People() {
   const words = useNewcomerWords();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"active" | "new" | "stopped">("active");
-  const [adding, setAdding] = useState(false);
   const newcomers = people.filter((p) => p.active && p.newcomer).length;
   const stopped = people.filter((p) => !p.active).length;
   const filters = [
@@ -95,16 +94,13 @@ function People() {
         ))}
       </div>
       <SheetFooter aside>
-        <Button
-          type="button"
-          className="h-11 w-full rounded-xl font-bold"
-          onClick={() => setAdding(true)}
-        >
-          <UserPlus aria-hidden className="h-4 w-4" />
-          Cadastrar pessoa
+        <Button asChild className="h-11 w-full rounded-xl font-bold">
+          <Link to="/comunidade/pessoas/nova">
+            <UserPlus aria-hidden className="h-4 w-4" />
+            Cadastrar pessoa
+          </Link>
         </Button>
       </SheetFooter>
-      {adding && <PersonFormSheet onClose={() => setAdding(false)} />}
     </InnerPage>
   );
 }

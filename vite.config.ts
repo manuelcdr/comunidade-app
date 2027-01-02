@@ -17,7 +17,7 @@ export default defineConfig(({ command }) => ({
       ...(pagesBase && {
         prerender: { enabled: true, crawlLinks: false },
         // Addresses that only exist in the browser, such as the one of a group, open from this file.
-        // The path is the one of a group so that it begins as an inner page, without the menu.
+        // This path shows nothing until the real one is known: see App.tsx.
         spa: {
           enabled: true,
           maskPath: "/comunidade/grupos/_",
@@ -29,6 +29,14 @@ export default defineConfig(({ command }) => ({
           { path: "/comunidade" },
           { path: "/comunidade/geral" },
           { path: "/comunidade/pessoas" },
+          { path: "/comunidade/pessoas/nova" },
+          { path: "/comunidade/aniversariantes" },
+          { path: "/comunidade/aniversariantes/todos" },
+          { path: "/comunidade/acolhida" },
+          { path: "/comunidade/acolhida/configurar" },
+          { path: "/comunidade/acolhida/conversas/nova" },
+          { path: "/comunidade/cadastro" },
+          { path: "/comunidade/cadastro/configurar" },
           { path: "/comunidade/administracao" },
           { path: "/comunidade/configurar" },
           { path: "/comunidade/novo-grupo" },

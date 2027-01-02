@@ -60,7 +60,7 @@ export function RequestList({
         label="Buscar por nome ou telefone"
         value={search}
         onChange={setSearch}
-        className="mx-5 mb-3"
+        className="mx-5 mb-3 mt-4"
       />
       <FilterChips
         label="Filtrar pedidos"
@@ -71,10 +71,7 @@ export function RequestList({
         value={filter}
         onChange={setFilter}
       />
-      <div
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-6"
-        data-vaul-no-drag
-      >
+      <div className="flex-1 px-3 pb-8">
         {list.map(({ r }) => (
           <RequestRow key={r.id} request={r} onOpen={() => onOpen(r)} />
         ))}

@@ -1,22 +1,26 @@
 import { useState } from "react";
-import { ArrowLeft, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { toast } from "sonner";
 import { expiredCount } from "@/domain/entry";
 import { readConfig, type SetupTab } from "@/domain/entry-form";
+import { inEntryTeam } from "@/domain/permissions";
 import { newcomerTerms, readTerm, talkTerms } from "@/domain/terms";
 import { countText } from "@/domain/text";
 import type { EntryConfig, EntryKind, WelcomeConfig } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
-import { FormSheet } from "@/components/FormSheet";
 import { Tabs } from "@/components/Tabs";
 import { Button } from "@/components/ui/button";
-import { EntryFlow } from "@/features/entry/public/EntryFlow";
+import { entryPaths } from "@/features/entry/entry-paths";
 import { QuestionEditor } from "@/features/entry/setup/QuestionEditor";
 import { QuestionsTab } from "@/features/entry/setup/QuestionsTab";
 import { RulesTab } from "@/features/entry/setup/RulesTab";
+import { SetupPreview } from "@/features/entry/setup/SetupPreview";
 import { TextsTab } from "@/features/entry/setup/TextsTab";
+import { FormPage } from "@/features/shell/FormPage";
+import { PageGate } from "@/features/shell/InnerPage";
+import { useGoBack } from "@/features/shell/use-go-back";
 import { setupActions } from "@/store/actions/entry";
-import { useApp } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 
 /** What every tab receives. `welcome` is the same draft, when it is of "Acolhida". */
 export interface SetupTabProps {
@@ -26,7 +30,23 @@ export interface SetupTabProps {
 }
 
 /** Everything a community decides about one of the ways in, in one draft with one save. */
-export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: () => void }) {
+export function EntrySetupPage({ kind }: { kind: EntryKind | undefined }) {
+  const ctx = useRules();
+  const allowed = Boolean(kind && ctx.mine.has("manage_community") && inEntryTeam(ctx, kind));
+  return (
+    <PageGate
+      parent={kind ? `/comunidade/${entryPaths[kind]}` : "/comunidade"}
+      title="Configurar"
+      allowed={allowed}
+    >
+      {kind && <Setup kind={kind} />}
+    </PageGate>
+  );
+}
+
+function Setup({ kind }: { kind: EntryKind }) {
+  const parent = `/comunidade/${entryPaths[kind]}`;
+  const goBack = useGoBack(parent);
   const { entrySetup, settings, requests, now } = useApp();
   const [initial] = useState(() => ({
     config: entrySetup[kind] as EntryConfig,
@@ -68,32 +88,12 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
     if (lost && !sure) return setErasing(lost);
     setupActions.save({ [kind]: result.config }, term);
     toast("Configurações salvas");
-    onClose();
+    goBack({ saved: true });
   };
 
   const inner =
     preview !== null ? (
-      <>
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 pb-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-11 w-11 shrink-0"
-            aria-label="Voltar à configuração"
-            onClick={() => setPreview(null)}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div>
-            <p className="font-display text-xl font-semibold leading-tight">Como vai ficar</p>
-            <p className="text-sm text-muted-foreground">Passeie à vontade: nada é enviado.</p>
-          </div>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col" data-vaul-no-drag>
-          <EntryFlow kind={kind} config={d.config} step={preview} onStep={setPreview} preview />
-        </div>
-      </>
+      <SetupPreview kind={kind} config={d.config} step={preview} onStep={setPreview} />
     ) : editing ? (
       <QuestionEditor
         steps={d.config.steps}
@@ -105,18 +105,13 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
 
   return (
     <>
-      <FormSheet
+      <FormPage
+        parent={parent}
         title={`Configurar ${initial.config.name}`}
         dirty={JSON.stringify(d) !== JSON.stringify(initial)}
         submitLabel="Salvar"
         error={error}
-        blockClose={erasing > 0}
         inner={inner}
-        onInnerClose={() => {
-          setPreview(null);
-          setEditing(null);
-        }}
-        onClose={onClose}
         onSubmit={() => save(false)}
         tab={tab}
         top={
@@ -148,7 +143,7 @@ export function EntrySetupSheet({ kind, onClose }: { kind: EntryKind; onClose: (
             Ver como fica
           </Button>
         )}
-      </FormSheet>
+      </FormPage>
       <Confirm
         open={erasing > 0}
         title="Apagar respostas antigas?"

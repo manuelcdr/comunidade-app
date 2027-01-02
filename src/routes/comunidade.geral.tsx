@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EveryonePage } from "@/features/community/EveryonePage";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/comunidade/geral")({
@@ -9,5 +8,5 @@ export const Route = createFileRoute("/comunidade/geral")({
       description: "Responsáveis, contatos e administração da comunidade.",
       hidden: true,
     }),
-  component: EveryonePage,
+  component: () => null,
 });

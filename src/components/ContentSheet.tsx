@@ -32,9 +32,8 @@ export function ContentSheet({
             "min-h-0 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3",
             className,
           )}
-          data-vaul-no-drag
         >
-          <div>
+          <div className="pr-12">
             {eyebrow && (
               <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 {eyebrow}
