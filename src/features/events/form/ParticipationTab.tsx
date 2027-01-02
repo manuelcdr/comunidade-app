@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ControlsFields } from "@/features/events/ControlsFields";
-import type { EventTabProps } from "@/features/events/form/EventFormSheet";
+import type { EventTabProps } from "@/features/events/form/EventForm";
 import { TierEditor } from "@/features/events/form/TierEditor";
 import { cn } from "@/lib/utils";
 import { useApp, useNewcomerWords } from "@/store/hooks";

@@ -87,6 +87,8 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Para cancelar, a pessoa toca em “Presença confirmada” e responde à pergunta.
 - A pessoa pode cancelar até o encontro começar. Depois do prazo, a desistência fica registrada.
 - Depois do início, só quem administra o encontro ou tem o acesso de registrar presença muda a lista.
+- Quem registra a presença usa uma busca só: ela mostra quem está na lista e quem está fora, e quem está
+  fora entra com um toque em “Incluir”.
 - Incluir ou retirar alguém fica registrado, com o nome de quem mudou. Marcar “Veio” no próprio
   dia não gera registro; mudar depois do dia, sim.
 - Convidados ocupam vaga, contam no total e mostram quem os convidou.

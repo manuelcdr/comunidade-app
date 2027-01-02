@@ -65,10 +65,8 @@ const DrawerContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
     /** Beside the X: a gear. */
     action?: React.ReactNode;
-    /** A step took the whole sheet, with its own way back: no X. */
-    steps?: boolean;
   }
->(({ className, children, action, steps, ...props }, ref) => (
+>(({ className, children, action, ...props }, ref) => (
   <DrawerPortal>
     <DrawerOverlay />
     <DrawerPrimitive.Content
@@ -86,19 +84,17 @@ const DrawerContent = React.forwardRef<
         aria-hidden
         className="mx-auto mb-1 mt-3 h-1.5 w-12 shrink-0 rounded-full bg-foreground/25 typing:hidden"
       />
-      {!steps && (
-        <div className="absolute right-2 top-2 z-10 flex items-center typing:hidden">
-          {action}
-          <DrawerPrimitive.Close
-            aria-label="Fechar"
-            className="group grid h-11 w-11 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-secondary-foreground group-hover:bg-secondary/70">
-              <X aria-hidden className="h-4 w-4" />
-            </span>
-          </DrawerPrimitive.Close>
-        </div>
-      )}
+      <div className="absolute right-2 top-2 z-10 flex items-center typing:hidden">
+        {action}
+        <DrawerPrimitive.Close
+          aria-label="Fechar"
+          className="group grid h-11 w-11 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-secondary-foreground group-hover:bg-secondary/70">
+            <X aria-hidden className="h-4 w-4" />
+          </span>
+        </DrawerPrimitive.Close>
+      </div>
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>

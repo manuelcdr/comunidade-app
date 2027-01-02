@@ -1,15 +1,12 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Section, Spec } from "@/features/design-system/Spec";
-import { EventFormSheet } from "@/features/events/form/EventFormSheet";
 import { useApp } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
 /** The summary of a place is a sheet; what asks for room is a page. */
 export function SheetsSection() {
   const { people } = useApp();
-  const [formOpen, setFormOpen] = useState(false);
   return (
     <>
       <Section
@@ -48,9 +45,17 @@ export function SheetsSection() {
         <Spec
           name="Página de preencher"
           code="FormPage"
-          use="Criar grupo, editar cadastro, configurar."
+          use="Criar encontro ou grupo, editar cadastro, configurar."
           rule="Um salvar só, sempre à vista. Voltar com algo sem salvar pergunta antes."
-        />
+        >
+          <Button
+            asChild
+            variant="ghost"
+            className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
+          >
+            <Link to="/encontros/novo">Abrir exemplo</Link>
+          </Button>
+        </Spec>
         <Spec
           name="Gaveta curta"
           code="ContentSheet"
@@ -68,19 +73,10 @@ export function SheetsSection() {
         <Spec
           name="Gaveta longa"
           code="FormSheet"
-          use="Formulários (criar/editar encontro)."
-          rule="Estágio único de 94% da tela; rolagem interna; Cancelar e Salvar fixos na base."
-        >
-          <Button
-            variant="ghost"
-            onClick={() => setFormOpen(true)}
-            className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
-          >
-            Abrir exemplo
-          </Button>
-        </Spec>
+          use="Poucas perguntas rápidas, como confirmar presença com convidados."
+          rule="Cancelar e Salvar fixos na base. Um formulário maior vira página."
+        />
       </Section>
-      {formOpen && <EventFormSheet onClose={() => setFormOpen(false)} onSave={() => {}} />}
     </>
   );
 }

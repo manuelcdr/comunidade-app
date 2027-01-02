@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/features/people/PersonAvatar";
 import { useApp } from "@/store/hooks";
 
-/** Choosing people, in place of the content of the sheet or page that called it. */
+/** Choosing people, in place of the content of the page that called it. */
 export function PeoplePicker({
   selected,
   onChange,
@@ -40,8 +40,8 @@ export function PeoplePicker({
   const directory = useApp().people;
   const results = searchPeople(people ?? directory.filter((p) => p.active), search).sort(byName);
   return (
-    <div className="flex min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
-      <div className="shrink-0 in-page:sticky in-page:top-0 in-page:z-10 in-page:border-b in-page:border-border in-page:bg-background in-page:pt-2">
+    <div className="flex flex-1 flex-col animate-in fade-in slide-in-from-right-4 duration-200">
+      <div className="sticky top-0 z-10 border-b border-border bg-background pt-2">
         <div className="flex items-center gap-2 px-3 pb-2 typing:hidden">
           <Button
             type="button"
@@ -75,11 +75,7 @@ export function PeoplePicker({
       <p className="sr-only" role="status">
         {results.length} pessoas encontradas. {selected.length} selecionadas.
       </p>
-      <div
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border in-page:overflow-visible in-page:overscroll-auto in-page:border-t-0"
-        data-vaul-no-drag
-        aria-label="Pessoas cadastradas"
-      >
+      <div className="flex-1" aria-label="Pessoas cadastradas">
         {!results.length && (
           <p role="status" className="p-5 text-sm text-muted-foreground">
             {search ? "Nenhuma pessoa encontrada." : emptyText}

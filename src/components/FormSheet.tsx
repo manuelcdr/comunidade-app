@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Confirm } from "@/components/Confirm";
 import { ErrorText } from "@/components/ErrorText";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 
-/** Tall sheet (94%) for forms: internal scroll, fixed Cancel/Save and guarded discard. */
+/** Tall sheet (94%) for a few short answers, where a page would be too much: internal scroll, fixed Cancel/Save and guarded discard. */
 export function FormSheet({
   title,
   eyebrow,
@@ -14,16 +14,10 @@ export function FormSheet({
   valid = true,
   fresh,
   submitLabel,
-  top,
-  tab,
-  intro,
-  inner,
-  onInnerClose,
   error,
   children,
   onSubmit,
   onClose,
-  blockClose,
 }: {
   title: string;
   eyebrow?: string | undefined;
@@ -33,31 +27,15 @@ export function FormSheet({
   /** May be saved as it is: something new, or a form that explains what is missing. */
   fresh?: boolean;
   submitLabel: string;
-  /** Fixed area under the title (tabs). */
-  top?: ReactNode;
-  /** Section in view, when `top` has tabs: each one opens at its beginning. */
-  tab?: string;
-  /** Step before the form, under the same title ("Como deseja começar?"). */
-  intro?: ReactNode;
-  /** View shown in place of the form (choosing people), keeping what was typed. */
-  inner?: ReactNode;
-  onInnerClose?: () => void;
   /** Why it could not be saved. Shown beside the buttons, so it is never out of sight. */
   error?: string;
   children: ReactNode;
   onSubmit: () => void;
   onClose: () => void;
-  /** An inner dialog is open: gestures on the sheet must not close it. */
-  blockClose?: boolean;
 }) {
   const [discard, setDiscard] = useState(false);
-  const body = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (body.current) body.current.scrollTop = 0;
-  }, [tab]);
   const requestClose = () => {
-    if (blockClose || discard) return;
-    if (inner) return onInnerClose?.();
+    if (discard) return;
     if (dirty) setDiscard(true);
     else onClose();
   };
@@ -73,14 +51,12 @@ export function FormSheet({
             would scroll "hidden" content down to it. */}
         <DrawerContent
           className="mx-auto h-[94dvh] max-h-[94dvh] max-w-xl overflow-clip"
-          steps={Boolean(inner)}
           onEscapeKeyDown={(e) => {
             e.preventDefault();
             requestClose();
           }}
         >
-          {inner}
-          <div className={inner ? "sr-only" : "shrink-0 pb-3 pl-5 pr-16 pt-3 typing:hidden"}>
+          <div className="shrink-0 pb-3 pl-5 pr-16 pt-3 typing:hidden">
             {eyebrow && (
               <p className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 {eyebrow}
@@ -93,18 +69,15 @@ export function FormSheet({
               {description ?? title}
             </DrawerDescription>
           </div>
-          {!inner && intro}
           <form
             noValidate
-            className={inner || intro ? "hidden" : "flex min-h-0 flex-1 flex-col"}
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(e: FormEvent) => {
               e.preventDefault();
               onSubmit();
             }}
           >
-            <div className="shrink-0 typing:hidden">{top}</div>
             <div
-              ref={body}
               className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-6 pt-1 typing:pt-4"
               data-vaul-no-drag
             >

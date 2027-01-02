@@ -10,6 +10,7 @@ test("a barra no fim não muda a página", () => {
   expect(isMainPage("/comunidade/")).toBe(true);
   expect(isInnerPage("/comunidade/")).toBe(false);
   expect(isInnerPage("/comunidade/pessoas/")).toBe(true);
+  expect(isInnerPage("/encontros/novo/")).toBe(true);
 });
 
 test("grupo, toda a comunidade e aniversariantes abrem em gaveta, sobre a Comunidade", () => {
@@ -32,6 +33,8 @@ test("a página que não veio de uma gaveta desliza para o lado de onde veio", (
   const welcome = at("/comunidade/acolhida", 2);
   expect(slideOf(main, welcome)).toEqual(["forward"]);
   expect(slideOf(welcome, main)).toEqual(["back"]);
+  expect(slideOf(at("/", 1), at("/encontros/cafe/editar", 2))).toEqual(["forward"]);
+  expect(slideOf(at("/encontros/cafe/editar", 2), at("/", 1))).toEqual(["back"]);
   // Aberta por um link: a seta leva à página de cima, mesmo sem nada para trás.
   expect(slideOf(at("/comunidade/acolhida"), at("/comunidade"))).toEqual(["back"]);
 });

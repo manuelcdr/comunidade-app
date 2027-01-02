@@ -132,7 +132,6 @@ export function ImageCropDialog({
         <div
           ref={attachStage}
           className="cover-crop relative min-h-0 flex-1 touch-none overflow-hidden rounded-lg bg-secondary"
-          data-vaul-no-drag
         >
           <ReactCrop
             crop={visibleCrop}
@@ -161,7 +160,7 @@ export function ImageCropDialog({
             </div>
           </ReactCrop>
         </div>
-        <div className="shrink-0 space-y-1" data-vaul-no-drag>
+        <div className="shrink-0 space-y-1">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="crop-zoom">Zoom · {zoom}%</Label>
             <Button

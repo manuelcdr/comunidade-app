@@ -26,6 +26,9 @@ export default defineConfig(({ command }) => ({
         // Every route without a parameter must be listed here to exist in the preview.
         pages: [
           { path: "/" },
+          { path: "/encontros/novo" },
+          { path: "/encontros/modelos" },
+          { path: "/encontros/modelos/novo" },
           { path: "/comunidade" },
           { path: "/comunidade/geral" },
           { path: "/comunidade/pessoas" },

@@ -1,6 +1,6 @@
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { EventTabProps } from "@/features/events/form/EventFormSheet";
+import type { EventTabProps } from "@/features/events/form/EventForm";
 import { OrganizerSelector } from "@/features/events/form/OrganizerSelector";
 
 /** What people need to know and who they may talk to. */

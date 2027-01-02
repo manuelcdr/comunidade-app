@@ -21,6 +21,8 @@ interface UiState {
   profileOpen: boolean;
   /** "Modo de teste" */
   personaOpen: boolean;
+  /** The agenda shows what has already happened. */
+  pastEvents: boolean;
   /** Search and filter of the groups, kept while the person opens one and comes back. */
   groupQuery: string;
   groupFilter: GroupFilter;
@@ -34,6 +36,7 @@ let state: UiState = {
   person: null,
   profileOpen: false,
   personaOpen: false,
+  pastEvents: false,
   groupQuery: "",
   groupFilter: "all",
   entryTab: "talks",

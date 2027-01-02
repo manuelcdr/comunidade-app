@@ -1,47 +1,44 @@
 import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { CalendarPlus, Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { groupOrCommunity } from "@/domain/groups";
-import { permissionsFor } from "@/domain/permissions";
+import { audienceOptions, permissionsFor } from "@/domain/permissions";
 import type { EventTemplate } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { Confirm } from "@/components/Confirm";
-import { ContentSheet } from "@/components/ContentSheet";
+import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
+import { InnerPage, PageGate } from "@/features/shell/InnerPage";
+import { templateActions } from "@/store/actions/events";
 import { useApp, useRules, useWords } from "@/store/hooks";
 import { SymbolTile } from "@/symbols/SymbolTile";
 
 /** Models to start an event from. Anyone who creates events uses them; few may change them. */
-export function TemplatesSheet({
-  canUse,
-  canManage,
-  onClose,
-  onUse,
-  onNew,
-  onEdit,
-  onCopy,
-  onDelete,
-}: {
-  canUse: boolean;
-  canManage: boolean;
-  onClose: () => void;
-  onUse: (t: EventTemplate) => void;
-  onNew: () => void;
-  onEdit: (t: EventTemplate) => void;
-  onCopy: (t: EventTemplate) => void;
-  onDelete: (id: string) => void;
-}) {
+export function TemplatesPage() {
+  const ctx = useRules();
+  const w = useWords();
+  const canUse = audienceOptions(ctx).length > 0;
+  const canManage = ctx.mine.has("manage_templates");
+  return (
+    <PageGate parent="/" title={`Modelos de ${w.one}`} allowed={canUse || canManage}>
+      <Templates canUse={canUse} canManage={canManage} />
+    </PageGate>
+  );
+}
+
+function Templates({ canUse, canManage }: { canUse: boolean; canManage: boolean }) {
   const { templates } = useApp();
   const ctx = useRules();
   const w = useWords();
+  const navigate = useNavigate();
   const [deleting, setDeleting] = useState<EventTemplate | null>(null);
   return (
-    <>
-      <ContentSheet
-        title={`Modelos de ${w.one}`}
-        description={`Configurações iniciais para começar ${w.um} ${w.one}.`}
-        className="space-y-3"
-        onClose={() => !deleting && onClose()}
-      >
+    <InnerPage parent="/" title={`Modelos de ${w.one}`}>
+      <div className="flex-1 space-y-3 px-5 pb-8 pt-4">
+        <p className="text-sm text-muted-foreground">
+          Configurações iniciais para começar {w.um} {w.one}.
+        </p>
         {templates.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">Nenhum modelo ainda.</p>
         )}
@@ -56,7 +53,7 @@ export function TemplatesSheet({
               <div className="flex items-start gap-3">
                 <SymbolTile symbol={t.symbol ?? main.icon} color={t.color ?? main.color} />
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-lg font-semibold leading-snug">{t.title}</h3>
+                  <h2 className="font-display text-lg font-semibold leading-snug">{t.title}</h2>
                   <p className="text-sm text-muted-foreground">
                     {[t.time, t.location, audience.join(", ")].filter(Boolean).join(" · ")}
                   </p>
@@ -65,8 +62,23 @@ export function TemplatesSheet({
                   <AdminMenu
                     label={`Gerenciar modelo ${t.title}`}
                     items={[
-                      { label: "Editar modelo", icon: Pencil, onSelect: () => onEdit(t) },
-                      { label: "Copiar modelo", icon: Copy, onSelect: () => onCopy(t) },
+                      {
+                        label: "Editar modelo",
+                        icon: Pencil,
+                        onSelect: () =>
+                          void navigate({
+                            to: "/encontros/modelos/$modelo",
+                            params: { modelo: t.id },
+                          }),
+                      },
+                      {
+                        label: "Copiar modelo",
+                        icon: Copy,
+                        onSelect: () => {
+                          templateActions.copy(t);
+                          toast("Modelo copiado");
+                        },
+                      },
                       {
                         label: "Excluir modelo",
                         icon: Trash2,
@@ -79,30 +91,31 @@ export function TemplatesSheet({
               </div>
               {canUse && (
                 <Button
-                  type="button"
+                  asChild
                   variant="secondary"
                   className="mt-3 h-11 w-full rounded-xl font-bold"
-                  onClick={() => onUse(t)}
                 >
-                  <CalendarPlus className="h-4 w-4" aria-hidden />
-                  Usar este modelo
+                  {/* In place of this page: once created, the person is back at the agenda. */}
+                  <Link to="/encontros/novo" search={{ modelo: t.id }} replace>
+                    <CalendarPlus className="h-4 w-4" aria-hidden />
+                    Usar este modelo
+                  </Link>
                 </Button>
               )}
             </article>
           );
         })}
-        {canManage && (
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-11 w-full rounded-xl font-bold"
-            onClick={onNew}
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            Novo modelo
+      </div>
+      {canManage && (
+        <SheetFooter>
+          <Button asChild className="h-11 w-full rounded-xl font-bold">
+            <Link to="/encontros/modelos/novo">
+              <Plus className="h-4 w-4" aria-hidden />
+              Novo modelo
+            </Link>
           </Button>
-        )}
-      </ContentSheet>
+        </SheetFooter>
+      )}
       <Confirm
         open={Boolean(deleting)}
         title="Excluir modelo?"
@@ -112,10 +125,13 @@ export function TemplatesSheet({
         danger
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
-          if (deleting) onDelete(deleting.id);
+          if (deleting) {
+            templateActions.remove(deleting.id);
+            toast("Modelo excluído");
+          }
           setDeleting(null);
         }}
       />
-    </>
+    </InnerPage>
   );
 }

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { readEventDraft, type EventFormTab } from "@/domain/event-draft";
 import type { CommunityEvent } from "@/domain/types";
-import { FormSheet } from "@/components/FormSheet";
 import { Tabs } from "@/components/Tabs";
 import { GuidanceTab } from "@/features/events/form/GuidanceTab";
 import { MainTab } from "@/features/events/form/MainTab";
@@ -9,25 +8,27 @@ import { ParticipationTab } from "@/features/events/form/ParticipationTab";
 import { StartStep } from "@/features/events/form/StartStep";
 import { useEventDraft, type EventDraftState } from "@/features/events/form/use-event-draft";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
+import { FormPage } from "@/features/shell/FormPage";
+import { useGoBack } from "@/features/shell/use-go-back";
 import { useApp, useWords } from "@/store/hooks";
 
 /** What every tab of the form receives. */
 export interface EventTabProps {
   form: EventDraftState;
   isTemplate: boolean;
-  /** Lets the sheet know that a dialog is on top of it. */
-  onDialog: (open: boolean) => void;
 }
 
 /** Shared form for events and templates, with a private draft and one save. */
-export function EventFormSheet({
+export function EventForm({
+  parent,
   event,
   initial,
   blank,
   mode = "event",
   onSave,
-  onClose,
 }: {
+  /** Page above this one. */
+  parent: string;
   /** Existing event or template being edited. */
   event?: CommunityEvent | undefined;
   /** New one that already has content (copy or template). */
@@ -35,12 +36,13 @@ export function EventFormSheet({
   /** New one from scratch, prefilled with the settings of its group. Offers the templates first. */
   blank?: CommunityEvent | undefined;
   mode?: "event" | "template";
+  /** Keeps it; the page then closes by itself. */
   onSave: (event: CommunityEvent) => void;
-  onClose: () => void;
 }) {
   const isTemplate = mode === "template";
   const { templates } = useApp();
   const w = useWords();
+  const goBack = useGoBack(parent);
   const form = useEventDraft({
     start: event ?? initial ?? blank,
     followGroup: Boolean(blank),
@@ -49,13 +51,13 @@ export function EventFormSheet({
   const [starting, setStarting] = useState(Boolean(blank) && templates.length > 0);
   const [tab, setTab] = useState<EventFormTab>("encontro");
   const [picking, setPicking] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const props: EventTabProps = { form, isTemplate, onDialog: setDialogOpen };
+  const props: EventTabProps = { form, isTemplate };
   /** Hidden tabs stay mounted, to keep dates that are still being typed. */
   const shown = (key: EventFormTab) => (tab === key ? "space-y-5" : "hidden");
 
   return (
-    <FormSheet
+    <FormPage
+      parent={parent}
       title={
         isTemplate
           ? event
@@ -70,9 +72,6 @@ export function EventFormSheet({
       fresh
       submitLabel={isTemplate ? "Salvar modelo" : event ? "Salvar alterações" : `Criar ${w.one}`}
       error={form.error}
-      blockClose={dialogOpen}
-      onClose={onClose}
-      onInnerClose={() => setPicking(false)}
       onSubmit={() => {
         const result = readEventDraft(form.draft, isTemplate);
         if ("error" in result) {
@@ -80,7 +79,7 @@ export function EventFormSheet({
           return form.setError(result.error);
         }
         onSave(result.event);
-        onClose();
+        goBack({ saved: true });
       }}
       intro={
         starting && (
@@ -126,6 +125,6 @@ export function EventFormSheet({
       <div className={shown("orientacoes")}>
         <GuidanceTab {...props} onPickOrganizers={() => setPicking(true)} />
       </div>
-    </FormSheet>
+    </FormPage>
   );
 }

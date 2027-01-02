@@ -20,7 +20,8 @@ export const basePage = (pathname: string) =>
   sheetOf(pathname) ? "/comunidade" : pagePath(pathname);
 
 /** Pages that take the whole screen, with an arrow to go back. */
-export const isInnerPage = (pathname: string) => basePage(pathname).startsWith("/comunidade/");
+export const isInnerPage = (pathname: string) =>
+  /^\/(comunidade|encontros)\//.test(basePage(pathname));
 
 /** Sheet that grew into the page, and that is found again when coming back. */
 export type Origin = "place" | "person" | "profile";

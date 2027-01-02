@@ -16,6 +16,7 @@ export function FormPage({
   submitLabel,
   top,
   tab,
+  intro,
   inner,
   error,
   children,
@@ -33,6 +34,8 @@ export function FormPage({
   top?: ReactNode;
   /** Section in view, when `top` has tabs: each one opens at its beginning. */
   tab?: string;
+  /** Step before the form, under the same title ("Como deseja começar?"). */
+  intro?: ReactNode;
   /** View shown in place of the form (choosing people), keeping what was typed. */
   inner?: ReactNode;
   /** Why it could not be saved. Shown beside the button, so it is never out of sight. */
@@ -48,11 +51,12 @@ export function FormPage({
     window.scrollTo(0, 0);
   }, [tab]);
   return (
-    <InnerPage parent={parent} title={title} top={top} replaced={Boolean(inner)}>
+    <InnerPage parent={parent} title={title} top={!intro && top} replaced={Boolean(inner)}>
       {inner}
+      {!inner && intro}
       <form
         noValidate
-        className={inner ? "hidden" : "flex flex-1 flex-col"}
+        className={inner || intro ? "hidden" : "flex flex-1 flex-col"}
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           onSubmit();

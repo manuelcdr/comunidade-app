@@ -77,7 +77,8 @@ uma gaveta em cima de outra; a confirmação (`Confirm`) é a única que pode ap
 - `PageGate` abre a página só para quem pode ver, e volta sozinho se a pessoa deixar de poder.
 - Escolher pessoas (`PeoplePicker`) ocupa a própria página, como um passo do formulário.
 
-Criar e editar encontro, presença e modelos ainda abrem em gaveta alta (`FormSheet`): são a próxima etapa.
+`FormSheet`, a gaveta alta, fica só para poucas perguntas rápidas: confirmar presença com convidados, mudar
+as datas de um pedido.
 
 ## Teclado do celular
 

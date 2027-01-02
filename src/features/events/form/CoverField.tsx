@@ -12,13 +12,10 @@ export function CoverField({
   cover,
   onChange,
   onError,
-  onDialog,
 }: {
   cover: string | undefined;
   onChange: (cover: string | undefined) => void;
   onError: (message: string) => void;
-  /** Lets the sheet know that a dialog is on top of it. */
-  onDialog: (open: boolean) => void;
 }) {
   const [cropSource, setCropSource] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -30,15 +27,6 @@ export function CoverField({
     },
     [],
   );
-
-  const preview = (open: boolean) => {
-    setPreviewing(open);
-    onDialog(open);
-  };
-  const openCrop = (source: string | null) => {
-    setCropSource(source);
-    onDialog(source !== null);
-  };
 
   return (
     <>
@@ -52,7 +40,7 @@ export function CoverField({
               aria-label="Ampliar capa"
               title="Ampliar capa"
               className="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-secondary p-2"
-              onClick={() => preview(true)}
+              onClick={() => setPreviewing(true)}
             >
               <img
                 src={coverSource(cover)}
@@ -74,7 +62,7 @@ export function CoverField({
                 type="button"
                 variant="ghost"
                 className="h-11 justify-start rounded-xl px-2"
-                onClick={() => openCrop(coverSource(cover))}
+                onClick={() => setCropSource(coverSource(cover))}
               >
                 <Crop className="h-4 w-4 shrink-0" aria-hidden />
                 Ajustar recorte
@@ -113,11 +101,11 @@ export function CoverField({
             if (uploadRef.current) URL.revokeObjectURL(uploadRef.current);
             const url = URL.createObjectURL(file);
             uploadRef.current = url;
-            openCrop(url);
+            setCropSource(url);
           }}
         />
       </div>
-      <Dialog open={previewing} onOpenChange={preview}>
+      <Dialog open={previewing} onOpenChange={setPreviewing}>
         <DialogContent className="z-[70] max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl rounded-2xl p-4">
           <DialogTitle className="pr-6 font-display text-xl">Capa</DialogTitle>
           <DialogDescription className="sr-only">Visualização da imagem inteira</DialogDescription>
@@ -132,7 +120,7 @@ export function CoverField({
             type="button"
             variant="secondary"
             className="h-11 rounded-xl"
-            onClick={() => preview(false)}
+            onClick={() => setPreviewing(false)}
           >
             Voltar ao formulário
           </Button>
@@ -141,9 +129,9 @@ export function CoverField({
       {cropSource && (
         <ImageCropDialog
           source={cropSource}
-          onCancel={() => openCrop(null)}
+          onCancel={() => setCropSource(null)}
           onApply={(image) => {
-            openCrop(null);
+            setCropSource(null);
             shrinkImage(image)
               .then(onChange)
               .catch(() => onError("Não foi possível abrir esta imagem."));

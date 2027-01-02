@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, CalendarPlus, CalendarX2, History, LayoutTemplate } from "lucide-react";
 import { toast } from "sonner";
 import { agendaFor } from "@/domain/agenda";
-import { isPast } from "@/domain/events";
-import { blankEvent, blankEventFor, copyEvent } from "@/domain/new-event";
 import { audienceOptions } from "@/domain/permissions";
-import { draftFromTemplate, eventFromTemplate, templateFromEvent } from "@/domain/templates";
-import { COMMUNITY, type CommunityEvent, type EventTemplate } from "@/domain/types";
+import type { CommunityEvent } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { Confirm } from "@/components/Confirm";
 import { LoadingCards } from "@/components/LoadingCards";
@@ -14,53 +12,40 @@ import { Button } from "@/components/ui/button";
 import { CancelEventDialog } from "@/features/events/CancelEventDialog";
 import { EventCard } from "@/features/events/card/EventCard";
 import { eventMenu, type EventCommand } from "@/features/events/event-menu";
-import { EventFormSheet } from "@/features/events/form/EventFormSheet";
-import { PresenceSheet } from "@/features/events/presence/PresenceSheet";
-import { TemplatesSheet } from "@/features/events/TemplatesSheet";
 import { CompleteProfile } from "@/features/people/CompleteProfile";
-import { eventActions, presenceActions, templateActions } from "@/store/actions/events";
+import { eventActions, presenceActions } from "@/store/actions/events";
 import { useApp, useRules, useWords } from "@/store/hooks";
+import { ui, useUi } from "@/store/ui-store";
 
 /** What is open over the agenda. */
-type Open =
-  | { view: "edit" | "presence" | "cancel" | "delete"; id: string }
-  /** From scratch, or already filled by a copy or a template. */
-  | { view: "create"; initial?: CommunityEvent };
+type Open = { view: "cancel" | "delete"; id: string };
 
 /** Main page: the events this person may see and everything that is done with them. */
 export function Agenda() {
-  const { events, groups, people, now, ready } = useApp();
+  const { events, ready } = useApp();
   const ctx = useRules();
   const w = useWords();
-  const [showPast, setShowPast] = useState(false);
+  const navigate = useNavigate();
+  const { pastEvents: showPast } = useUi();
   const [open, setOpen] = useState<Open | null>(null);
-  const [templatesOpen, setTemplatesOpen] = useState(false);
-  /** Stays over the list of templates. Without `template` it is a new one. */
-  const [templateForm, setTemplateForm] = useState<{
-    template?: EventTemplate;
-    draft: CommunityEvent;
-  } | null>(null);
 
   const { next, past } = useMemo(() => agendaFor(events, ctx), [events, ctx]);
   const days = showPast ? past : next;
-  const audiences = useMemo(() => audienceOptions(ctx), [ctx]);
-  const canCreate = audiences.length > 0;
-  const managesTemplates = ctx.mine.has("manage_templates");
-  /** For everyone when allowed; otherwise for the first group the person takes care of. */
-  const blank = () =>
-    blankEventFor({ groups, people, now }, [
-      audiences.includes(COMMUNITY) ? COMMUNITY : (audiences[0] ?? COMMUNITY),
-    ]);
+  const canCreate = audienceOptions(ctx).length > 0;
 
   const close = () => setOpen(null);
   const switchView = (toPast: boolean) => {
-    setShowPast(toPast);
+    ui.set({ pastEvents: toPast });
     window.scrollTo({ top: 0 });
   };
   const run = (event: CommunityEvent, command: EventCommand) => {
-    if (command === "copy") setOpen({ view: "create", initial: copyEvent(event, now) });
+    const params = { encontro: event.id };
+    if (command === "edit") void navigate({ to: "/encontros/$encontro/editar", params });
+    else if (command === "presence") void navigate({ to: "/encontros/$encontro/presenca", params });
+    else if (command === "copy")
+      void navigate({ to: "/encontros/novo", search: { copia: event.id } });
     else if (command === "template")
-      setTemplateForm({ draft: draftFromTemplate(templateFromEvent(event), now) });
+      void navigate({ to: "/encontros/modelos/novo", search: { encontro: event.id } });
     else if (command === "reactivate") {
       eventActions.reactivate(event.id);
       toast(`${w.One} de volta à agenda`);
@@ -68,7 +53,7 @@ export function Agenda() {
   };
 
   // The event may disappear while something is open over it.
-  const target = open && "id" in open ? events.find((e) => e.id === open.id) : undefined;
+  const target = open ? events.find((e) => e.id === open.id) : undefined;
 
   const menu = ready && (
     <AdminMenu
@@ -77,12 +62,12 @@ export function Agenda() {
         canCreate && {
           label: `Criar ${w.one}`,
           icon: CalendarPlus,
-          onSelect: () => setOpen({ view: "create" }),
+          onSelect: () => void navigate({ to: "/encontros/novo" }),
         },
-        (canCreate || managesTemplates) && {
+        (canCreate || ctx.mine.has("manage_templates")) && {
           label: "Ver modelos",
           icon: LayoutTemplate,
-          onSelect: () => setTemplatesOpen(true),
+          onSelect: () => void navigate({ to: "/encontros/modelos" }),
         },
       ]}
     />
@@ -169,65 +154,6 @@ export function Agenda() {
         )}
       </main>
 
-      {templatesOpen && (
-        <TemplatesSheet
-          canUse={canCreate}
-          canManage={managesTemplates}
-          onClose={() => setTemplatesOpen(false)}
-          onUse={(t) => {
-            setTemplatesOpen(false);
-            setOpen({ view: "create", initial: eventFromTemplate(t, blank(), audiences) });
-          }}
-          onNew={() => setTemplateForm({ draft: blankEvent(now) })}
-          onEdit={(t) => setTemplateForm({ template: t, draft: draftFromTemplate(t, now) })}
-          onCopy={(t) => {
-            templateActions.copy(t);
-            toast("Modelo copiado");
-          }}
-          onDelete={(id) => {
-            templateActions.remove(id);
-            toast("Modelo excluído");
-          }}
-        />
-      )}
-      {templateForm && (
-        <EventFormSheet
-          key={templateForm.draft.id}
-          mode="template"
-          event={templateForm.template && templateForm.draft}
-          initial={templateForm.draft}
-          onClose={() => setTemplateForm(null)}
-          onSave={(draft) => {
-            templateActions.save(templateFromEvent(draft, templateForm.template?.id ?? draft.id));
-            toast("Modelo salvo");
-          }}
-        />
-      )}
-      {open?.view === "create" && canCreate && (
-        <EventFormSheet
-          key={open.initial?.id ?? "novo"}
-          initial={open.initial}
-          blank={open.initial ? undefined : blank()}
-          onClose={close}
-          onSave={(event) => {
-            eventActions.create(event);
-            toast(`${w.One} criad${w.o}`);
-            if (isPast(event, new Date())) switchView(true);
-          }}
-        />
-      )}
-      {open?.view === "edit" && target && (
-        <EventFormSheet
-          key={target.id}
-          event={target}
-          onClose={close}
-          onSave={(event) => {
-            eventActions.saveForm(event);
-            toast("Alterações salvas");
-          }}
-        />
-      )}
-      {open?.view === "presence" && target && <PresenceSheet event={target} onClose={close} />}
       {open?.view === "cancel" && target && (
         <CancelEventDialog
           event={target}
