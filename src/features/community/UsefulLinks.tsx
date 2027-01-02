@@ -2,15 +2,45 @@ import { useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import type { UsefulLink } from "@/domain/types";
-import { ContentSheet } from "@/components/ContentSheet";
+import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { PlaceFrame } from "@/features/places/PlaceFrame";
+import { PlaceGate } from "@/features/places/PlaceGate";
+import { PlaceSheet } from "@/features/shell/PlaceSheet";
 import { useApp } from "@/store/hooks";
 import { SymbolGlyph } from "@/symbols/SymbolGlyph";
 
 const row =
   "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border/80 bg-card px-4 py-3 text-left shadow-sm hover:ring-1 hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Addresses and keys the community wants at hand (site, photos, Pix…). */
-export function LinksSheet({ onClose }: { onClose: () => void }) {
+/** Addresses and keys the community wants at hand (site, photos, Pix…), over Comunidade. */
+export function LinksSheet({ open }: { open: boolean }) {
+  return (
+    <PlaceSheet open={open} className="space-y-3">
+      <div className="pr-12">
+        <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
+          Links úteis
+        </DrawerTitle>
+        <DrawerDescription className="sr-only">Endereços e chaves da comunidade</DrawerDescription>
+      </div>
+      <LinkList />
+    </PlaceSheet>
+  );
+}
+
+/** The same, as a page of the bottom menu. */
+export function LinksPage() {
+  return (
+    <PlaceGate place="links">
+      <PlaceFrame place="links" title="Links úteis">
+        <div className="space-y-3 px-5 pt-3">
+          <LinkList />
+        </div>
+      </PlaceFrame>
+    </PlaceGate>
+  );
+}
+
+function LinkList() {
   const { links } = useApp().settings;
   const [copied, setCopied] = useState<string | null>(null);
   const copy = async (link: UsefulLink) => {
@@ -23,13 +53,7 @@ export function LinksSheet({ onClose }: { onClose: () => void }) {
     }
   };
   return (
-    <ContentSheet
-      title="Links úteis"
-      description="Endereços e chaves da comunidade"
-      hideDescription
-      className="space-y-3"
-      onClose={onClose}
-    >
+    <>
       {links.map((link) => {
         const content = (
           <>
@@ -69,6 +93,6 @@ export function LinksSheet({ onClose }: { onClose: () => void }) {
           </a>
         );
       })}
-    </ContentSheet>
+    </>
   );
 }

@@ -6,6 +6,8 @@ Cada arquivo `.tsx` daqui é um endereço do app: `index.tsx` é `/`, `comunidad
 
 - `comunidade.tsx` envolve todas as da Comunidade. As que mostram `null` abrem em gaveta, em
   `CommunityArea`.
+- Cada recurso tem duas rotas: `/links`, quando está no menu de baixo, e `/comunidade/links`, quando é
+  aberto pela Comunidade. Veja “Um recurso novo com tela própria” em `docs/arquitetura.md`.
 - O que aparece em volta de todas as páginas fica em `src/features/shell/App.tsx`.
 - Uma rota nova sem parte que muda também precisa entrar em `pages`, no `vite.config.ts`, para existir
   na prévia. As que têm (a de um grupo, a de uma pessoa) abrem por `404.html`, criado junto.

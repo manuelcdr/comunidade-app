@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ExternalLink, Link2, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
-import { inEntryTeam } from "@/domain/permissions";
 import type { EntryKind, EntryRequest } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { SheetFooter } from "@/components/SheetFooter";
@@ -10,7 +9,10 @@ import { Button } from "@/components/ui/button";
 import { entryPaths } from "@/features/entry/entry-paths";
 import { RequestList } from "@/features/entry/team/RequestList";
 import { TalkList } from "@/features/entry/team/TalkList";
-import { InnerPage, PageGate } from "@/features/shell/InnerPage";
+import { PlaceFrame } from "@/features/places/PlaceFrame";
+import { PlaceGate } from "@/features/places/PlaceGate";
+import { usePlaces } from "@/features/places/use-places";
+import { PageGate } from "@/features/shell/InnerPage";
 import { publicUrl } from "@/lib/public-url";
 import { useApp, useRules, useTalkWords } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui-store";
@@ -22,17 +24,11 @@ const paths: Record<EntryKind, string> = {
 
 /** Area of the team of one of the ways in: talks, requests and settings. */
 export function EntryPage({ kind }: { kind: EntryKind | undefined }) {
-  const { entrySetup } = useApp();
-  const ctx = useRules();
-  const allowed = Boolean(kind && inEntryTeam(ctx, kind));
+  if (!kind) return <PageGate parent="/comunidade" title="Entrada" allowed={false} />;
   return (
-    <PageGate
-      parent="/comunidade"
-      title={kind ? entrySetup[kind].name : "Entrada"}
-      allowed={allowed}
-    >
-      {kind && <Entry kind={kind} />}
-    </PageGate>
+    <PlaceGate place={kind}>
+      <Entry kind={kind} />
+    </PlaceGate>
   );
 }
 
@@ -57,9 +53,22 @@ function Entry({ kind }: { kind: EntryKind }) {
       to: "/comunidade/acolhida/conversas/$conversa",
       params: { conversa },
     });
+  // The bottom menu takes the place of the footer.
+  const inMenu = usePlaces().menu.includes(kind);
+  const create = (
+    <Button
+      type="button"
+      variant={inMenu ? "secondary" : "default"}
+      className="h-11 w-full rounded-xl font-bold"
+      onClick={() => openTalk("nova")}
+    >
+      <Plus aria-hidden className="h-4 w-4" />
+      {t.O === "A" ? "Nova" : "Novo"} {t.one}
+    </Button>
+  );
   return (
-    <InnerPage
-      parent="/comunidade"
+    <PlaceFrame
+      place={kind}
       title={config.name}
       action={
         <AdminMenu
@@ -110,21 +119,13 @@ function Entry({ kind }: { kind: EntryKind }) {
     >
       {hasTalks && tab === "talks" ? (
         <>
+          {inMenu && <div className="px-5 pt-1">{create}</div>}
           <TalkList onOpenRequest={openRequest} onEdit={(talk) => openTalk(talk.id)} />
-          <SheetFooter>
-            <Button
-              type="button"
-              className="h-11 w-full rounded-xl font-bold"
-              onClick={() => openTalk("nova")}
-            >
-              <Plus aria-hidden className="h-4 w-4" />
-              {t.O === "A" ? "Nova" : "Novo"} {t.one}
-            </Button>
-          </SheetFooter>
+          {!inMenu && <SheetFooter>{create}</SheetFooter>}
         </>
       ) : (
         <RequestList kind={kind} onOpen={openRequest} />
       )}
-    </InnerPage>
+    </PlaceFrame>
   );
 }

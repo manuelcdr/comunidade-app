@@ -1,5 +1,11 @@
 import { changeParticipation, effectiveMembers } from "@/domain/groups";
-import { COMMUNITY, type AccessKey, type GroupId, type GroupMap } from "@/domain/types";
+import {
+  COMMUNITY,
+  type AccessKey,
+  type GroupId,
+  type GroupMap,
+  type ModuleKey,
+} from "@/domain/types";
 
 export const accessKeys: AccessKey[] = [
   "see_all_events",
@@ -21,6 +27,17 @@ export const implied: Partial<Record<AccessKey, AccessKey[]>> = {
   manage_attendance: ["see_all_events"],
   manage_payments: ["see_all_events"],
   manage_welcome: ["see_newcomers"],
+};
+
+/** Resources without which the access does nothing. */
+export const accessModules: Partial<Record<AccessKey, ModuleKey[]>> = {
+  see_all_events: ["events"],
+  manage_events: ["events"],
+  manage_attendance: ["events"],
+  manage_payments: ["events", "payments"],
+  manage_templates: ["events"],
+  manage_welcome: ["welcome"],
+  manage_registrations: ["registration"],
 };
 
 export const isGeneralAdmin = (all: GroupMap, person: string) =>

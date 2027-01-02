@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { welcomeIn } from "@/domain/entry";
 import type { EntryRequest } from "@/domain/types";
 import { FormSheet } from "@/components/FormSheet";
 import { ScheduleFields } from "@/features/entry/ScheduleFields";
@@ -14,7 +15,8 @@ export function RescheduleSheet({
   request: EntryRequest;
   onClose: () => void;
 }) {
-  const config = useApp().entrySetup.welcome;
+  const { settings, entrySetup } = useApp();
+  const config = welcomeIn(settings, entrySetup.welcome);
   const [initial] = useState({
     eventId: request.eventId,
     talkId: request.missedTalk ? undefined : request.talkId,

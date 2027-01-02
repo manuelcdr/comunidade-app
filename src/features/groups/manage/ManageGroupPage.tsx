@@ -29,13 +29,14 @@ export function ManageGroupPage({ id }: { id: GroupId }) {
 
 function ManageGroup({ group, perms }: { group: GroupState; perms: GroupPermissions }) {
   const w = useWords();
+  const { settings } = useApp();
   const navigate = useNavigate();
   const parent = `/comunidade/grupos/${group.id}`;
   const tabs = (
     [
       ["info", "Perfil", perms.editProfile],
       ["participation", "Participação", perms.editParticipation],
-      ["controls", w.Many, perms.editControls],
+      ["controls", w.Many, perms.editControls && settings.modules.events],
       ["accesses", "Acessos", perms.manageAccesses],
     ] as [ManageTab, string, boolean][]
   )

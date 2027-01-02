@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RightAddress } from "@/features/places/RightAddress";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/comunidade/aniversariantes/")({
@@ -8,5 +9,5 @@ export const Route = createFileRoute("/comunidade/aniversariantes/")({
       description: "Quem faz aniversário nesta semana.",
       hidden: true,
     }),
-  component: () => null,
+  component: RightAddress,
 });

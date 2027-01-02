@@ -28,6 +28,7 @@ Fora das camadas: `src/ssr` (página de erro do servidor).
 - `community`: página Comunidade, links e configuração (`settings/`, um arquivo por aba).
 - `entry`: Acolhida e Cadastro: páginas públicas (`public/`), área da equipe (`team/`) e formulários
   (`setup/`).
+- `places`: o que é comum às telas dos recursos: nome, ícone, endereço e a moldura de cada uma.
 - `shell`: o que fica em volta de todas as páginas.
 - `demo`: modo de teste e comparação. Sai quando houver login.
 - `design-system`: guia visual, montado com os componentes de verdade.
@@ -58,11 +59,28 @@ guardado.
 | Usar uma peça em dois assuntos | sem estado: `components`; se fala de pessoas, grupos ou encontros: na pasta desse assunto                              |
 | Ligar e desligar um recurso    | `ModuleKey` em `domain/types.ts` e o texto em `features/community/settings/ModulesTab.tsx`                             |
 
+### Um recurso novo com tela própria
+
+O menu, a tela Comunidade e a configuração não precisam mudar: leem tudo destes lugares, e o TypeScript
+acusa o que faltar.
+
+1. A chave em `PlaceKey` (`domain/types.ts`) e em `placeKeys` (`domain/places.ts`), com a regra de quem
+   vê, se não for para todos.
+2. O nome do endereço em `placeNames` (`lib/page-path.ts`).
+3. Ícone, nome e a linha do cartão em `features/places/places.ts`.
+4. A tela, dentro de `PlaceGate` (quem pode abrir) e `PlaceFrame` (página principal no menu, página com
+   seta quando aberta pela Comunidade).
+5. As duas rotas, `/nome` e `/comunidade/nome`, com os endereços em `pages`, no `vite.config.ts`.
+6. Ligado ou não no exemplo (`example/settings.ts`) e o texto da chave em `ModulesTab.tsx`.
+
+Só um dos dois endereços vale de cada vez, conforme o menu: `rightAddress` leva do outro para ele, e `/`
+leva ao primeiro do menu.
+
 Um arquivo que passa de umas 250 linhas ou cuida de duas coisas costuma pedir divisão.
 
 ## Página ou gaveta
 
-O resumo de um lugar abre em gaveta: um grupo, “Toda a comunidade”, os aniversariantes da semana, alguém.
+O resumo de um lugar abre em gaveta: um grupo, “Toda a comunidade”, os aniversariantes da semana, os links úteis, alguém.
 O que pede espaço ocupa a tela toda: listas longas, configurações, formulários, Acolhida e Cadastro. Nunca
 uma gaveta em cima de outra; a confirmação (`Confirm`) é a única que pode aparecer por cima.
 

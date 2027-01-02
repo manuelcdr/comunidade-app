@@ -22,7 +22,8 @@ export function RoleTab({
   setDirty,
   onPicking,
 }: PeopleTabProps & { role: Role; setDirty: (dirty: boolean) => void }) {
-  const { groups, people } = useApp();
+  const { groups, people, settings } = useApp();
+  const { events } = settings.modules;
   const w = useWords();
   const admins = role === "admins";
   const members = effectiveMembers(groups, group.id, everyoneOf(people));
@@ -68,8 +69,8 @@ export function RoleTab({
     <>
       <p className="px-5 pb-2 pt-4 text-sm text-muted-foreground">
         {!admins
-          ? `Referências do grupo na vida real. São sugeridos como organizadores de nov${w.o}s ${w.many}.`
-          : `Cuidam do grupo no app e criam ${w.many} para ele. Não precisam participar.`}
+          ? `Referências do grupo na vida real.${events ? ` São sugeridos como organizadores de nov${w.o}s ${w.many}.` : ""}`
+          : `Cuidam do grupo no app${events ? ` e criam ${w.many} para ele` : ""}. Não precisam participar.`}
       </p>
       <div className="flex-1 px-3 pb-8">
         {list.length === 0 && (

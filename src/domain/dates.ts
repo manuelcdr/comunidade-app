@@ -59,3 +59,11 @@ export const longDayLabel = (date: Date, withYear = false) =>
       timeZone,
     })
     .replace("-feira", "");
+
+/** "Hoje", "Em 3 dias", "Há 2 dias" */
+export function relativeDay(offset: number) {
+  if (offset === 0) return "Hoje";
+  if (offset === 1) return "Amanhã";
+  if (offset === -1) return "Ontem";
+  return offset > 0 ? `Em ${offset} dias` : `Há ${-offset} dias`;
+}

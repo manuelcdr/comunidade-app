@@ -40,6 +40,7 @@ describe("exemplo guardado no navegador", () => {
         ...seed.settings,
         name: "Minha comunidade",
         newcomerTerm: undefined,
+        menu: undefined,
         modules: {
           birthdays: false,
           links: true,
@@ -55,7 +56,8 @@ describe("exemplo guardado no navegador", () => {
       name: "Minha comunidade",
       newcomerTerm: "recem-chegado",
     });
-    expect(back.settings.modules).toMatchObject({ birthdays: false, welcome: true });
+    expect(back.settings.modules).toMatchObject({ birthdays: false, welcome: true, events: true });
+    expect(back.settings.menu).toEqual(["events"]);
     expect(back.requests.length).toBe(seed.requests.length);
     const talk = back.talks.find((t) => t.id === "conversa-1")!;
     const event = back.events.find((e) => e.id === "boas-vindas-1")!;

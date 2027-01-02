@@ -8,7 +8,7 @@ import { MyProfileSheet } from "@/features/people/MyProfileSheet";
 import { PersonProfileSheet } from "@/features/people/PersonProfileSheet";
 import { BottomNav } from "@/features/shell/BottomNav";
 import { overlays } from "@/lib/overlays";
-import { isMainPage, pagePath, sheetOf } from "@/lib/page-path";
+import { isMainPage, pagePath, placeAt, sheetOf } from "@/lib/page-path";
 import { applyTheme } from "@/lib/theme";
 import { watchTyping } from "@/lib/typing";
 import { startStore } from "@/store/actions/start";
@@ -48,9 +48,11 @@ export function App() {
   return (
     <>
       {/* Always mounted, so what is open in each card and the scroll survive navigation. */}
-      <div hidden={pathname !== "/"}>
-        <Agenda />
-      </div>
+      {ready && settings.modules.events && (
+        <div hidden={placeAt(pathname) !== "events"}>
+          <Agenda />
+        </div>
+      )}
       <Outlet />
       {isAppPage && <BottomNav />}
       {grewFrom !== "profile" && <MyProfileSheet />}

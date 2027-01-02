@@ -1,13 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { HomePage } from "@/features/places/HomePage";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead({
-      title: "Encontros · Comunidade Vila Serena",
-      description:
-        "Acompanhe a agenda da Comunidade Vila Serena: próximos encontros, informações e confirmação de presença.",
+      title: "Comunidade Vila Serena",
+      description: "Organize encontros e participe da vida da comunidade: agenda, grupos e perfil.",
     }),
-  // The agenda stays mounted in `features/shell/App.tsx`, to survive navigation.
-  component: () => null,
+  component: HomePage,
 });

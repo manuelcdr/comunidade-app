@@ -23,7 +23,7 @@ export function NewEventPage(props: NewEventProps) {
   const w = useWords();
   const allowed = audienceOptions(useRules()).length > 0;
   return (
-    <PageGate parent="/" title={`Criar ${w.one}`} allowed={allowed}>
+    <PageGate parent="/encontros" title={`Criar ${w.one}`} allowed={allowed}>
       <NewEvent {...props} />
     </PageGate>
   );
@@ -47,7 +47,7 @@ function NewEvent({ copyOf, template }: NewEventProps) {
   return (
     <EventForm
       {...start}
-      parent="/"
+      parent="/encontros"
       onSave={(event) => {
         eventActions.create(event);
         toast(`${w.One} criad${w.o}`);

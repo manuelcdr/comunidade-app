@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { CalendarPlus, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { groupOrCommunity } from "@/domain/groups";
-import { audienceOptions, permissionsFor } from "@/domain/permissions";
+import { audienceOptions, managesTemplates, permissionsFor } from "@/domain/permissions";
 import type { EventTemplate } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { Confirm } from "@/components/Confirm";
@@ -19,9 +19,9 @@ export function TemplatesPage() {
   const ctx = useRules();
   const w = useWords();
   const canUse = audienceOptions(ctx).length > 0;
-  const canManage = ctx.mine.has("manage_templates");
+  const canManage = managesTemplates(ctx);
   return (
-    <PageGate parent="/" title={`Modelos de ${w.one}`} allowed={canUse || canManage}>
+    <PageGate parent="/encontros" title={`Modelos de ${w.one}`} allowed={canUse || canManage}>
       <Templates canUse={canUse} canManage={canManage} />
     </PageGate>
   );
@@ -34,7 +34,7 @@ function Templates({ canUse, canManage }: { canUse: boolean; canManage: boolean 
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<EventTemplate | null>(null);
   return (
-    <InnerPage parent="/" title={`Modelos de ${w.one}`}>
+    <InnerPage parent="/encontros" title={`Modelos de ${w.one}`}>
       <div className="flex-1 space-y-3 px-5 pb-8 pt-4">
         <p className="text-sm text-muted-foreground">
           Configurações iniciais para começar {w.um} {w.one}.

@@ -16,6 +16,8 @@ interface InnerPageProps {
   action?: ReactNode;
   /** Stays in view under the title (tabs, a search). */
   top?: ReactNode;
+  /** Returns to an earlier view of the same page, instead of leaving it. */
+  back?: { label: string; onBack: () => void } | undefined;
   /** The choice of people took the whole page and brings its own top. */
   replaced?: boolean;
   children: ReactNode;
@@ -31,6 +33,7 @@ export function InnerPage({
   eyebrow,
   action,
   top,
+  back,
   replaced = false,
   children,
 }: InnerPageProps) {
@@ -62,9 +65,9 @@ export function InnerPage({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Voltar"
+              aria-label={back?.label ?? "Voltar"}
               className="h-11 w-11 shrink-0 rounded-full"
-              onClick={() => goBack()}
+              onClick={() => (back ? back.onBack() : goBack())}
             >
               <ArrowLeft aria-hidden className="h-5 w-5" />
             </Button>
@@ -109,7 +112,7 @@ export function PageGate({
   parent: string;
   title: string;
   allowed: boolean;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const { ready } = useApp();
   const [opened, setOpened] = useState(false);

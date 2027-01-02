@@ -32,7 +32,7 @@ export function PresencePage({ id }: { id: string }) {
     event && event.status !== "canceled" && eventPermissions(event, ctx).manages,
   );
   return (
-    <PageGate parent="/" title="Gerenciar presença" allowed={allowed}>
+    <PageGate parent="/encontros" title="Gerenciar presença" allowed={allowed}>
       {event && <Presence event={event} />}
     </PageGate>
   );
@@ -63,7 +63,7 @@ function Presence({ event }: { event: CommunityEvent }) {
 
   return (
     <InnerPage
-      parent="/"
+      parent="/encontros"
       eyebrow={event.title}
       title={perms.canPresence ? "Gerenciar presença" : "Pagamentos"}
       top={

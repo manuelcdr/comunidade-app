@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, ShieldCheck } from "lucide-react";
-import { accessKeys, implied } from "@/domain/access";
+import { accessKeys, accessModules, implied } from "@/domain/access";
 import { effectiveMembers, isAutomatic } from "@/domain/groups";
 import { everyoneOf, nameOf } from "@/domain/people";
 import { capitalize, listText, sameItems } from "@/domain/text";
@@ -21,7 +21,8 @@ export function AccessesForm({
   setDirty,
   onSuggestTeam,
 }: ManageTabProps & { onSuggestTeam: () => void }) {
-  const { groups, people } = useApp();
+  const { groups, people, settings } = useApp();
+  const { modules } = settings;
   const ctx = useRules();
   const w = useWords();
   const texts = useAccessTexts();
@@ -33,6 +34,10 @@ export function AccessesForm({
 
   const members = effectiveMembers(groups, group.id, everyoneOf(people));
   const included = new Set(d.flatMap((key) => implied[key] ?? []));
+  // What was already given stays in view, to be taken back.
+  const offered = accessKeys.filter(
+    (key) => group.accesses.includes(key) || accessModules[key]?.every((m) => modules[m]) !== false,
+  );
   const added = d.filter((key) => !group.accesses.includes(key));
   const removed = group.accesses.filter((key) => !d.includes(key));
   const becomesManaged = d.length > 0 && group.mode !== "managed";
@@ -73,7 +78,7 @@ export function AccessesForm({
               </Button>
             </div>
           )}
-          {accessKeys.map((key) => {
+          {offered.map((key) => {
             const automatic = included.has(key) && !d.includes(key);
             const mine = ctx.mine.has(key);
             const { verb, help } = texts[key];
@@ -99,7 +104,11 @@ export function AccessesForm({
         <section className="space-y-2">
           <h3 className="font-display text-lg font-semibold">Administradores deste grupo</h3>
           <p className="pb-1 text-sm text-muted-foreground">
-            Já podem mudar o perfil, as pessoas e {w.o}s {w.many} do grupo. Além disso:
+            Já podem mudar{" "}
+            {modules.events
+              ? `o perfil, as pessoas e ${w.o}s ${w.many} do grupo`
+              : "o perfil e as pessoas do grupo"}
+            . Além disso:
           </p>
           <SwitchRow
             title="Escolher outros administradores"

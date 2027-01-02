@@ -1,16 +1,66 @@
+import { placeKeys } from "@/domain/places";
+import type { PlaceKey } from "@/domain/types";
+
 /** "/comunidade/" and "/comunidade" are the same page: static hosting adds the final slash. */
 export const pagePath = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
 
-/** The two pages of the bottom menu. */
-export const isMainPage = (pathname: string) => ["/", "/comunidade"].includes(pagePath(pathname));
+/**
+ * Each resource has one address in the bottom menu ("/aniversariantes") and another when opened from
+ * Comunidade ("/comunidade/aniversariantes"). Only one of them serves at a time: see `rightAddress`.
+ */
+export const placeNames: Record<PlaceKey, string> = {
+  events: "encontros",
+  birthdays: "aniversariantes",
+  links: "links",
+  welcome: "acolhida",
+  registration: "cadastro",
+};
+
+export const placePath = (key: PlaceKey, inMenu: boolean) =>
+  `${inMenu ? "" : "/comunidade"}/${placeNames[key]}`;
+
+/** Whole year of the birthdays, which in the menu is the page itself. */
+export const birthdaysYearPath = "/comunidade/aniversariantes/todos";
+
+/** The resource in view, in either of its addresses. */
+export function placeAt(pathname: string): PlaceKey | null {
+  const path = pagePath(pathname);
+  if (path === birthdaysYearPath) return "birthdays";
+  return (
+    placeKeys.find((key) => path === placePath(key, true) || path === placePath(key, false)) ?? null
+  );
+}
+
+/**
+ * Where the address leads in this community, for this person: old links keep working when the menu
+ * changes, and "/" opens the first of the menu.
+ */
+export function rightAddress(
+  pathname: string,
+  { menu, home }: { menu: PlaceKey[]; home: PlaceKey | null },
+): string {
+  const path = pagePath(pathname);
+  if (path === "/") return home ? placePath(home, true) : "/comunidade";
+  const key = placeAt(path);
+  if (!key || menu.includes(key) !== path.startsWith("/comunidade/")) return path;
+  return placePath(key, menu.includes(key));
+}
+
+/** The pages of the bottom menu. */
+export const isMainPage = (pathname: string) => {
+  const path = pagePath(pathname);
+  return ["/", "/comunidade", ...placeKeys.map((key) => placePath(key, true))].includes(path);
+};
 
 /** What opens in a sheet over Comunidade, with an address of its own. */
-export type PlaceSheet = { name: "everyone" | "birthdays" } | { name: "group"; id: string };
+export type PlaceSheet =
+  { name: "everyone" | "birthdays" | "links" } | { name: "group"; id: string };
 
 export function sheetOf(pathname: string): PlaceSheet | null {
   const path = pagePath(pathname);
   if (path === "/comunidade/geral") return { name: "everyone" };
-  if (path === "/comunidade/aniversariantes") return { name: "birthdays" };
+  if (path === placePath("birthdays", false)) return { name: "birthdays" };
+  if (path === placePath("links", false)) return { name: "links" };
   const id = /^\/comunidade\/grupos\/([^/]+)$/.exec(path)?.[1];
   return id ? { name: "group", id: decodeURIComponent(id) } : null;
 }

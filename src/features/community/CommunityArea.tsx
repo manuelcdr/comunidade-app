@@ -3,8 +3,10 @@ import { useRouterState } from "@tanstack/react-router";
 import type { GroupId } from "@/domain/types";
 import { CommunityPage } from "@/features/community/CommunityPage";
 import { EveryoneSheet } from "@/features/community/EveryoneSheet";
+import { LinksSheet } from "@/features/community/UsefulLinks";
 import { GroupSheet } from "@/features/groups/GroupSheet";
 import { BirthdaysSheet } from "@/features/people/BirthdaysSheet";
+import { usePlaces } from "@/features/places/use-places";
 import { basePage, sheetOf } from "@/lib/page-path";
 import { useApp } from "@/store/hooks";
 import { useUi } from "@/store/ui-store";
@@ -15,7 +17,8 @@ import { useUi } from "@/store/ui-store";
  */
 export function CommunityArea({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { ready, settings } = useApp();
+  const { ready } = useApp();
+  const { inCommunity } = usePlaces();
   const { person } = useUi();
   const sheet = sheetOf(pathname);
   const inView = basePage(pathname) === "/comunidade";
@@ -32,7 +35,8 @@ export function CommunityArea({ children }: { children: ReactNode }) {
       {inView && ready && (
         <>
           <EveryoneSheet open={open === "everyone"} />
-          <BirthdaysSheet open={open === "birthdays" && settings.modules.birthdays} />
+          <BirthdaysSheet open={open === "birthdays" && inCommunity.includes("birthdays")} />
+          <LinksSheet open={open === "links" && inCommunity.includes("links")} />
           <GroupSheet id={group} open={open === "group"} />
         </>
       )}

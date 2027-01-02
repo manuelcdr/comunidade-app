@@ -1,6 +1,6 @@
 import { Ban, BookmarkPlus, Copy, Pencil, RotateCcw, Trash2, UserCheck } from "lucide-react";
 import { canDelete, isPast } from "@/domain/events";
-import { eventPermissions, type RuleContext } from "@/domain/permissions";
+import { eventPermissions, managesTemplates, type RuleContext } from "@/domain/permissions";
 import type { Words } from "@/domain/terms";
 import type { CommunityEvent } from "@/domain/types";
 import type { AdminMenuItems } from "@/components/AdminMenu";
@@ -28,7 +28,7 @@ export function eventMenu(
       },
     canEdit && { label: `Copiar ${w.one}`, icon: Copy, onSelect: () => run("copy") },
     canEdit &&
-      ctx.mine.has("manage_templates") && {
+      managesTemplates(ctx) && {
         label: "Salvar como modelo",
         icon: BookmarkPlus,
         onSelect: () => run("template"),

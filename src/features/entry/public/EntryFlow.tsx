@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { acceptsWelcome } from "@/domain/entry";
+import { acceptsWelcome, welcomeIn } from "@/domain/entry";
 import {
   missingIn,
   readAnswers,
@@ -71,7 +71,7 @@ export function EntryFlow({
   const [missing, setMissing] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<EntryRequest | null>(null);
 
-  const welcome = kind === "welcome" ? (config as WelcomeConfig) : null;
+  const welcome = kind === "welcome" ? welcomeIn(app.settings, config as WelcomeConfig) : null;
   const questions = visibleSteps(config);
   const schedules = Boolean(welcome && (welcome.talk || welcome.chooseEvent));
   const total = 1 + questions.length + (schedules ? 1 : 0);

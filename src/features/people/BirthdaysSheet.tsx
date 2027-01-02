@@ -1,9 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
-import { birthdaysAround, birthdayWhen } from "@/domain/birthdays";
+import { birthdaysAround } from "@/domain/birthdays";
+import { relativeDay } from "@/domain/dates";
 import { Button } from "@/components/ui/button";
 import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { BirthdayList } from "@/features/people/BirthdayList";
 import { PlaceSheet } from "@/features/shell/PlaceSheet";
+import { birthdaysYearPath } from "@/lib/page-path";
 import { useApp } from "@/store/hooks";
 
 /** Who has a birthday today and this week. Dragging it up shows the whole year. */
@@ -13,8 +15,7 @@ export function BirthdaysSheet({ open }: { open: boolean }) {
   const near = birthdaysAround(people, now, 0, 364);
   const week = near.filter((b) => b.offset <= 7);
   const next = week.length ? undefined : near[0];
-  const grow = () =>
-    void navigate({ to: "/comunidade/aniversariantes/todos", state: { grewFrom: "place" } });
+  const grow = () => void navigate({ to: birthdaysYearPath, state: { grewFrom: "place" } });
   return (
     <PlaceSheet open={open} onGrow={grow} className="space-y-4">
       <div className="pr-12">
@@ -30,7 +31,7 @@ export function BirthdaysSheet({ open }: { open: boolean }) {
       )}
       {next && (
         <BirthdayList
-          title={`O próximo é ${birthdayWhen(next.offset).toLowerCase()}`}
+          title={`O próximo é ${relativeDay(next.offset).toLowerCase()}`}
           entries={[next]}
         />
       )}

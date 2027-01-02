@@ -7,6 +7,7 @@ export const exampleSettings: CommunitySettings = {
   term: "encontro",
   newcomerTerm: "recem-chegado",
   modules: {
+    events: true,
     birthdays: true,
     links: true,
     guests: true,
@@ -15,6 +16,7 @@ export const exampleSettings: CommunitySettings = {
     welcome: true,
     registration: true,
   },
+  menu: ["events"],
   links: [
     {
       id: "pix",

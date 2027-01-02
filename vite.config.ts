@@ -26,10 +26,17 @@ export default defineConfig(({ command }) => ({
         // Every route without a parameter must be listed here to exist in the preview.
         pages: [
           { path: "/" },
+          { path: "/encontros" },
+          { path: "/aniversariantes" },
+          { path: "/links" },
+          { path: "/acolhida" },
+          { path: "/cadastro" },
           { path: "/encontros/novo" },
           { path: "/encontros/modelos" },
           { path: "/encontros/modelos/novo" },
           { path: "/comunidade" },
+          { path: "/comunidade/encontros" },
+          { path: "/comunidade/links" },
           { path: "/comunidade/geral" },
           { path: "/comunidade/pessoas" },
           { path: "/comunidade/pessoas/nova" },

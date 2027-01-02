@@ -2,7 +2,7 @@
 
 Referência única das regras em vigor. O código correspondente fica em `src/domain`, com testes ao
 lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts` (presença),
-`money.ts` (valores), `payments.ts` (pagamentos), `registration.ts` (cadastro), `entry.ts`, `entry-form.ts` e `newcomers.ts`
+`places.ts` (menu e tela Comunidade), `money.ts` (valores), `payments.ts` (pagamentos), `registration.ts` (cadastro), `entry.ts`, `entry-form.ts` e `newcomers.ts`
 (acolhida e pedidos de cadastro).
 
 ## Fase atual
@@ -14,7 +14,17 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 ## Menu
 
-- Não há barra no topo. O menu de baixo leva a Encontros, Comunidade e ao próprio perfil.
+- Não há barra no topo. O menu de baixo tem de 3 a 5 itens e nunca rola para o lado.
+- **Comunidade** e **Perfil** ficam sempre. Os outros, de 1 a 3, a comunidade escolhe e ordena em
+  “Configurar a comunidade”, na aba Recursos: Encontros, Aniversariantes, Links úteis, Acolhida e Cadastro.
+  O menu é o mesmo para todos, e uma comunidade nova começa com Encontros.
+- O primeiro do menu abre o app. Ele é sempre algo que todos veem.
+- Acolhida e Cadastro só aparecem para a equipe que cuida deles; para os outros, o menu tem um item a menos.
+- O que está ligado e não está no menu fica como um cartão na tela Comunidade, sem repetir.
+- Um recurso desligado sai dos dois lugares e volta para onde estava ao ser ligado de novo. Links úteis
+  só aparece quando há algum link.
+- Se nada do que todos veem estiver ligado, o app abre na Comunidade.
+- Mudar o menu não quebra links já enviados: o endereço antigo leva ao lugar atual.
 - O nome, o símbolo e a frase da comunidade aparecem no alto da tela Comunidade.
 
 ## Tela Comunidade
@@ -190,6 +200,8 @@ O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado
 - As palavras para “encontro”, “recém-chegado” e “conversa” vêm de uma lista ou são escritas em
   “Outro”. Ao escrever, o app sugere o plural e “o” ou “a”, e a comunidade corrige se precisar.
 - Desligar um recurso só esconde. Ao ligar de novo, tudo volta.
+- Encontros também pode ser desligado: somem a agenda, os acessos e as opções que dependem dela, e quem
+  está chegando não escolhe o primeiro encontro.
 
 ## Para depois
 

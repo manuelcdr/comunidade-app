@@ -1,12 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import type { PlaceKey } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { Section, Spec } from "@/features/design-system/Spec";
+import { MenuBar } from "@/features/shell/MenuBar";
+import { menuEntries } from "@/features/shell/menu-entries";
 import { useApp } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
 /** The summary of a place is a sheet; what asks for room is a page. */
 export function SheetsSection() {
-  const { people } = useApp();
+  const app = useApp();
+  const { people } = app;
   return (
     <>
       <Section
@@ -15,9 +19,29 @@ export function SheetsSection() {
         intro="O resumo abre em uma gaveta. O que pede espaço ocupa a tela toda. Nunca uma gaveta em cima de outra."
       >
         <Spec
+          name="Menu de baixo"
+          code="MenuBar"
+          use="Até 3 recursos escolhidos pela comunidade, Comunidade e Perfil."
+          rule="Nunca rola para o lado. Com 3 itens, o ícone fica ao lado do nome; com 4 ou 5, em cima. O primeiro abre o app."
+        >
+          <div className="-mx-4 space-y-3 bg-secondary px-1 py-4">
+            {([["events"], ["events", "birthdays", "welcome"]] as PlaceKey[][]).map((menu) => (
+              <div key={menu.length} aria-hidden className="flex justify-center">
+                <MenuBar items={menuEntries(app, menu, "events")}>
+                  {({ key }, className, content) => (
+                    <span key={key} className={className}>
+                      {content}
+                    </span>
+                  )}
+                </MenuBar>
+              </div>
+            ))}
+          </div>
+        </Spec>
+        <Spec
           name="Gaveta que cresce"
           code="PlaceSheet"
-          use="Um grupo, Toda a comunidade, aniversariantes."
+          use="Um grupo, Toda a comunidade, aniversariantes, links úteis."
           rule="Largura total no celular. Fecha no X ou arrastando. Gerenciar ou ver mais a faz crescer até ocupar a tela, e voltar a encolhe de novo."
         >
           <Button
@@ -31,7 +55,7 @@ export function SheetsSection() {
         <Spec
           name="Página interna"
           code="InnerPage"
-          use="A lista de pessoas, Acolhida, Cadastro."
+          use="A lista de pessoas, um pedido de entrada."
           rule="Seta de voltar no alto, endereço próprio e, se houver, a ação principal fixa na base."
         >
           <Button
@@ -39,7 +63,7 @@ export function SheetsSection() {
             variant="ghost"
             className="h-11 w-full rounded-xl bg-secondary font-bold text-secondary-foreground hover:bg-secondary/80"
           >
-            <Link to="/comunidade/aniversariantes/todos">Abrir exemplo</Link>
+            <Link to="/comunidade/pessoas">Abrir exemplo</Link>
           </Button>
         </Spec>
         <Spec
@@ -59,7 +83,7 @@ export function SheetsSection() {
         <Spec
           name="Gaveta curta"
           code="ContentSheet"
-          use="Links úteis e conteúdos breves."
+          use="Modo de teste e conteúdos breves."
           rule="Altura automática pelo conteúdo."
         >
           <Button

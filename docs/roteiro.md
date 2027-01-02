@@ -7,6 +7,7 @@
 - [x] Grupos com acessos opcionais, escudo, arquivar e reativar.
 - [x] Pessoas, meu perfil, aniversariantes, links úteis e configuração da comunidade.
 - [x] Cancelar presença: tocar e confirmar, escolhido na comparação com segurar o botão.
+- [x] Menu de baixo escolhido por cada comunidade, com o que abre o app.
 - [x] Modo de teste: ver como outra pessoa e recomeçar o exemplo.
 - [x] Acolhida e Cadastro: páginas públicas, formulários da comunidade, conversas e aprovação.
 
@@ -19,6 +20,7 @@
 
 ## No radar
 
+- [ ] Produtos e serviços da comunidade, oferecidos pelas próprias pessoas.
 - [ ] Arquivos e etapas condicionais nos formulários de entrada.
 - [ ] Lista de espera, carona, encontros que se repetem, pagamento no app.
 - [ ] Somar os padrões de vários grupos no mesmo encontro.

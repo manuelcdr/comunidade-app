@@ -6,6 +6,7 @@ import {
   reopen,
   reschedule,
   scheduleError,
+  welcomeIn,
   type Acceptance,
 } from "@/domain/entry";
 import type { EntryKind, EntryRequest, EntrySetup, Talk, TermChoice } from "@/domain/types";
@@ -23,7 +24,7 @@ export const entryActions = {
     const s = appStore.get();
     const error =
       request.kind === "welcome"
-        ? scheduleError(s, s.entrySetup.welcome, request, new Date())
+        ? scheduleError(s, welcomeIn(s.settings, s.entrySetup.welcome), request, new Date())
         : null;
     if (!error) appStore.set((now) => ({ requests: [...now.requests, request] }));
     return error;

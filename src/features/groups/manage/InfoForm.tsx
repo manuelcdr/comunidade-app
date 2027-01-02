@@ -17,7 +17,8 @@ export function InfoForm({
   setDirty,
   canArchive,
 }: ManageTabProps & { canArchive: boolean }) {
-  const { groups } = useApp();
+  const { groups, settings } = useApp();
+  const { events } = settings.modules;
   const w = useWords();
   const initial = toGroupInfo(group);
   const [d, setD] = useState(initial);
@@ -57,8 +58,10 @@ export function InfoForm({
         body={
           <>
             <p>
-              O grupo sai das listas, não recebe nov{w.o}s {w.many} e deixa de dar acessos. {w.O}s{" "}
-              {w.many} já marcad{w.o}s continuam. Dá para reativar depois.
+              {events
+                ? `O grupo sai das listas, não recebe nov${w.o}s ${w.many} e deixa de dar acessos. ${w.O}s ${w.many} já marcad${w.o}s continuam.`
+                : "O grupo sai das listas e deixa de dar acessos."}{" "}
+              Dá para reativar depois.
             </p>
             {fed.length > 0 && (
               <p className="font-semibold text-foreground">

@@ -12,7 +12,8 @@ import { useApp, useWords } from "@/store/hooks";
 
 /** Who finds the group and how people join. Saving first tells who enters and who leaves. */
 export function ParticipationForm({ group, setDirty }: ManageTabProps) {
-  const { groups, people } = useApp();
+  const { groups, people, settings } = useApp();
+  const { events } = settings.modules;
   const w = useWords();
   const everyone = everyoneOf(people);
   const initial: Participation = {
@@ -73,9 +74,11 @@ export function ParticipationForm({ group, setDirty }: ManageTabProps) {
                 Deixam de ser responsáveis: {names(impact.losingRoles)}.
               </p>
             )}
-            <p>
-              Quem já confirmou presença em {w.um} {w.one} continua confirmado.
-            </p>
+            {events && (
+              <p>
+                Quem já confirmou presença em {w.um} {w.one} continua confirmado.
+              </p>
+            )}
           </>
         }
       />

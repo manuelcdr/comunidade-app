@@ -50,14 +50,6 @@ export function birthdaysAround(
     .sort((a, b) => a.offset - b.offset || byName(a.person, b.person));
 }
 
-/** "Hoje", "Em 3 dias", "Há 2 dias" */
-export function birthdayWhen(offset: number) {
-  if (offset === 0) return "Hoje";
-  if (offset === 1) return "Amanhã";
-  if (offset === -1) return "Ontem";
-  return offset > 0 ? `Em ${offset} dias` : `Há ${-offset} dias`;
-}
-
 /** The same order, split by month: "janeiro", "fevereiro"… and, in another year, "março de 2027". */
 export function birthdaysByMonth(entries: BirthdayEntry[], now: Date) {
   const [y, mo, da] = dayOf(now).split("-").map(Number) as [number, number, number];

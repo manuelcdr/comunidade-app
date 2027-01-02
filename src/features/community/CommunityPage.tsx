@@ -1,33 +1,30 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Cake, HandHeart, Link2, Plus, UserCheck } from "lucide-react";
-import { birthdaysAround, birthdayWhen } from "@/domain/birthdays";
-import { needsAttention, requestStage } from "@/domain/entry";
+import { Plus } from "lucide-react";
 import { effectiveMembers, findGroups } from "@/domain/groups";
-import { callName } from "@/domain/people";
-import { inEntryTeam, permissionsFor } from "@/domain/permissions";
-import { countText } from "@/domain/text";
+import { permissionsFor } from "@/domain/permissions";
 import { COMMUNITY, type GroupId } from "@/domain/types";
 import { FilterChips } from "@/components/FilterChips";
 import { LoadingCards } from "@/components/LoadingCards";
 import { SearchField } from "@/components/SearchField";
 import { Button } from "@/components/ui/button";
 import { CommunityHeading } from "@/features/community/CommunityHeading";
-import { LinksSheet } from "@/features/community/LinksSheet";
 import { ShortcutTile } from "@/features/community/ShortcutTile";
 import { ViewingAs } from "@/features/demo/ViewingAs";
-import { entryPaths } from "@/features/entry/entry-paths";
 import { GroupCard } from "@/features/groups/GroupCard";
+import { CompleteProfile } from "@/features/people/CompleteProfile";
+import { places } from "@/features/places/places";
+import { usePlaces } from "@/features/places/use-places";
+import { placePath } from "@/lib/page-path";
 import { useApp, useRules } from "@/store/hooks";
 import { ui, useUi, type GroupFilter } from "@/store/ui-store";
 
-/** Second main page: groups, birthdays, links and what the administration does. */
+/** Main page that is always in the menu: the whole community, its groups and what is not in the menu. */
 export function CommunityPage() {
   const app = useApp();
-  const { groups, people, settings, now, ready } = app;
+  const { groups, ready } = app;
   const { groupQuery: query, groupFilter: chosen } = useUi();
   const ctx = useRules();
-  const [links, setLinks] = useState(false);
+  const { inCommunity, home } = usePlaces();
 
   const managesGroups = ctx.mine.has("manage_groups");
   const known = findGroups(groups, query).filter((g) => permissionsFor(ctx, g.id).canSee);
@@ -38,11 +35,6 @@ export function CommunityPage() {
   const visible = known.filter((g) =>
     filter === "archived" ? g.archived : !g.archived && (filter === "all" || g.accesses.length > 0),
   );
-  const nextBirthday = birthdaysAround(people, now, 0)[0];
-  const showBirthdays = settings.modules.birthdays;
-  const entries = (["welcome", "registration"] as const).filter((kind) => inEntryTeam(ctx, kind));
-  const showLinks = settings.modules.links && settings.links.length > 0;
-
   const count = (id: GroupId) => effectiveMembers(groups, id, ctx.everyone).length;
 
   return (
@@ -57,59 +49,22 @@ export function CommunityPage() {
         />
       ) : (
         <>
+          {!home && <CompleteProfile />}
           <GroupCard
             group={groups[COMMUNITY]!}
             count={permissionsFor(ctx, COMMUNITY).viewParticipants ? count(COMMUNITY) : undefined}
           />
-          {(showBirthdays || showLinks) && (
-            <div
-              className={`mt-3 grid gap-3 ${showBirthdays && showLinks ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"}`}
-            >
-              {showBirthdays && (
+          {inCommunity.length > 0 && (
+            <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+              {inCommunity.map((key) => (
                 <ShortcutTile
-                  icon={Cake}
-                  title="Aniversariantes"
-                  detail={
-                    nextBirthday
-                      ? `${birthdayWhen(nextBirthday.offset)}: ${callName(nextBirthday.person)}`
-                      : "Ninguém nos próximos dias"
-                  }
-                  link={{ to: "/comunidade/aniversariantes", state: { over: true } }}
+                  key={key}
+                  icon={places[key].icon}
+                  title={places[key].title(app)}
+                  detail={places[key].detail(app, ctx)}
+                  to={placePath(key, false)}
                 />
-              )}
-              {showLinks && (
-                <ShortcutTile
-                  icon={Link2}
-                  title="Links úteis"
-                  detail={settings.links.map((l) => l.title).join(", ")}
-                  onOpen={() => setLinks(true)}
-                />
-              )}
-            </div>
-          )}
-
-          {entries.length > 0 && (
-            <div
-              className={`mt-3 grid gap-3 ${entries.length > 1 ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"}`}
-            >
-              {entries.map((kind) => {
-                const waiting = app.requests.filter(
-                  (r) => r.kind === kind && needsAttention(requestStage(r, app, now)),
-                ).length;
-                return (
-                  <ShortcutTile
-                    key={kind}
-                    icon={kind === "welcome" ? HandHeart : UserCheck}
-                    title={app.entrySetup[kind].name}
-                    detail={
-                      waiting
-                        ? `${countText(waiting, "pedido espera", "pedidos esperam")} você`
-                        : "Nada esperando você"
-                    }
-                    link={{ to: "/comunidade/$entrada", params: { entrada: entryPaths[kind] } }}
-                  />
-                );
-              })}
+              ))}
             </div>
           )}
 
@@ -178,8 +133,6 @@ export function CommunityPage() {
           <ViewingAs />
         </>
       )}
-
-      {links && <LinksSheet onClose={() => setLinks(false)} />}
     </main>
   );
 }

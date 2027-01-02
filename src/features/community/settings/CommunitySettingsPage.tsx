@@ -110,7 +110,7 @@ function Settings() {
           tabs={[
             ["identity", "Identidade"],
             ["modules", "Recursos"],
-            ["defaults", w.Many],
+            ...(s.modules.events ? ([["defaults", w.Many]] as [Tab, string][]) : []),
             ["contact", "Contato"],
           ]}
           value={tab}

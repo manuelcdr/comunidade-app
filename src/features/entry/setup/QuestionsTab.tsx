@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
+import { welcomeIn } from "@/domain/entry";
 import { blankQuestion, blankStep, moveItem } from "@/domain/entry-form";
 import type { FormStep } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
 import { questionKinds } from "@/features/entry/setup/question-kinds";
+import { useApp } from "@/store/hooks";
 
 const icon = "h-11 w-10 shrink-0 rounded-full text-muted-foreground";
 
@@ -18,6 +20,7 @@ export function QuestionsTab({
   onEdit,
 }: SetupTabProps & { onEdit: (questionId: string) => void }) {
   const [removing, setRemoving] = useState<FormStep | null>(null);
+  const { settings } = useApp();
   const { steps } = config;
   const setStep = (id: string, patch: Partial<FormStep>) =>
     onChange({ steps: steps.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
@@ -127,7 +130,7 @@ export function QuestionsTab({
         <Plus aria-hidden className="h-4 w-4" />
         Adicionar etapa
       </Button>
-      {welcome && (welcome.talk || welcome.chooseEvent) && (
+      {welcome && (welcome.talk || welcomeIn(settings, welcome).chooseEvent) && (
         <FixedStep
           number={steps.length + 2}
           title="Quando fica bom?"

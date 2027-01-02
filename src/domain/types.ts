@@ -219,8 +219,11 @@ export interface EventTemplate {
 
 /* ---------- Community ---------- */
 
-export type ModuleKey =
-  "birthdays" | "links" | "guests" | "payments" | "newcomers" | "welcome" | "registration";
+/** Resources with a screen of their own, which the community puts in the bottom menu or not. */
+export type PlaceKey = "events" | "birthdays" | "links" | "welcome" | "registration";
+
+/** Everything a community may turn off. */
+export type ModuleKey = PlaceKey | "guests" | "payments" | "newcomers";
 
 export interface UsefulLink {
   id: string;
@@ -253,6 +256,8 @@ export interface CommunitySettings {
   /** How it calls whoever is arriving. Ready ones: `newcomerTerms`. */
   newcomerTerm: TermChoice;
   modules: Record<ModuleKey, boolean>;
+  /** Bottom menu, in order; the first one opens the app. Read with `domain/places.ts`. */
+  menu: PlaceKey[];
   links: UsefulLink[];
 }
 

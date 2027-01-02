@@ -11,14 +11,14 @@ export function EditEventPage({ id }: { id: string }) {
   const w = useWords();
   return (
     <PageGate
-      parent="/"
+      parent="/encontros"
       title={`Editar ${w.one}`}
       allowed={Boolean(event && eventPermissions(event, ctx).canEdit)}
     >
       {event && (
         <EventForm
           event={event}
-          parent="/"
+          parent="/encontros"
           onSave={(changed) => {
             eventActions.saveForm(changed);
             toast("Alterações salvas");

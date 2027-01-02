@@ -1,14 +1,8 @@
 import type { EntryKind } from "@/domain/types";
+import { placeNames } from "@/lib/page-path";
 
 /** Name of each way in, in the addresses used by the team. */
-export const entryPaths: Record<EntryKind, string> = {
-  welcome: "acolhida",
-  registration: "cadastro",
-};
+export const entryPaths: Record<EntryKind, string> = placeNames;
 
 export const entryOf = (path: string): EntryKind | undefined =>
-  path === entryPaths.welcome
-    ? "welcome"
-    : path === entryPaths.registration
-      ? "registration"
-      : undefined;
+  (["welcome", "registration"] as const).find((kind) => entryPaths[kind] === path);

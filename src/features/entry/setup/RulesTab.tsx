@@ -7,7 +7,7 @@ import { SwitchRow } from "@/components/SwitchRow";
 import { TermField } from "@/components/TermField";
 import { Input } from "@/components/ui/input";
 import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
-import { useWords } from "@/store/hooks";
+import { useApp, useWords } from "@/store/hooks";
 
 const keepOptions = [
   { value: "0", label: "Sempre" },
@@ -28,6 +28,7 @@ export function RulesTab({
   onTerm: (term: TermChoice) => void;
 }) {
   const w = useWords();
+  const { events } = useApp().settings.modules;
   const t = talkWords(welcome?.talkTerm ?? "conversa");
   return (
     <>
@@ -78,40 +79,44 @@ export function RulesTab({
                 </label>
               </>
             )}
-            <SwitchRow
-              title={`Escolher ${w.o} primeir${w.o} ${w.one}`}
-              help={`A página mostra ${w.o}s ${w.many} marcad${w.o}s para receber quem chega.`}
-              checked={welcome.chooseEvent}
-              onChange={(chooseEvent) => onChange({ chooseEvent })}
-            />
-          </section>
-          <div>
-            <span className={fieldLabel}>Quando deixa de ser {newcomerWords(term).one}</span>
-            <SegmentedControl
-              label="Quando deixa de ser recém-chegado"
-              className="mt-1.5"
-              options={[
-                { value: "auto", label: `Depois de ${w.many}` },
-                { value: "manual", label: "À mão" },
-              ]}
-              value={welcome.graduateAfter ? "auto" : "manual"}
-              onChange={(v) => onChange({ graduateAfter: v === "auto" ? 1 : 0 })}
-            />
-            {welcome.graduateAfter > 0 ? (
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-sm">Quant{w.o}s, contando no dia seguinte</span>
-                <Stepper
-                  label={`Quant${w.o}s ${w.many}`}
-                  value={welcome.graduateAfter}
-                  onChange={(graduateAfter) => onChange({ graduateAfter })}
-                />
-              </div>
-            ) : (
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                Quem cadastra pessoas desmarca no cadastro.
-              </p>
+            {events && (
+              <SwitchRow
+                title={`Escolher ${w.o} primeir${w.o} ${w.one}`}
+                help={`A página mostra ${w.o}s ${w.many} marcad${w.o}s para receber quem chega.`}
+                checked={welcome.chooseEvent}
+                onChange={(chooseEvent) => onChange({ chooseEvent })}
+              />
             )}
-          </div>
+          </section>
+          {events && (
+            <div>
+              <span className={fieldLabel}>Quando deixa de ser {newcomerWords(term).one}</span>
+              <SegmentedControl
+                label="Quando deixa de ser recém-chegado"
+                className="mt-1.5"
+                options={[
+                  { value: "auto", label: `Depois de ${w.many}` },
+                  { value: "manual", label: "À mão" },
+                ]}
+                value={welcome.graduateAfter ? "auto" : "manual"}
+                onChange={(v) => onChange({ graduateAfter: v === "auto" ? 1 : 0 })}
+              />
+              {welcome.graduateAfter > 0 ? (
+                <div className="mt-2 flex items-center justify-between gap-3">
+                  <span className="text-sm">Quant{w.o}s, contando no dia seguinte</span>
+                  <Stepper
+                    label={`Quant${w.o}s ${w.many}`}
+                    value={welcome.graduateAfter}
+                    onChange={(graduateAfter) => onChange({ graduateAfter })}
+                  />
+                </div>
+              ) : (
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Quem cadastra pessoas desmarca no cadastro.
+                </p>
+              )}
+            </div>
+          )}
           <div>
             <span className={fieldLabel}>Quem vê as respostas e anotações</span>
             <SegmentedControl

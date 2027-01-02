@@ -148,6 +148,18 @@ describe("o que cada um enxerga dos confirmados", () => {
     const p = eventPermissions(ev("almoco-comunidade"), off);
     expect([p.controls.guests, p.canPayment]).toEqual([false, false]);
   });
+  test("com os encontros desligados, ninguém vê nem muda nenhum, nem a administração geral", () => {
+    const off = createContext({
+      groups: seed.groups,
+      everyone,
+      viewer: "cida",
+      modules: { ...seed.settings.modules, events: false },
+      now,
+    });
+    const p = eventPermissions(ev("almoco-comunidade"), off);
+    expect([p.visible, p.canEdit, p.canPresence, p.canPayment]).toEqual(Array(4).fill(false));
+    expect(audienceOptions(off)).toEqual([]);
+  });
 });
 
 describe("valores", () => {

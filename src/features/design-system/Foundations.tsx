@@ -75,7 +75,11 @@ const spacing = [
 ] as const;
 
 const layoutRules = [
-  ["Menu principal", "BottomNav", "Encontros, Comunidade e Perfil; flutua a 16px da base"],
+  [
+    "Menu principal",
+    "BottomNav",
+    "De 1 a 3 recursos escolhidos, Comunidade e Perfil; flutua a 16px da base",
+  ],
   ["Largura do conteúdo", "max-w-xl", "Máx. 576px, centralizado; margem lateral 16px"],
   ["Título → descrição", "mt-1", "4px"],
   ["Descrição → primeira data", "mt-4", "16px"],

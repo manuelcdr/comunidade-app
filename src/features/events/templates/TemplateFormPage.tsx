@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { blankEvent } from "@/domain/new-event";
-import { eventPermissions } from "@/domain/permissions";
+import { eventPermissions, managesTemplates } from "@/domain/permissions";
 import { draftFromTemplate, templateFromEvent } from "@/domain/templates";
 import { EventForm } from "@/features/events/form/EventForm";
 import { PageGate } from "@/features/shell/InnerPage";
@@ -21,8 +21,7 @@ interface TemplateFormProps {
 export function TemplateFormPage(props: TemplateFormProps) {
   const { templates } = useApp();
   const allowed =
-    useRules().mine.has("manage_templates") &&
-    (!props.id || templates.some((t) => t.id === props.id));
+    managesTemplates(useRules()) && (!props.id || templates.some((t) => t.id === props.id));
   return (
     <PageGate parent={parent} title="Modelo" allowed={allowed}>
       <TemplateForm {...props} />

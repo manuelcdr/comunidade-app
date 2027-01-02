@@ -100,7 +100,9 @@ function activeControls(
 }
 
 export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
-  const { groups, everyone, viewer, mine } = ctx;
+  const { groups, everyone, viewer, mine, modules } = ctx;
+  // Without the resource nobody sees or changes events, whatever the access.
+  const on = modules.events;
   const belongs = e.audience.some((id) =>
     id === COMMUNITY
       ? everyone.includes(viewer)
@@ -113,16 +115,17 @@ export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
   );
   const confirmed = Boolean(confirmationOf(e, viewer));
   const organizes = e.contacts.some((c) => c.personId === viewer);
-  const canEdit = mine.has("manage_events") || adminOfMain;
-  const controls = activeControls(e.controls, ctx.modules);
-  const canPresence = canEdit || mine.has("manage_attendance");
+  const canEdit = on && (mine.has("manage_events") || adminOfMain);
+  const controls = activeControls(e.controls, modules);
+  const canPresence = on && (canEdit || mine.has("manage_attendance"));
   const canPayment =
+    on &&
     controls.payment &&
     e.contribution.kind !== "gratuito" &&
     (canEdit || mine.has("manage_payments"));
   const manages = canPresence || canPayment;
   return {
-    visible: belongs || confirmed || organizes || adminOfAny || mine.has("see_all_events"),
+    visible: on && (belongs || confirmed || organizes || adminOfAny || mine.has("see_all_events")),
     /** Seeing an event is not the same as being invited to it. */
     canParticipate: belongs,
     canEdit,
@@ -130,13 +133,14 @@ export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
     canPayment,
     manages,
     showConfirmed: manages ? ("list" as const) : controls.showConfirmed,
-    seeNewcomers: !ctx.modules.newcomers || canPresence || mine.has("see_newcomers"),
+    seeNewcomers: !modules.newcomers || canPresence || mine.has("see_newcomers"),
     controls,
   };
 }
 
 /** Groups the viewer may create events for. */
 export function audienceOptions(ctx: RuleContext): GroupId[] {
+  if (!ctx.modules.events) return [];
   return Object.values(ctx.groups)
     .filter(
       (g) =>
@@ -145,6 +149,9 @@ export function audienceOptions(ctx: RuleContext): GroupId[] {
     )
     .map((g) => g.id);
 }
+
+export const managesTemplates = (ctx: RuleContext) =>
+  ctx.modules.events && ctx.mine.has("manage_templates");
 
 /* ---------- People ---------- */
 

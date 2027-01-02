@@ -10,6 +10,7 @@ import {
   requestStage,
   scheduleError,
   welcomeEvents,
+  welcomeIn,
 } from "@/domain/entry";
 import type { CommunityData, EntryRequest } from "@/domain/types";
 import { createExample } from "@/example";
@@ -52,6 +53,15 @@ describe("o que a página pública oferece", () => {
     expect(openTalks(full, now).map((t) => t.id)).not.toContain("conversa-2");
     expect(openTalks(freed, now).map((t) => t.id)).toContain("conversa-2");
   });
+});
+
+test("sem encontros na comunidade, a pessoa escolhe só a conversa", () => {
+  const modules = { ...data.settings.modules, events: false };
+  expect(welcomeIn(data.settings, config).chooseEvent).toBe(true);
+  const only = welcomeIn({ modules }, config);
+  expect(only.chooseEvent).toBe(false);
+  const talk = openTalks(data, now)[0]!;
+  expect(scheduleError(data, only, { talkId: talk.id }, now)).toBeNull();
 });
 
 describe("situação do pedido", () => {

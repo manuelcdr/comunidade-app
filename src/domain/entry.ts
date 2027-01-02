@@ -7,6 +7,7 @@ import { plain } from "@/domain/text";
 import type {
   CommunityData,
   CommunityEvent,
+  CommunitySettings,
   EntryConfig,
   EntryKind,
   EntryRequest,
@@ -53,6 +54,12 @@ export const welcomeEvents = (data: Offer, config: WelcomeConfig, now: Date): Co
         (!config.talk || openTalks(data, now, e).length > 0),
     )
     .sort(byDate);
+
+/** In a community that turned events off, there is no first one to choose. */
+export const welcomeIn = (
+  settings: Pick<CommunitySettings, "modules">,
+  config: WelcomeConfig,
+): WelcomeConfig => ({ ...config, chooseEvent: config.chooseEvent && settings.modules.events });
 
 /** Whether someone arriving finds everything that has to be chosen. */
 export function acceptsWelcome(data: Offer, config: WelcomeConfig, now: Date): boolean {

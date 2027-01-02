@@ -37,9 +37,11 @@ export function LeaveGroup({
       onCancel={onClose}
       body={
         <>
-          <p>
-            {w.O}s {w.many} deste grupo saem da sua agenda, menos {w.o}s que você já confirmou.
-          </p>
+          {ctx.modules.events && (
+            <p>
+              {w.O}s {w.many} deste grupo saem da sua agenda, menos {w.o}s que você já confirmou.
+            </p>
+          )}
           {together.length > 0 && (
             <p className="font-semibold text-foreground">
               Você também sai de {listText(together.map((g) => g.name))}, que{" "}
