@@ -6,7 +6,6 @@ import { PersonaSheet } from "@/features/demo/PersonaSheet";
 import { Agenda } from "@/features/events/Agenda";
 import { MyProfileSheet } from "@/features/people/MyProfileSheet";
 import { PersonProfileSheet } from "@/features/people/PersonProfileSheet";
-import { AppHeader } from "@/features/shell/AppHeader";
 import { BottomNav } from "@/features/shell/BottomNav";
 import { overlays } from "@/lib/overlays";
 import { isMainPage, pagePath, sheetOf } from "@/lib/page-path";
@@ -16,7 +15,7 @@ import { startStore } from "@/store/actions/start";
 import { useApp } from "@/store/hooks";
 import { useUi } from "@/store/ui-store";
 
-/** What surrounds every page: header, menu, and the sheets that open from anywhere. */
+/** What surrounds every page: the menu and the sheets that open from anywhere. */
 export function App() {
   const pathname = useRouterState({ select: (state) => pagePath(state.location.pathname) });
   // The sheet that grew into this page waits behind it.
@@ -48,7 +47,6 @@ export function App() {
 
   return (
     <>
-      {isAppPage && <AppHeader />}
       {/* Always mounted, so what is open in each card and the scroll survive navigation. */}
       <div hidden={pathname !== "/"}>
         <Agenda />

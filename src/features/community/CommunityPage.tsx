@@ -12,6 +12,7 @@ import { FilterChips } from "@/components/FilterChips";
 import { LoadingCards } from "@/components/LoadingCards";
 import { SearchField } from "@/components/SearchField";
 import { Button } from "@/components/ui/button";
+import { CommunityHeading } from "@/features/community/CommunityHeading";
 import { LinksSheet } from "@/features/community/LinksSheet";
 import { ShortcutTile } from "@/features/community/ShortcutTile";
 import { ViewingAs } from "@/features/demo/ViewingAs";
@@ -46,8 +47,7 @@ export function CommunityPage() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-36 pt-4">
-      {/* The menu already says where the person is. */}
-      <h1 className="sr-only">Comunidade</h1>
+      <CommunityHeading />
       {!ready ? (
         <LoadingCards
           label="Carregando a comunidade"

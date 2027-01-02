@@ -11,7 +11,7 @@ import { ProfilePhoto } from "@/features/people/ProfilePhoto";
 import { useApp, useRules } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui-store";
 
-/** Opened from the avatar: own data, what other people see, and (for now) the test panel. */
+/** Opened from the menu: own data, what other people see, and (for now) the test panel. */
 export function MyProfileSheet() {
   const { profileOpen } = useUi();
   const { people, viewer, groups, settings } = useApp();

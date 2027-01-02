@@ -1,9 +1,9 @@
+import { CommunityHeading } from "@/features/community/CommunityHeading";
 import { Section, Spec } from "@/features/design-system/Spec";
 import { GroupCard } from "@/features/groups/GroupCard";
-import { AppHeader } from "@/features/shell/AppHeader";
 import { useApp } from "@/store/hooks";
 
-/** Header, cards and profile of the groups. */
+/** Heading, cards and profile of the groups. */
 export function GroupsSection() {
   const { groups } = useApp();
   return (
@@ -14,11 +14,11 @@ export function GroupsSection() {
     >
       <Spec
         name="Cabeçalho da comunidade"
-        code="AppHeader"
-        use="O mesmo cabeçalho em Encontros e Comunidade."
-        rule="Preserva identidade, saudação e acesso pelo avatar."
+        code="CommunityHeading"
+        use="Símbolo, nome e frase, só no alto da tela Comunidade."
+        rule="Rola com a página. Encontros começa direto pelas datas; o perfil fica no menu."
       />
-      <AppHeader />
+      <CommunityHeading />
       <Spec
         name="Card de grupo"
         code="GroupCard"

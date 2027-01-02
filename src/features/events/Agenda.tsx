@@ -124,7 +124,7 @@ export function Agenda() {
               className={index === 0 && !showPast ? "mt-0" : "mt-6 first-of-type:mt-4"}
               aria-label={day.label}
             >
-              <div className="sticky top-[69px] z-10 -mx-4 flex items-center justify-between gap-3 bg-background/95 px-4 py-2 backdrop-blur">
+              <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 bg-background/95 px-4 py-2 backdrop-blur">
                 <h2 className="font-display text-xl font-semibold tracking-tight">{day.label}</h2>
                 {/* Beside the first day, so the gear does not take a line of its own. */}
                 {index === 0 && !showPast && menu && <div className="-my-2">{menu}</div>}

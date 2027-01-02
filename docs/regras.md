@@ -12,6 +12,11 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Os encontros de exemplo ficam sempre perto de hoje. Os criados no app mantêm a data escolhida.
 - Pessoas, telefones e links do exemplo são inventados.
 
+## Menu
+
+- Não há barra no topo. O menu de baixo leva a Encontros, Comunidade e ao próprio perfil.
+- O nome, o símbolo e a frase da comunidade aparecem no alto da tela Comunidade.
+
 ## Tela Comunidade
 
 - “Toda a comunidade” mostra a apresentação, os responsáveis e o WhatsApp para todos. Funciona como a

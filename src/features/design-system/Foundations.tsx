@@ -56,7 +56,7 @@ const typeScale = [
   ["Horário do card", "Hora", "text-base font-extrabold", "19h30"],
   ["Botão", "Ação", "text-base font-bold", "Confirmar presença"],
   ["Texto corrido", "Corpo", "text-sm", "Traga avental e um pote para levar o pão."],
-  ["Legenda", "Legenda", "text-xs text-muted-foreground", "Jardim Primavera · Olá, Mariana"],
+  ["Legenda", "Legenda", "text-xs text-muted-foreground", "Jardim Primavera"],
 ] as const;
 
 const spacing = [
@@ -75,7 +75,7 @@ const spacing = [
 ] as const;
 
 const layoutRules = [
-  ["Cabeçalho do app", "AppHeader", "px-4 py-3 (16 × 12px), fixo no topo, fundo creme translúcido"],
+  ["Menu principal", "BottomNav", "Encontros, Comunidade e Perfil; flutua a 16px da base"],
   ["Largura do conteúdo", "max-w-xl", "Máx. 576px, centralizado; margem lateral 16px"],
   ["Título → descrição", "mt-1", "4px"],
   ["Descrição → primeira data", "mt-4", "16px"],
