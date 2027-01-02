@@ -24,7 +24,7 @@ export function GuidanceTab({
       <OrganizerSelector
         selected={form.event.contacts}
         defaults={form.suggestion.contacts}
-        personalized={form.contactsChanged}
+        personalized={!form.suggesting}
         suggestionLabel={form.suggestion.label}
         onOpenPicker={onPickOrganizers}
         onChange={form.setContacts}

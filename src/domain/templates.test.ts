@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { blankEvent, copyEvent } from "@/domain/new-event";
+import { blankEvent, blankEventFor, copyEvent } from "@/domain/new-event";
 import { eventFromTemplate, templateFromEvent } from "@/domain/templates";
 import { COMMUNITY } from "@/domain/types";
 import { createExample } from "@/example";
@@ -10,6 +10,21 @@ const event = {
   ...seed.events.find((e) => e.id === "ensaio-coral")!,
   deadline: new Date("2026-10-05T12:00:00-03:00"),
 };
+
+describe("criar do zero", () => {
+  test("começa simples em qualquer grupo, com os responsáveis dele como organizadores", () => {
+    for (const id of [COMMUNITY, "coral", "oracao"]) {
+      const created = blankEventFor({ ...seed, now }, [id]);
+      expect(created.controls).toMatchObject({
+        attendance: false,
+        payment: false,
+        guests: false,
+        showConfirmed: "list",
+      });
+      expect(created.contacts.map((c) => c.personId)).toEqual(seed.groups[id]!.responsibles);
+    }
+  });
+});
 
 describe("modelos e cópias", () => {
   test("copiar encontro limpa prazo, confirmações e histórico, e usa uma data futura", () => {

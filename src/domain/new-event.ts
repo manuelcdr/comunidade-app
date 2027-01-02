@@ -34,7 +34,7 @@ export const blankEvent = (now: Date, base: Partial<CommunityEvent> = {}): Commu
   ...base,
 });
 
-/** Everything new starts from the settings and responsibles of the (first) group it is for. */
+/** From scratch: keeps track of nothing yet, and suggests the responsibles of the (first) group. */
 export function blankEventFor(
   { groups, people, now }: { groups: GroupMap; people: Person[]; now: Date },
   audience: GroupId[],
@@ -42,7 +42,6 @@ export function blankEventFor(
   const main = groupOrCommunity(groups, audience[0]);
   return blankEvent(now, {
     audience,
-    controls: { ...main.controls },
     contacts: contactsOf(people, main.responsibles),
   });
 }

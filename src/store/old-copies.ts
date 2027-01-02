@@ -164,6 +164,15 @@ export function withOwnWays(copy: Partial<AppState>, fresh: AppState, now: Date)
   };
 }
 
+/** Copies made when the community and each group had starting points for new events. */
+export const withoutEventDefaults = (groups: GroupMap) =>
+  Object.fromEntries(
+    Object.entries(groups).map(([id, group]) => {
+      const { controls: _controls, ...kept } = group as typeof group & { controls?: unknown };
+      return [id, kept];
+    }),
+  ) as GroupMap;
+
 /** Copies made when a payment was only a yes/no for each person and each guest. */
 export function withPayments(events: CommunityEvent[]): CommunityEvent[] {
   type OldLine = { tierId?: string; paid?: boolean };

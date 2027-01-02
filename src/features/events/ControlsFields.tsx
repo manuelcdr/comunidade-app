@@ -11,7 +11,7 @@ const showOptions = [
   { value: "none", label: "Nada" },
 ] as const;
 
-/** What an event keeps track of. The same fields serve the community, the group and the event. */
+/** What an event keeps track of. The same fields serve the event and the template. */
 export function ControlsFields({
   value,
   onChange,
@@ -21,8 +21,8 @@ export function ControlsFields({
   value: EventControls;
   onChange: (value: EventControls) => void;
   modules: Record<ModuleKey, boolean>;
-  /** A free event has no payments to track. Undefined for defaults. */
-  contribution?: Contribution["kind"];
+  /** A free event has no payments to track. */
+  contribution: Contribution["kind"];
 }) {
   const w = useWords();
   const set = (patch: Partial<EventControls>) => onChange({ ...value, ...patch });
@@ -40,9 +40,7 @@ export function ControlsFields({
           help={
             contribution === "voluntario"
               ? "Marca quem contribuiu e, se quiser, com quanto."
-              : contribution === "valor"
-                ? "Marca quem já pagou, mesmo que seja outro valor."
-                : `Marca quem já pagou ou contribuiu, n${w.o}s ${w.many} que não são gratuit${w.o}s.`
+              : "Marca quem já pagou, mesmo que seja outro valor."
           }
           checked={value.payment}
           onChange={(payment) => set({ payment })}

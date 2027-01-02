@@ -2,7 +2,7 @@ import { COMMUNITY, type CommunitySettings, type GroupState } from "@/domain/typ
 import { appStore } from "@/store/app-store";
 
 /** What belongs to the group that gathers everyone, but is changed as part of the community. */
-type Everyone = Pick<GroupState, "controls" | "description" | "whatsapp" | "responsibles">;
+type Everyone = Pick<GroupState, "description" | "whatsapp" | "responsibles">;
 
 export const communityActions = {
   /** Each resource saves its own part, from its own screen. */

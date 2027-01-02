@@ -109,9 +109,14 @@ export function FormsSection() {
           name="Controles do encontro"
           code="ControlsFields"
           use="O mesmo bloco na comunidade, no grupo e no encontro."
-          rule="Comunidade preenche o grupo novo, que preenche o encontro novo. Mudar um padrão nunca altera o que já existe."
+          rule="Só no encontro e no modelo. Criado do zero, começa simples; do modelo, já vem preenchido. Mudar o modelo nunca altera o que já existe."
         >
-          <ControlsFields value={controls} modules={settings.modules} onChange={setControls} />
+          <ControlsFields
+            value={controls}
+            modules={settings.modules}
+            contribution="valor"
+            onChange={setControls}
+          />
         </Spec>
         <Spec
           name="Filtros"

@@ -2,7 +2,13 @@
 import { DAY_MS, dayOf, daysBetween } from "@/domain/dates";
 import { COMMUNITY, type CommunityData, type CommunityEvent } from "@/domain/types";
 import { exampleIds } from "@/example";
-import { withEntries, withOneWelcome, withOwnWays, withPayments } from "@/store/old-copies";
+import {
+  withEntries,
+  withOneWelcome,
+  withoutEventDefaults,
+  withOwnWays,
+  withPayments,
+} from "@/store/old-copies";
 import { freshState, type AppState } from "@/store/state";
 
 /** Change the number when an older copy can no longer be read: everyone restarts the example. */
@@ -86,6 +92,7 @@ export function deserialize(text: string, now: Date): AppState | null {
     return {
       ...fresh,
       ...saved,
+      groups: withoutEventDefaults(saved.groups ?? fresh.groups),
       settings: {
         ...fresh.settings,
         ...saved.settings,

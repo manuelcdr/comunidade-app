@@ -8,13 +8,7 @@ import { contactsOf } from "@/domain/people";
 import { audienceOptions, permissionsFor } from "@/domain/permissions";
 import { eventFromTemplate } from "@/domain/templates";
 import { toDraft } from "@/domain/tier-draft";
-import type {
-  CommunityEvent,
-  EventContact,
-  EventControls,
-  EventTemplate,
-  GroupId,
-} from "@/domain/types";
+import type { CommunityEvent, EventContact, EventTemplate, GroupId } from "@/domain/types";
 import { useApp, useRules } from "@/store/hooks";
 
 const draftOf = (event: CommunityEvent): EventDraft => ({
@@ -24,8 +18,8 @@ const draftOf = (event: CommunityEvent): EventDraft => ({
 });
 
 /**
- * Everything typed in the event form. While it starts from a blank event, the suggestions of the
- * group (what to keep track of, organizers) follow the main group until the person changes them.
+ * Everything typed in the event form. While it starts from a blank event, the suggested organizers
+ * are the responsibles of the main group, until the person changes them.
  */
 export function useEventDraft({
   start,
@@ -41,7 +35,7 @@ export function useEventDraft({
   const [original] = useState(() => start ?? blankEvent(now));
   const [draft, setDraft] = useState(() => draftOf(original));
   const [baseline, setBaseline] = useState(draft);
-  const [follows, setFollows] = useState({ controls: followGroup, contacts: followGroup });
+  const [suggesting, setSuggesting] = useState(followGroup);
   const [template, setTemplate] = useState<EventTemplate | null>(null);
   const [error, setError] = useState("");
   useEffect(() => setError(""), [draft]);
@@ -66,8 +60,7 @@ export function useEventDraft({
     const changed = next.id !== main.id;
     patch({
       audience,
-      ...(changed && follows.controls && { controls: { ...next.controls } }),
-      ...(changed && follows.contacts && { contacts: contactsOf(people, next.responsibles) }),
+      ...(changed && suggesting && { contacts: contactsOf(people, next.responsibles) }),
     });
   };
 
@@ -81,17 +74,12 @@ export function useEventDraft({
     dirty: JSON.stringify(draft) !== JSON.stringify(baseline),
     setGuidance: (guidance: string) => setDraft((d) => ({ ...d, guidance })),
     setTiers: (tiers: EventDraft["tiers"]) => setDraft((d) => ({ ...d, tiers })),
-    setControls: (controls: EventControls) => {
-      patch({ controls });
-      setFollows((f) => ({ ...f, controls: false }));
-    },
     setContacts: (contacts: EventContact[]) => {
       patch({ contacts });
-      setFollows((f) => ({ ...f, contacts: false }));
+      setSuggesting(false);
     },
-    /** Something still comes from the main group. */
-    followsGroup: follows.controls || follows.contacts,
-    contactsChanged: !follows.contacts,
+    /** The organizers still come from the main group. */
+    suggesting,
     /** Organizers to go back to, and what to call them. */
     suggestion: template?.organizers.length
       ? { contacts: template.organizers, label: "Usar organizadores do modelo" }
@@ -118,7 +106,7 @@ export function useEventDraft({
       setDraft(filled);
       setBaseline(filled);
       setTemplate(t);
-      setFollows({ controls: false, contacts: !t.organizers.length });
+      setSuggesting(!t.organizers.length);
     },
   };
 }

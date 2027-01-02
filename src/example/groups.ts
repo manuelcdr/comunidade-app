@@ -1,5 +1,4 @@
 import { fromSpParts } from "@/domain/dates";
-import { defaultControls } from "@/domain/events";
 import { newGroup as group } from "@/domain/groups";
 import { COMMUNITY, type GroupMap } from "@/domain/types";
 import { dayFrom } from "@/example/days";
@@ -17,7 +16,6 @@ export function exampleGroups(now: Date): GroupMap {
       mode: "all",
       admins: ["cida"],
       responsibles: ["cida", "rosa"],
-      controls: { ...defaultControls, attendance: true },
     }),
     group({
       id: "coral",
@@ -29,7 +27,6 @@ export function exampleGroups(now: Date): GroupMap {
       members: ["mariana", "lucia", "sergio", "cida", "helena", "davi"],
       admins: ["mariana", "sergio"],
       responsibles: ["sergio", "mariana"],
-      controls: { ...defaultControls, attendance: true },
     }),
     group({
       id: "convivencia",
@@ -41,7 +38,6 @@ export function exampleGroups(now: Date): GroupMap {
       sources: ["coral", "oracao"],
       admins: ["cida"],
       responsibles: ["lucia", "cida"],
-      controls: { ...defaultControls, guests: true, guestLimit: 2 },
     }),
     group({
       id: "oracao",
@@ -53,7 +49,6 @@ export function exampleGroups(now: Date): GroupMap {
       members: ["mariana", "sergio", "rosa", "anselmo", "helena", "joana"],
       admins: ["cida"],
       responsibles: ["anselmo"],
-      controls: { ...defaultControls, showConfirmed: "count" },
     }),
     group({
       id: "jovens",

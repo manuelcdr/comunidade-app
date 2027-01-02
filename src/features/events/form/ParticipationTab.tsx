@@ -69,9 +69,9 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
             );
           })}
         </div>
-        {event.audience.length > 1 && form.followsGroup && (
+        {event.audience.length > 1 && form.suggesting && (
           <p className="text-sm text-muted-foreground">
-            As sugestões vêm de {main.name}, o primeiro grupo escolhido.
+            Os organizadores sugeridos são de {main.name}, o primeiro grupo escolhido.
           </p>
         )}
       </fieldset>
@@ -184,7 +184,7 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
           value={event.controls}
           modules={settings.modules}
           contribution={event.contribution.kind}
-          onChange={form.setControls}
+          onChange={(controls) => patch({ controls })}
         />
       </div>
     </>

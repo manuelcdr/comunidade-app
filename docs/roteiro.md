@@ -26,5 +26,4 @@
 - [ ] Produtos e serviços da comunidade, oferecidos pelas próprias pessoas.
 - [ ] Arquivos e etapas condicionais nos formulários de entrada.
 - [ ] Lista de espera, carona, encontros que se repetem, pagamento no app.
-- [ ] Somar os padrões de vários grupos no mesmo encontro.
 - [ ] App nas lojas.

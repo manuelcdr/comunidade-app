@@ -20,7 +20,6 @@ export const groupActions = {
     id: GroupId,
     profile: Pick<GroupState, "name" | "description" | "icon" | "color" | "whatsapp">,
   ) => patch(id, profile),
-  saveControls: (id: GroupId, controls: GroupState["controls"]) => patch(id, { controls }),
   saveParticipation: (id: GroupId, participation: Participation) =>
     change((all, everyone, now) => changeParticipation(all, id, participation, everyone, now)),
   saveAccesses: (id: GroupId, accesses: AccessKey[], grants: GroupGrants) =>

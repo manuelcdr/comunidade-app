@@ -118,7 +118,6 @@ function NewGroup({
             ...readGroupInfo(d.info),
             ...d.participation,
             admins: d.admins,
-            controls: { ...community.controls },
           }),
           manual && d.join ? [viewer] : [],
         );

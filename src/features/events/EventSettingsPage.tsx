@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { readTerm, terms, wordsFor } from "@/domain/terms";
-import { COMMUNITY } from "@/domain/types";
 import { SwitchRow } from "@/components/SwitchRow";
 import { TermField } from "@/components/TermField";
-import { ControlsFields } from "@/features/events/ControlsFields";
 import { usePlaces } from "@/features/places/use-places";
 import { FormPage } from "@/features/shell/FormPage";
 import { PageGate } from "@/features/shell/InnerPage";
@@ -13,7 +11,7 @@ import { placePath } from "@/lib/page-path";
 import { communityActions } from "@/store/actions/community";
 import { useApp, useRules, useWords } from "@/store/hooks";
 
-/** How the whole community uses the agenda. Each group and each event may still have its own way. */
+/** What the agenda is called and what it offers. How each event works is decided in it or in a template. */
 export function EventSettingsPage() {
   const parent = placePath("events", usePlaces().menu.includes("events"));
   const { settings } = useApp();
@@ -28,11 +26,10 @@ export function EventSettingsPage() {
 function EventSettings({ parent }: { parent: string }) {
   const goBack = useGoBack(parent);
   const saved = useWords();
-  const { settings, groups } = useApp();
+  const { settings } = useApp();
   const [initial] = useState(() => ({
     term: settings.term,
     modules: settings.modules,
-    controls: groups[COMMUNITY]!.controls,
   }));
   const [d, setD] = useState(initial);
   const [error, setError] = useState("");
@@ -51,7 +48,7 @@ function EventSettings({ parent }: { parent: string }) {
       onSubmit={() => {
         const term = readTerm(d.term, terms);
         if (!term) return setError("Escreva o nome que escolheu em “Outro”.");
-        communityActions.saveSettings({ term, modules: d.modules }, { controls: d.controls });
+        communityActions.saveSettings({ term, modules: d.modules });
         toast("Configurações salvas");
         goBack({ saved: true });
       }}
@@ -71,31 +68,15 @@ function EventSettings({ parent }: { parent: string }) {
         <h2 className="font-display text-lg font-semibold">O que vocês usam</h2>
         <SwitchRow
           title="Convidados"
-          help="Quem confirma pode levar alguém de fora."
+          help={`Cada ${w.one} diz se dá para levar alguém de fora, e quantos.`}
           checked={d.modules.guests}
           onChange={(guests) => patch({ modules: { ...d.modules, guests } })}
         />
         <SwitchRow
           title="Controle de pagamento"
-          help="Marca quem já pagou ou contribuiu. O app não recebe dinheiro."
+          help={`Cada ${w.one} diz se marca quem pagou ou contribuiu. O app não recebe dinheiro.`}
           checked={d.modules.payments}
           onChange={(payments) => patch({ modules: { ...d.modules, payments } })}
-        />
-      </section>
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-display text-lg font-semibold">
-            Como {w.o}s nov{w.o}s começam
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Vale para {w.o}s {w.many} de todos e para os novos grupos. Cada grupo e cada {w.one}{" "}
-            pode mudar o seu, e o que já existe fica como está.
-          </p>
-        </div>
-        <ControlsFields
-          value={d.controls}
-          modules={d.modules}
-          onChange={(controls) => patch({ controls })}
         />
       </section>
     </FormPage>

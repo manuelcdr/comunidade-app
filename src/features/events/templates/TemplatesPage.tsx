@@ -37,7 +37,8 @@ function Templates({ canUse, canManage }: { canUse: boolean; canManage: boolean 
     <InnerPage parent="/encontros" title={`Modelos de ${w.one}`}>
       <div className="flex-1 space-y-3 px-5 pb-8 pt-4">
         <p className="text-sm text-muted-foreground">
-          Configurações iniciais para começar {w.um} {w.one}.
+          {w.O} {w.one} já começa preenchid{w.o}: grupo, horário, presença, valores. Ao criar, dá
+          para mudar tudo.
         </p>
         {templates.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">Nenhum modelo ainda.</p>

@@ -4,14 +4,13 @@ import { permissionsFor, type GroupPermissions } from "@/domain/permissions";
 import { COMMUNITY, type GroupId, type GroupState } from "@/domain/types";
 import { Tabs } from "@/components/Tabs";
 import { AccessesForm } from "@/features/groups/manage/AccessesForm";
-import { ControlsForm } from "@/features/groups/manage/ControlsForm";
 import { InfoForm } from "@/features/groups/manage/InfoForm";
 import { ParticipationForm } from "@/features/groups/manage/ParticipationForm";
 import { InnerPage, PageGate } from "@/features/shell/InnerPage";
 import { useDiscardGuard } from "@/features/shell/use-discard-guard";
-import { useApp, useRules, useWords } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 
-type ManageTab = "info" | "participation" | "controls" | "accesses";
+type ManageTab = "info" | "participation" | "accesses";
 
 /** "Gerenciar grupo": only the tabs this person may use, each one with its own save. */
 export function ManageGroupPage({ id, start }: { id: GroupId; start?: ManageTab }) {
@@ -36,15 +35,12 @@ function ManageGroup({
   perms: GroupPermissions;
   start: ManageTab | undefined;
 }) {
-  const w = useWords();
-  const { settings } = useApp();
   const navigate = useNavigate();
   const parent = `/comunidade/grupos/${group.id}`;
   const tabs = (
     [
       ["info", "Perfil", perms.editProfile],
       ["participation", "Participação", perms.editParticipation],
-      ["controls", w.Many, perms.editControls && settings.modules.events],
       ["accesses", "Acessos", perms.manageAccesses],
     ] as [ManageTab, string, boolean][]
   )
@@ -77,7 +73,6 @@ function ManageGroup({
     >
       {tab === "info" && <InfoForm {...props} canArchive={perms.manageAccesses} />}
       {tab === "participation" && <ParticipationForm {...props} />}
-      {tab === "controls" && <ControlsForm {...props} />}
       {tab === "accesses" && (
         <AccessesForm
           {...props}

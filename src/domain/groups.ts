@@ -1,4 +1,3 @@
-import { defaultControls } from "@/domain/events";
 import { byName, listText, plain } from "@/domain/text";
 import {
   COMMUNITY,
@@ -29,7 +28,6 @@ export const newGroup = (
   responsibles: [],
   grants: { assignAdmins: false, editAccess: true },
   accesses: [],
-  controls: defaultControls,
   ...given,
 });
 

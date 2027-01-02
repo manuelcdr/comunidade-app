@@ -97,7 +97,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 | Gerenciar modelos          | Criar e editar os modelos de encontro                                     |
 | Cuidar do acolhimento      | Conversas e pedidos de quem quer entrar                                   |
 | Cadastrar pessoas          | Ver a lista completa, cadastrar, corrigir e desativar                     |
-| Configurar a comunidade    | Nome, cores, recursos, padrões, responsáveis, WhatsApp e links            |
+| Configurar a comunidade    | Nome, cores, recursos, responsáveis, WhatsApp e links                     |
 | Gerenciar grupos e acessos | Criar e arquivar grupos, dar e tirar acessos                              |
 
 ## Agenda
@@ -143,11 +143,15 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - Na contribuição voluntária dá para marcar quem contribuiu, com ou sem o valor. Nunca falta nada.
 - A pessoa vê no próprio cartão quanto pagou e quanto falta.
 
-## Padrões (presença, pagamento, convidados, quem vê os confirmados)
+## Como um encontro começa (presença, pagamento, convidados, quem vê os confirmados)
 
-- Comunidade preenche o grupo novo, que preenche o encontro novo. Em cada nível dá para mudar.
-- Mudar um padrão nunca altera o que já existe.
-- Com vários grupos, vale o primeiro. As escolhas de um modelo valem mais que o padrão do grupo.
+- Essas escolhas são de cada encontro. Grupos e comunidade não têm padrão para elas.
+- Criado do zero, começa simples: sem chamada, sem pagamento, sem convidados e com os nomes dos confirmados
+  à vista.
+- Criado de um modelo, já vem como o modelo, com o grupo, o horário e o resto. Ao criar, dá para mudar tudo.
+- Mudar um modelo nunca altera os encontros que já existem.
+- A comunidade só liga ou desliga, para todos, os convidados e o controle de pagamento.
+- Os organizadores sugeridos são os responsáveis do grupo. Com vários grupos, valem os do primeiro.
 
 ## Pessoas
 
@@ -224,13 +228,14 @@ Sem nenhuma delas, quem cadastra pessoas cria direto, e a pessoa completa o cada
 
 - Cada coisa é configurada no próprio lugar, pela engrenagem de lá, e só por quem configura a comunidade:
 
-| Onde                    | O que se configura                                                                |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| Configurar a comunidade | Nome, símbolo, cor, menu de baixo, recursos ligados, apresentação e contatos      |
-| Encontros               | Como a agenda se chama, convidados, controle de pagamento e como os novos começam |
-| Links úteis             | Os links                                                                          |
-| Acolhimento             | Formas de entrar: link, conversa, grupo de quem chega, perguntas e textos         |
-| Cada grupo              | Participação, até quando a pessoa fica, quem vê quem, encontros e acessos         |
+| Onde                    | O que se configura                                                           |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Configurar a comunidade | Nome, símbolo, cor, menu de baixo, recursos ligados, apresentação e contatos |
+| Encontros               | Como a agenda se chama e se usa convidados e controle de pagamento           |
+| Cada encontro ou modelo | Presença, pagamento, convidados e o que as pessoas veem dos confirmados      |
+| Links úteis             | Os links                                                                     |
+| Acolhimento             | Formas de entrar: link, conversa, grupo de quem chega, perguntas e textos    |
+| Cada grupo              | Participação, até quando a pessoa fica, quem vê quem e acessos               |
 
 - Em Recursos, a engrenagem ao lado de cada um é só um atalho para a configuração dele. Com algo sem
   salvar, o app pergunta e salva antes de abrir.

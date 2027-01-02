@@ -65,7 +65,6 @@ export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, eve
     editResponsibles: manager || community,
     assignAdmins: global ? general : controller || (isAdmin && group.grants.assignAdmins),
     editProfile: manager || community,
-    editControls: manager || community,
     editParticipation: !global && (controller || (isAdmin && group.grants.editAccess && !powered)),
     manageAccesses: controller,
     /** Something to change in "Gerenciar grupo". */

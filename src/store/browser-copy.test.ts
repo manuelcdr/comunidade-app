@@ -221,6 +221,14 @@ describe("exemplo guardado no navegador", () => {
       expect(dayOf(cafe.date)).toBe("2026-10-05");
     }
   });
+  test("cópia com padrões de encontro nos grupos abre sem eles, e os encontros ficam como estavam", () => {
+    const controls = { attendance: true, payment: false, guests: true, guestLimit: 3 };
+    const groups = { ...seed.groups, coral: { ...seed.groups["coral"]!, controls } };
+    const copy = deserialize(serialize({ ...state, groups }), now)!;
+    expect("controls" in copy.groups["coral"]!).toBe(false);
+    expect(copy.groups).toEqual(seed.groups);
+    expect(copy.events.map((e) => e.controls)).toEqual(seed.events.map((e) => e.controls));
+  });
 });
 
 function revive(key: string, value: unknown) {

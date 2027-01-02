@@ -98,8 +98,6 @@ export interface GroupState {
   grants: GroupGrants;
   /** Powers given to every participant. Groups with accesses are always "managed". */
   accesses: AccessKey[];
-  /** Starting point for new events of this group. */
-  controls: EventControls;
   archived?: boolean | undefined;
 }
 
@@ -224,7 +222,7 @@ export interface EventTemplate {
   organizers: EventContact[];
   /** Suggested audience only; the template stays available to everyone allowed to use templates. */
   audience: GroupId[];
-  /** Explicit choices of the template win over the defaults of the group. */
+  /** The only place to leave these choices ready for the next events. */
   controls: EventControls;
 }
 
