@@ -2,7 +2,7 @@
 import { DAY_MS, dayOf, daysBetween } from "@/domain/dates";
 import { COMMUNITY, type CommunityData, type CommunityEvent } from "@/domain/types";
 import { exampleIds } from "@/example";
-import { withEntries, withOneWelcome, withPayments } from "@/store/old-copies";
+import { withEntries, withOneWelcome, withOwnWays, withPayments } from "@/store/old-copies";
 import { freshState, type AppState } from "@/store/state";
 
 /** Change the number when an older copy can no longer be read: everyone restarts the example. */
@@ -77,15 +77,19 @@ export function deserialize(text: string, now: Date): AppState | null {
       { talks: [], requests: [], ...copy } as Moving,
       daysBetween(copy.day ?? today, today),
     );
-    const saved = withEntries({ ...copy, events: withPayments(old.events) }, fresh);
+    const moved = {
+      ...copy,
+      events: withPayments(old.events),
+      ...(copy.requests && { talks: old.talks, requests: old.requests }),
+    };
+    const saved = withOwnWays(withEntries(moved, fresh), fresh, now) as Partial<AppState>;
     return {
       ...fresh,
       ...saved,
-      ...(copy.requests && { talks: old.talks, requests: old.requests }),
       settings: {
         ...fresh.settings,
-        ...copy.settings,
-        modules: { ...fresh.settings.modules, ...copy.settings.modules },
+        ...saved.settings,
+        modules: { ...fresh.settings.modules, ...saved.settings?.modules },
       },
       day: today,
       now,

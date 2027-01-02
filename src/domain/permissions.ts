@@ -1,8 +1,9 @@
 /** Every answer to "may this person…?". Screens ask here and never decide by themselves. */
 import { accessesOf, controlsAccesses, isGeneralAdmin } from "@/domain/access";
 import { confirmationOf, mainGroup } from "@/domain/events";
+import { wayOf } from "@/domain/entry-ways";
 import { effectiveMembers, findGroups } from "@/domain/groups";
-import { hasNewcomers } from "@/domain/newcomers";
+import { receivesPeople, takesCare } from "@/domain/stays";
 import {
   COMMUNITY,
   type AccessKey,
@@ -47,6 +48,8 @@ export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, eve
   const powered = group.accesses.length > 0;
   const live = !group.archived;
   const manual = group.mode === "open" || group.mode === "managed";
+  // Whoever is a reference for the group knows who is in it, even when the others do not.
+  const mate = isMember && (!group.hidesMembers || group.responsibles.includes(viewer));
   return {
     isMember,
     isAdmin,
@@ -54,7 +57,7 @@ export function groupPermissions(all: GroupMap, id: GroupId, viewer: string, eve
     canSee: live
       ? group.visibility === "public" || isMember || manager || mine.has("manage_groups")
       : mine.has("manage_groups"),
-    viewParticipants: global ? mine.has("manage_people") : isMember || manager,
+    viewParticipants: global ? mine.has("manage_people") : mate || manager,
     viewAdmins: global ? general : manager,
     viewResponsibles: true,
     // Including someone in a group with accesses gives power, so it follows the accesses rule.
@@ -85,6 +88,18 @@ export type GroupPermissions = ReturnType<typeof groupPermissions>;
 
 export const permissionsFor = (ctx: RuleContext, id: GroupId) =>
   groupPermissions(ctx.groups, id, ctx.viewer, ctx.everyone);
+
+/**
+ * Groups this person may choose as the destination of a link or of the end of a stay. One with
+ * accesses gives them to whoever enters, so only who could give them by hand may choose it.
+ */
+export const destinations = (ctx: RuleContext): GroupState[] =>
+  findGroups(ctx.groups, "").filter(
+    (group) =>
+      receivesPeople(group) &&
+      (permissionsFor(ctx, group.id).editParticipants ||
+        (!group.accesses.length && ctx.mine.has("manage_community"))),
+  );
 
 /** What this person finds in the list of groups: first the ones they take part in. */
 export function groupsSeenBy(ctx: RuleContext, query = ""): GroupState[] {
@@ -144,9 +159,36 @@ export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
     canPayment,
     manages,
     showConfirmed: manages ? ("list" as const) : controls.showConfirmed,
-    seeNewcomers: !hasNewcomers(modules) || canPresence || mine.has("see_newcomers"),
     controls,
   };
+}
+
+/** People shown apart among who confirmed, because of a group they are in. */
+export interface ApartGroup {
+  group: GroupState;
+  people: string[];
+  /** Otherwise only how many they are. */
+  seesNames: boolean;
+}
+
+/**
+ * Groups that are shown apart in this event. In an event of a group that does not tell who takes part,
+ * the list would tell, so the names are kept there too.
+ */
+export function apartGroups(e: CommunityEvent, ctx: RuleContext): ApartGroup[] {
+  const { canPresence } = eventPermissions(e, ctx);
+  return Object.values(ctx.groups).flatMap((group) => {
+    if (group.id === COMMUNITY || group.archived) return [];
+    const perms = permissionsFor(ctx, group.id);
+    const seesNames =
+      canPresence || perms.manager || (perms.isMember && group.responsibles.includes(ctx.viewer));
+    const kept = group.hidesMembers && e.audience.includes(group.id) && !seesNames;
+    if (!group.apart && !kept) return [];
+    const people = effectiveMembers(ctx.groups, group.id, ctx.everyone).filter(
+      (person) => person !== ctx.viewer && !takesCare(group, person),
+    );
+    return [{ group, people, seesNames }];
+  });
 }
 
 /** Groups the viewer may create events for. */
@@ -197,12 +239,13 @@ export function requestPermissions(
   talks: Talk[],
 ) {
   const team = inEntryTeam(ctx);
-  const talk = request.kind === "welcome" && talks.find((t) => t.id === request.talkId);
+  const talk = talks.find((t) => t.id === request.talkId);
   // Without someone to lead the talk, any of the team takes over.
   const led = Boolean(talk && welcomeTeam(ctx).includes(talk.leaderId));
   const leads = !led || (talk && talk.leaderId === ctx.viewer);
   const decides = team && (Boolean(leads) || isGeneralAdmin(ctx.groups, ctx.viewer));
-  const all = team && (setup.welcome.answersFor === "team" || decides);
+  const way = wayOf(setup, request.way);
+  const all = team && (!way?.talk || way.answersFor === "team" || decides);
   return {
     team,
     /** Whoever led the talk decides, and so does the general administration. */

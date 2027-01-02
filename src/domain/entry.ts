@@ -1,27 +1,26 @@
 /** Requests of whoever wants to enter, and the talks offered to them. */
 import { acceptsMore, includePerson, seatsLeft } from "@/domain/events";
+import { groupOfWay, wayOf } from "@/domain/entry-ways";
+import { addMembers, effectiveMembers } from "@/domain/groups";
 import { newId } from "@/domain/ids";
-import { hasNewcomers } from "@/domain/newcomers";
-import { findPerson, initialsOf, phoneOwner } from "@/domain/people";
+import { everyoneOf, findPerson, initialsOf, phoneOwner } from "@/domain/people";
 import { DAY_MS } from "@/domain/dates";
 import { plain } from "@/domain/text";
 import type {
   CommunityData,
   CommunityEvent,
-  CommunitySettings,
-  EntryConfig,
-  EntryKind,
   EntryRequest,
+  EntrySetup,
+  EntryWay,
   Person,
   Talk,
-  WelcomeConfig,
 } from "@/domain/types";
 
 /* ---------- What is offered in the public page ---------- */
 
 /** Everyone who chose this time and was not turned down. */
 export const talkPeople = (requests: EntryRequest[], talkId: string) =>
-  requests.filter((r) => r.talkId === talkId && r.status !== "declined" && r.kind === "welcome");
+  requests.filter((r) => r.talkId === talkId && r.status !== "declined");
 
 export const talkSeats = (talk: Talk, requests: EntryRequest[]) =>
   Math.max(0, talk.capacity - talkPeople(requests, talk.id).length);
@@ -38,52 +37,51 @@ const byDate = (a: { date: Date }, b: { date: Date }) => a.date.getTime() - b.da
 
 type Offer = Pick<CommunityData, "events" | "talks" | "requests">;
 
+type Rules = Pick<EntryWay, "id" | "talk" | "chooseEvent">;
+
+const isTalkOf = (talk: Talk, way: Pick<EntryWay, "id">) => !talk.way || talk.way === way.id;
+
 /** The talk always comes before the event the person chose. */
-export const openTalks = (data: Offer, now: Date, before?: CommunityEvent): Talk[] =>
+export const openTalks = (data: Offer, way: Rules, now: Date, before?: CommunityEvent): Talk[] =>
   data.talks
-    .filter((t) => talkState(t, data.requests, now) === "open" && (!before || t.date < before.date))
+    .filter(
+      (t) =>
+        isTalkOf(t, way) &&
+        talkState(t, data.requests, now) === "open" &&
+        (!before || t.date < before.date),
+    )
     .sort(byDate);
 
 /** Events marked for whoever is arriving that still have a seat, and a talk in time. */
-export const welcomeEvents = (data: Offer, config: WelcomeConfig, now: Date): CommunityEvent[] =>
+export const welcomeEvents = (data: Offer, way: Rules, now: Date): CommunityEvent[] =>
   data.events
     .filter(
       (e) =>
         e.welcome &&
         acceptsMore(e, now) &&
         seatsLeft(e) > 0 &&
-        (!config.talk || openTalks(data, now, e).length > 0),
+        (!way.talk || openTalks(data, way, now, e).length > 0),
     )
     .sort(byDate);
 
-/** In a community that turned events off, there is no first one to choose. */
-export const welcomeIn = (
-  settings: Pick<CommunitySettings, "modules">,
-  config: WelcomeConfig,
-): WelcomeConfig => ({ ...config, chooseEvent: config.chooseEvent && settings.modules.events });
-
-/** Whether the public page of this way in is in use. */
-export const isWayOpen = (
-  { settings, entrySetup }: Pick<CommunityData, "settings" | "entrySetup">,
-  kind: EntryKind,
-) => settings.modules.welcome && entrySetup[kind].on;
-
 /** Whether someone arriving finds everything that has to be chosen. */
-export function acceptsWelcome(data: Offer, config: WelcomeConfig, now: Date): boolean {
-  if (config.chooseEvent) return welcomeEvents(data, config, now).length > 0;
-  return !config.talk || openTalks(data, now).length > 0;
+export function hasDates(data: Offer, way: Rules, now: Date): boolean {
+  if (way.chooseEvent) return welcomeEvents(data, way, now).length > 0;
+  return !way.talk || openTalks(data, way, now).length > 0;
 }
 
 /** Checked again when sending: somebody else may have taken the last seat meanwhile. */
 export function scheduleError(
   data: Offer,
-  config: WelcomeConfig,
+  way: Rules,
   choice: Pick<EntryRequest, "eventId" | "talkId">,
   now: Date,
 ): "event" | "talk" | null {
-  const event = welcomeEvents(data, config, now).find((e) => e.id === choice.eventId);
-  if (config.chooseEvent && !event) return "event";
-  if (config.talk && !openTalks(data, now, event).some((t) => t.id === choice.talkId))
+  const event = way.chooseEvent
+    ? welcomeEvents(data, way, now).find((e) => e.id === choice.eventId)
+    : undefined;
+  if (way.chooseEvent && !event) return "event";
+  if (way.talk && !openTalks(data, way, now, event).some((t) => t.id === choice.talkId))
     return "talk";
   return null;
 }
@@ -97,38 +95,49 @@ export type RequestStage =
   | "deciding"
   /** Missed the talk, or it was canceled. */
   | "reschedule"
-  /** Accepted and still a newcomer. */
-  | "newcomer"
+  /** Accepted, and still in the group of whoever enters by that way. */
+  | "arriving"
   | "member"
   | "left"
   | "declined";
 
 export function requestStage(
   r: EntryRequest,
-  data: Pick<CommunityData, "people" | "talks" | "entrySetup" | "settings">,
+  data: Pick<CommunityData, "people" | "groups" | "talks" | "entrySetup">,
   now: Date,
 ): RequestStage {
   if (r.status === "declined") return "declined";
   if (r.status === "accepted") {
     const person = findPerson(data.people, r.personId);
     if (!person?.active) return "left";
-    return person.newcomer && hasNewcomers(data.settings.modules) ? "newcomer" : "member";
+    return arrivalGroup(r, data) ? "arriving" : "member";
   }
-  if (r.kind === "registration") return "deciding";
   if (r.missedTalk) return "reschedule";
   const talk = data.talks.find((t) => t.id === r.talkId);
   if (talk) return talk.date > now ? "scheduled" : "deciding";
-  return data.entrySetup.welcome.talk ? "reschedule" : "deciding";
+  return wayOf(data.entrySetup, r.way)?.talk ? "reschedule" : "deciding";
+}
+
+/** The group the person entered with the request, while still in it. */
+export function arrivalGroup(r: EntryRequest, data: Pick<CommunityData, "people" | "groups">) {
+  const group = r.groupId ? data.groups[r.groupId] : undefined;
+  const stays =
+    group &&
+    !group.archived &&
+    r.personId &&
+    effectiveMembers(data.groups, group.id, everyoneOf(data.people)).includes(r.personId);
+  return stays ? group : undefined;
 }
 
 export const isWaiting = (r: EntryRequest) => r.status === "waiting";
 
 /** The talks stay in view while someone still has one, even after that way in was closed. */
 export const usesTalks = ({
-  entrySetup: { welcome },
+  entrySetup,
   requests,
 }: Pick<CommunityData, "entrySetup" | "requests">) =>
-  welcome.talk && (welcome.on || requests.some((r) => isWaiting(r) && r.talkId !== undefined));
+  entrySetup.ways.some((way) => way.talk && way.on) ||
+  requests.some((r) => isWaiting(r) && r.talkId !== undefined);
 
 /** Waiting for the team, not for the day of the talk. */
 export const needsAttention = (stage: RequestStage) =>
@@ -136,7 +145,7 @@ export const needsAttention = (stage: RequestStage) =>
 
 /** How many requests wait for the team, by any way in. */
 export const waitingFor = (
-  data: Pick<CommunityData, "people" | "talks" | "entrySetup" | "settings" | "requests"> & {
+  data: Pick<CommunityData, "people" | "groups" | "talks" | "entrySetup" | "requests"> & {
     now: Date;
   },
 ) => data.requests.filter((r) => needsAttention(requestStage(r, data, data.now))).length;
@@ -170,9 +179,25 @@ export const reschedule = (
   choice: Pick<EntryRequest, "eventId" | "talkId">,
 ) => patch(list, id, (r) => ({ ...r, ...choice, missedTalk: undefined }));
 
-/** The form chosen was the wrong one: it goes on by the other way, with what was already answered. */
-export const moveTo = (list: EntryRequest[], id: string, kind: EntryKind) =>
-  patch(list, id, (r) => ({ ...r, kind, talkId: undefined, missedTalk: undefined }));
+/**
+ * The form chosen was the wrong one: it goes on by another way, with what was already answered. The
+ * talk stays only when that way has talks too, and that one serves.
+ */
+export const moveTo = <T extends Pick<CommunityData, "requests" | "talks">>(
+  data: T,
+  id: string,
+  way: EntryWay,
+) =>
+  patch(data.requests, id, (r) => {
+    const talk = data.talks.find((t) => t.id === r.talkId);
+    const keeps = way.talk && talk && isTalkOf(talk, way);
+    return {
+      ...r,
+      way: way.id,
+      ...(!way.chooseEvent && { eventId: undefined }),
+      ...(!keeps && { talkId: undefined, missedTalk: undefined }),
+    };
+  });
 
 /** Whoever had chosen it needs another time. */
 export function removeTalk<T extends Pick<CommunityData, "talks" | "requests">>(
@@ -191,11 +216,11 @@ export interface Acceptance {
 }
 
 /**
- * Turns the request into a registration, on the list of the event that was chosen. Nobody enters in a
- * group this way: that is done afterwards, by whoever takes care of the group.
+ * Turns the request into a registration, on the list of the event that was chosen and in the group of
+ * that way in. Who was already registered stays in the groups they have.
  */
 export function accept<
-  T extends Pick<CommunityData, "people" | "events" | "requests" | "entrySetup" | "settings">,
+  T extends Pick<CommunityData, "people" | "groups" | "events" | "requests" | "entrySetup">,
 >(data: T, id: string, choice: Acceptance, by: string, now: Date) {
   const r = data.requests.find((x) => x.id === id);
   if (!r || r.status !== "waiting") return data;
@@ -203,7 +228,7 @@ export function accept<
   // One registration per telephone, whatever the screen had in hand.
   const owner = phoneOwner(data.people, r.phone, existing?.personId);
   if (owner) return data;
-  const arrives = data.entrySetup[r.kind].newcomer && hasNewcomers(data.settings.modules);
+  const group = existing ? undefined : groupOfWay(data.groups, wayOf(data.entrySetup, r.way));
   const person: Person = {
     ...(existing ?? {
       personId: newId("pessoa"),
@@ -211,7 +236,6 @@ export function accept<
       initials: initialsOf(r.name),
       role: "",
       privacy: { birthday: false, whatsapp: false },
-      ...(arrives && { newcomer: true, newcomerSince: now }),
       // Nobody asked for the birthday and the photo yet.
       incomplete: true,
     }),
@@ -231,8 +255,9 @@ export function accept<
     people: existing
       ? data.people.map((p) => (p.personId === person.personId ? person : p))
       : [...data.people, person],
+    groups: group ? addMembers(data.groups, group.id, [person.personId], now) : data.groups,
     events: data.events.map((e) =>
-      r.kind === "welcome" && e.id === r.eventId && e.status === "active" && e.date > now
+      e.id === r.eventId && e.status === "active" && e.date > now
         ? includePerson(e, person.personId, person.name, by, now)
         : e,
     ),
@@ -240,6 +265,7 @@ export function accept<
       ...x,
       status: "accepted",
       personId: person.personId,
+      groupId: group?.id,
       decidedAt: now,
       decidedBy: by,
       missedTalk: undefined,
@@ -249,27 +275,19 @@ export function accept<
 
 /* ---------- How long the answers stay ---------- */
 
-const isExpired = (r: EntryRequest, config: EntryConfig, now: Date) =>
+const isExpired = (r: EntryRequest, way: EntryWay | undefined, now: Date) =>
   Boolean(
-    config.keepDays &&
+    way?.keepDays &&
     !r.erased &&
     r.decidedAt &&
-    r.decidedAt.getTime() + config.keepDays * DAY_MS <= now.getTime(),
+    r.decidedAt.getTime() + way.keepDays * DAY_MS <= now.getTime(),
   );
 
-/** How many requests would lose their answers with this setup. */
-export const expiredCount = (
-  list: EntryRequest[],
-  kind: EntryKind,
-  config: EntryConfig,
-  now: Date,
-) => list.filter((r) => r.kind === kind && isExpired(r, config, now)).length;
+/** How many requests would lose their answers with this way set up like this. */
+export const expiredCount = (list: EntryRequest[], way: EntryWay, now: Date) =>
+  list.filter((r) => r.way === way.id && isExpired(r, way, now)).length;
 
-export const eraseExpired = (
-  list: EntryRequest[],
-  setup: Record<EntryKind, EntryConfig>,
-  now: Date,
-) =>
+export const eraseExpired = (list: EntryRequest[], setup: EntrySetup, now: Date) =>
   list.map((r) =>
-    isExpired(r, setup[r.kind], now) ? { ...r, answers: [], notes: "", erased: true } : r,
+    isExpired(r, wayOf(setup, r.way), now) ? { ...r, answers: [], notes: "", erased: true } : r,
   );

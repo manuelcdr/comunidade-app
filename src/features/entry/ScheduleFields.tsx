@@ -1,6 +1,6 @@
 import { openTalks, talkSeats, welcomeEvents } from "@/domain/entry";
 import { countText } from "@/domain/text";
-import type { WelcomeConfig } from "@/domain/types";
+import type { EntryWay } from "@/domain/types";
 import { OptionCard } from "@/components/OptionCard";
 import { whenLabel } from "@/features/entry/when";
 import { useApp, useTalkWords, useWords } from "@/store/hooks";
@@ -12,24 +12,24 @@ interface Choice {
 
 /** First event and, among the talks before it, the one that suits the person. */
 export function ScheduleFields({
-  config,
+  way,
   eventId,
   talkId,
   onChange,
 }: Choice & {
-  config: WelcomeConfig;
+  way: EntryWay;
   onChange: (choice: Choice) => void;
 }) {
   const data = useApp();
   const w = useWords();
-  const t = useTalkWords();
-  const events = welcomeEvents(data, config, data.now);
+  const t = useTalkWords(way);
+  const events = welcomeEvents(data, way, data.now);
   const event = events.find((e) => e.id === eventId);
-  const talks = openTalks(data, data.now, event);
-  const waitsEvent = config.chooseEvent && !event;
+  const talks = openTalks(data, way, data.now, event);
+  const waitsEvent = way.chooseEvent && !event;
   return (
     <>
-      {config.chooseEvent && (
+      {way.chooseEvent && (
         <section>
           <h2 className="font-display text-xl font-semibold leading-tight">{w.One}</h2>
           <div role="radiogroup" aria-label={w.One} className="mt-2 space-y-2">
@@ -43,7 +43,7 @@ export function ScheduleFields({
                   onChange({
                     eventId: e.id,
                     // A talk that would come after the new date no longer serves.
-                    talkId: openTalks(data, data.now, e).some((x) => x.id === talkId)
+                    talkId: openTalks(data, way, data.now, e).some((x) => x.id === talkId)
                       ? talkId
                       : undefined,
                   })
@@ -56,12 +56,10 @@ export function ScheduleFields({
           </div>
         </section>
       )}
-      {config.talk && (
+      {way.talk && (
         <section>
           <h2 className="font-display text-xl font-semibold leading-tight">{t.One}</h2>
-          {config.talkInfo && (
-            <p className="mt-0.5 text-sm text-muted-foreground">{config.talkInfo}</p>
-          )}
+          {way.talkInfo && <p className="mt-0.5 text-sm text-muted-foreground">{way.talkInfo}</p>}
           {waitsEvent ? (
             <p className="mt-2 text-sm text-muted-foreground">
               Escolha primeiro {w.o} {w.one}, para ver os horários antes del

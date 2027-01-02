@@ -13,7 +13,7 @@ import { FormPage } from "@/features/shell/FormPage";
 import { PageGate } from "@/features/shell/InnerPage";
 import { useGoBack } from "@/features/shell/use-go-back";
 import { useSaveAndOpen } from "@/features/shell/use-save-and-open";
-import type { SettingsTab } from "@/lib/settings-tab";
+import { settingsTab, type SettingsTab } from "@/lib/settings-tab";
 import { communityActions } from "@/store/actions/community";
 import { useApp, useRules } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
@@ -48,7 +48,7 @@ function Settings() {
   }));
   const [d, setD] = useState(initial);
   // In the address, so that coming back from the settings of a resource finds the list again.
-  const { aba: tab = "identidade" } = useSearch({ strict: false });
+  const { aba: tab = "identidade" } = settingsTab(useSearch({ strict: false }));
   const navigate = useNavigate();
   const setTab = (aba: SettingsTab) =>
     void navigate({ to: ".", search: { aba }, state: true, replace: true, viewTransition: false });

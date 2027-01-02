@@ -66,7 +66,7 @@ export const places: Record<PlaceKey, Place> = {
   welcome: {
     icon: HandHeart,
     title: (app) => app.entrySetup.name,
-    help: "Recebe quem quer entrar e cuida de quem está chegando.",
+    help: "Os links, as perguntas e os pedidos de quem quer entrar.",
     settings: "/comunidade/acolhimento/configurar",
     detail: () => "Ninguém esperando",
     waiting: waitingFor,

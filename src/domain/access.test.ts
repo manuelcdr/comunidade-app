@@ -19,7 +19,7 @@ describe("acessos", () => {
   test("acessos dos grupos se somam e nunca se subtraem", () => {
     const map = change("acolhimento", { members: ["rosa", "paulo"] });
     const mine = accessesOf(map, "paulo", people);
-    expect(mine.has("see_newcomers")).toBe(true);
+    expect(mine.has("manage_welcome")).toBe(true);
     expect(mine.has("manage_attendance")).toBe(true);
     expect(mine.has("manage_people")).toBe(false);
   });
@@ -55,7 +55,7 @@ describe("acessos", () => {
     expect(list.every((a) => a.from.join() === "recepcao")).toBe(true);
   });
   test("grupo com acessos passa a ser gerenciado e mantém quem já participa", () => {
-    const next = changeAccesses(all, "coral", ["manage_templates"], people);
+    const next = changeAccesses(all, "coral", ["manage_templates"], people, new Date());
     expect(g(next, "coral").mode).toBe("managed");
     expect(g(next, "coral").members).toEqual(g(all, "coral").members);
   });

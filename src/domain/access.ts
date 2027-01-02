@@ -1,4 +1,4 @@
-import { changeParticipation, effectiveMembers } from "@/domain/groups";
+import { changeParticipation, effectiveMembers, participationOf } from "@/domain/groups";
 import {
   COMMUNITY,
   type AccessKey,
@@ -13,7 +13,6 @@ export const accessKeys: AccessKey[] = [
   "manage_attendance",
   "manage_payments",
   "manage_templates",
-  "see_newcomers",
   "manage_welcome",
   "manage_people",
   "manage_community",
@@ -25,7 +24,6 @@ export const implied: Partial<Record<AccessKey, AccessKey[]>> = {
   manage_events: ["see_all_events"],
   manage_attendance: ["see_all_events"],
   manage_payments: ["see_all_events"],
-  manage_welcome: ["see_newcomers"],
 };
 
 /** Resources without which the access does nothing. */
@@ -35,7 +33,6 @@ export const accessModules: Partial<Record<AccessKey, ModuleKey[]>> = {
   manage_attendance: ["events"],
   manage_payments: ["events", "payments"],
   manage_templates: ["events"],
-  see_newcomers: ["welcome", "newcomers"],
   manage_welcome: ["welcome"],
 };
 
@@ -94,6 +91,7 @@ export function changeAccesses(
   id: GroupId,
   accesses: AccessKey[],
   everyone: string[],
+  now: Date,
 ): GroupMap {
   const group = all[id]!;
   const base =
@@ -101,8 +99,9 @@ export function changeAccesses(
       ? changeParticipation(
           all,
           id,
-          { visibility: group.visibility, mode: "managed", sources: [] },
+          { ...participationOf(group), mode: "managed", sources: [] },
           everyone,
+          now,
         )
       : all;
   return { ...base, [id]: { ...base[id]!, accesses } };

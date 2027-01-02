@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { acceptsWelcome, welcomeIn } from "@/domain/entry";
+import { hasDates } from "@/domain/entry";
 import {
   missingIn,
   readAnswers,
@@ -8,8 +8,9 @@ import {
   visibleSteps,
   type AnswerDrafts,
 } from "@/domain/entry-form";
+import { wayIn } from "@/domain/entry-ways";
 import { newId } from "@/domain/ids";
-import type { EntryConfig, EntryKind, EntryRequest, WelcomeConfig } from "@/domain/types";
+import type { EntryRequest, EntryWay } from "@/domain/types";
 import { CheckRow } from "@/components/CheckRow";
 import { ErrorText } from "@/components/ErrorText";
 import { Button } from "@/components/ui/button";
@@ -24,16 +25,16 @@ import { cn } from "@/lib/utils";
 import { entryActions } from "@/store/actions/entry";
 import { useApp } from "@/store/hooks";
 
-const blankRequest = (kind: EntryKind): EntryRequest => ({
+const blankRequest = (way: EntryWay): EntryRequest => ({
   id: newId("pedido"),
-  kind,
+  way: way.id,
   at: new Date(),
   name: "",
   phone: "",
   whatsapp: true,
   answers: [],
   agreed: "",
-  ...(kind === "registration" && { profile: { privacy: { birthday: false, whatsapp: false } } }),
+  ...(way.profile && { profile: { privacy: { birthday: false, whatsapp: false } } }),
   status: "waiting",
   notes: "",
 });
@@ -43,15 +44,13 @@ const appear = "animate-in fade-in duration-300 motion-reduce:animate-none";
 
 /** Opening, contact, the questions of the community, times to choose, and what happens next. */
 export function EntryFlow({
-  kind,
-  config,
-  step: given,
+  way: given,
+  step: asked,
   onStep,
   preview,
   notice,
 }: {
-  kind: EntryKind;
-  config: EntryConfig;
+  way: EntryWay;
   /** 0 is the opening. */
   step: number;
   onStep: (step: number) => void;
@@ -64,26 +63,26 @@ export function EntryFlow({
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(0);
   const [reached, setReached] = useState(1);
-  const [draft, setDraft] = useState(() => blankRequest(kind));
+  const [draft, setDraft] = useState(() => blankRequest(given));
   const [answers, setAnswers] = useState<AnswerDrafts>({});
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [missing, setMissing] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<EntryRequest | null>(null);
 
-  const welcome = kind === "welcome" ? welcomeIn(app.settings, config as WelcomeConfig) : null;
-  const questions = visibleSteps(config);
-  const schedules = Boolean(welcome && (welcome.talk || welcome.chooseEvent));
+  const way = wayIn(app.settings, given);
+  const questions = visibleSteps(way);
+  const schedules = way.talk || way.chooseEvent;
   const total = 1 + questions.length + (schedules ? 1 : 0);
   // Reloading in the middle loses what was typed, so it starts again.
-  const step = Math.min(preview || draft.name ? given : Math.min(given, 1), total);
+  const step = Math.min(preview || draft.name ? asked : Math.min(asked, 1), total);
   const last = step === total;
   const current = step >= 2 ? questions[step - 2] : undefined;
 
   // The address follows what is on screen.
   useEffect(() => {
-    if (step !== given) onStep(step);
-  }, [step, given, onStep]);
+    if (step !== asked) onStep(step);
+  }, [step, asked, onStep]);
   useEffect(() => {
     if (step) top.current?.focus({ preventScroll: true });
   }, [step, sent]);
@@ -137,16 +136,15 @@ export function EntryFlow({
     if (preview) return go(0);
     const contact = readContact(draft, app.now);
     if ("error" in contact) return go(1);
-    if (welcome?.chooseEvent && !draft.eventId)
-      return setError("Escolha uma data para participar.");
-    if (welcome?.talk && !draft.talkId) return setError("Escolha um dos horários.");
+    if (way.chooseEvent && !draft.eventId) return setError("Escolha uma data para participar.");
+    if (way.talk && !draft.talkId) return setError("Escolha um dos horários.");
     if (!agreed) return setError("Marque a autorização para enviar.");
     const request: EntryRequest = {
       ...draft,
       ...contact,
       at: new Date(),
-      answers: readAnswers(config, answers),
-      agreed: config.declaration,
+      answers: readAnswers(way, answers),
+      agreed: way.declaration,
     };
     const gone = entryActions.send(request);
     if (gone) {
@@ -156,14 +154,13 @@ export function EntryFlow({
     setSent(request);
   };
 
-  if (sent) return <SentMessage request={sent} config={config} />;
+  if (sent) return <SentMessage request={sent} way={way} />;
   if (step === 0)
     return (
       <Opening
-        config={config}
-        welcome={welcome}
+        way={way}
         notice={notice}
-        open={Boolean(preview) || !welcome || acceptsWelcome(app, welcome, app.now)}
+        open={Boolean(preview) || hasDates(app, way, app.now)}
         onStart={() => go(1)}
       />
     );
@@ -182,7 +179,7 @@ export function EntryFlow({
         setAgreed(on);
       }}
     >
-      {config.declaration}
+      {way.declaration}
     </CheckRow>
   );
   return (
@@ -227,11 +224,11 @@ export function EntryFlow({
               />
             )),
           ),
-          ...(welcome && schedules
+          ...(schedules
             ? [
                 <ScheduleFields
                   key="schedule"
-                  config={welcome}
+                  way={way}
                   eventId={draft.eventId}
                   talkId={draft.talkId}
                   onChange={patch}

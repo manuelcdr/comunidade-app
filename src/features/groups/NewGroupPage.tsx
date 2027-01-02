@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { isAutomatic, type Participation } from "@/domain/groups";
+import { currentWays } from "@/domain/entry-ways";
+import { isAutomatic, newGroup, type Participation } from "@/domain/groups";
 import { newId } from "@/domain/ids";
 import { findPerson, toContact } from "@/domain/people";
-import { COMMUNITY, type GroupId, type GroupState } from "@/domain/types";
+import { COMMUNITY, type EntryWay, type GroupId, type WayId } from "@/domain/types";
 import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,55 +21,81 @@ import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonAvatar } from "@/features/people/PersonAvatar";
 import { FormPage } from "@/features/shell/FormPage";
 import { PageGate } from "@/features/shell/InnerPage";
+import { useGoBack } from "@/features/shell/use-go-back";
+import { setupActions } from "@/store/actions/entry";
 import { groupActions } from "@/store/actions/groups";
 import { useApp, useRules } from "@/store/hooks";
 
 /** A new group starts as a simple one: accesses are given later, on purpose. */
 export function NewGroupPage({
   teamOf,
+  arrivalOf,
 }: {
   /** Group for which a separate team is being created ("Equipe de …"). */
   teamOf?: GroupId | undefined;
+  /** Way in whose people will enter the new group. */
+  arrivalOf?: WayId | undefined;
 }) {
-  const { groups } = useApp();
-  const allowed = useRules().mine.has("manage_groups");
+  const { groups, entrySetup } = useApp();
+  const ctx = useRules();
   const team = teamOf ? groups[teamOf] : undefined;
+  const way = ctx.mine.has("manage_community")
+    ? currentWays(entrySetup).find((w) => w.id === arrivalOf)
+    : undefined;
+  const parent = way ? `/comunidade/acolhimento/configurar/${way.id}` : "/comunidade";
   return (
-    <PageGate parent="/comunidade" title="Criar grupo" allowed={allowed}>
-      <NewGroup {...(team && { start: teamStart(team) })} />
+    <PageGate parent={parent} title="Criar grupo" allowed={ctx.mine.has("manage_groups")}>
+      <NewGroup
+        parent={parent}
+        way={way}
+        start={
+          way
+            ? { ...closed, hidesMembers: true, apart: true }
+            : team
+              ? { ...closed, name: `Equipe de ${team.name}` }
+              : {}
+        }
+      />
     </PageGate>
   );
 }
 
-type Start = Partial<Pick<GroupState, "name" | "description" | "visibility" | "mode">>;
+type Start = Partial<Participation> & { name?: string };
 
-const teamStart = (group: GroupState): Start => ({
-  name: `Equipe de ${group.name}`,
-  visibility: "private",
-  mode: "managed",
-});
+const closed: Start = { visibility: "private", mode: "managed" };
 
-function NewGroup({ start = {} }: { start?: Start }) {
+function NewGroup({
+  parent,
+  way,
+  start,
+}: {
+  parent: string;
+  way: EntryWay | undefined;
+  start: Start;
+}) {
   const navigate = useNavigate();
+  const goBack = useGoBack(parent);
   const { groups, people, viewer } = useApp();
+  const { name = "", ...participation } = start;
   const community = groups[COMMUNITY]!;
   const [id] = useState(() => newId("grupo"));
   const [initial] = useState(() => ({
     info: {
-      name: start.name ?? "",
-      description: start.description ?? "",
+      name,
+      description: "",
       icon: { kind: "icon", name: "users-three" },
       color: "coral",
       whatsapp: "",
     } as GroupInfo,
     participation: {
-      visibility: start.visibility ?? "public",
-      mode: start.mode ?? "open",
+      visibility: "public",
+      mode: "open",
       sources: [],
+      ...participation,
     } as Participation,
     // Whoever creates it can take care of it, even without being a general admin.
     admins: [...new Set([...community.admins, viewer])],
-    join: true,
+    join: !way,
   }));
   const [d, setD] = useState(initial);
   const [picking, setPicking] = useState(false);
@@ -77,25 +104,29 @@ function NewGroup({ start = {} }: { start?: Start }) {
 
   return (
     <FormPage
-      parent="/comunidade"
+      parent={parent}
       title="Criar grupo"
+      {...(way && { description: `Quem entrar por “${way.name}” começa neste grupo.` })}
       dirty={JSON.stringify(d) !== JSON.stringify(initial)}
-      fresh={Boolean(start.name)}
+      fresh={Boolean(name)}
       valid={infoIsValid(d.info) && participationIsValid(d.participation) && d.admins.length > 0}
       submitLabel="Criar grupo"
       onSubmit={() => {
-        groupActions.create({
-          id,
-          ...readGroupInfo(d.info),
-          ...d.participation,
-          members: manual && d.join ? [viewer] : [],
-          admins: d.admins,
-          responsibles: [],
-          grants: { assignAdmins: false, editAccess: true },
-          accesses: [],
-          controls: { ...community.controls },
-        });
+        groupActions.create(
+          newGroup({
+            id,
+            ...readGroupInfo(d.info),
+            ...d.participation,
+            admins: d.admins,
+            controls: { ...community.controls },
+          }),
+          manual && d.join ? [viewer] : [],
+        );
         toast("Grupo criado");
+        if (way) {
+          setupActions.saveWay({ ...way, group: id });
+          return goBack({ saved: true });
+        }
         // Takes the place of the form, so that going back does not open it again.
         void navigate({
           to: "/comunidade/grupos/$grupo",

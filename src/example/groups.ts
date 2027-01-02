@@ -1,22 +1,11 @@
+import { fromSpParts } from "@/domain/dates";
 import { defaultControls } from "@/domain/events";
-import { COMMUNITY, type GroupMap, type GroupState } from "@/domain/types";
+import { newGroup as group } from "@/domain/groups";
+import { COMMUNITY, type GroupMap } from "@/domain/types";
+import { dayFrom } from "@/example/days";
 
-const group = (
-  g: Pick<GroupState, "id" | "name" | "description" | "icon" | "color"> & Partial<GroupState>,
-): GroupState => ({
-  visibility: "public",
-  mode: "open",
-  sources: [],
-  members: [],
-  admins: [],
-  responsibles: [],
-  grants: { assignAdmins: false, editAccess: true },
-  accesses: [],
-  controls: defaultControls,
-  ...g,
-});
-
-export function exampleGroups(): GroupMap {
+export function exampleGroups(now: Date): GroupMap {
+  const twoWeeksAgo = fromSpParts(dayFrom(now, -14), "20:30")!;
   const list = [
     group({
       id: COMMUNITY,
@@ -88,7 +77,34 @@ export function exampleGroups(): GroupMap {
       members: ["rosa", "joana"],
       admins: ["rosa"],
       responsibles: ["rosa"],
-      accesses: ["see_newcomers", "manage_welcome"],
+      accesses: ["manage_welcome"],
+    }),
+    group({
+      id: "novatos",
+      name: "Novatos",
+      description: "Quem ainda não participou do primeiro encontro.",
+      icon: { kind: "icon", name: "sparkle" },
+      color: "primary",
+      visibility: "private",
+      mode: "managed",
+      members: ["aline", "davi"],
+      joined: { aline: twoWeeksAgo, davi: twoWeeksAgo },
+      stay: { unit: "events", count: 1, next: "visitantes" },
+      apart: true,
+      hidesMembers: true,
+      admins: ["cida", "rosa"],
+    }),
+    group({
+      id: "visitantes",
+      name: "Visitantes",
+      description: "Quem já veio e ainda está conhecendo a comunidade.",
+      icon: { kind: "icon", name: "hand-waving" },
+      color: "jovens",
+      visibility: "private",
+      mode: "managed",
+      members: ["helena"],
+      hidesMembers: true,
+      admins: ["cida", "rosa"],
     }),
     group({
       id: "recepcao",

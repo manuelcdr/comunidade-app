@@ -1,17 +1,7 @@
 import { describe, expect, test } from "vitest";
-import {
-  blankTerm,
-  newcomerTerms,
-  newcomerWords,
-  pluralOf,
-  readTerm,
-  talkTerms,
-  terms,
-  withOne,
-  wordsFor,
-} from "@/domain/terms";
+import { blankTerm, pluralOf, readTerm, talkTerms, terms, withOne, wordsFor } from "@/domain/terms";
 
-const all = [terms, newcomerTerms, talkTerms].flatMap((ready) => Object.values(ready));
+const all = [terms, talkTerms].flatMap((ready) => Object.values(ready));
 
 describe("palavras da comunidade", () => {
   test("o plural sugerido acerta todas as opções prontas", () => {
@@ -47,7 +37,7 @@ describe("palavras da comunidade", () => {
       "Rodas de conversa",
       "Próximas",
     ]);
-    expect(newcomerWords({ one: "GT novo", many: "", feminine: false }).one).toBe("GT novo");
+    expect(wordsFor({ one: "GT novo", many: "", feminine: false }).one).toBe("GT novo");
     // Nothing written yet: the app keeps making sense.
     expect(wordsFor(blankTerm).one).toBe("encontro");
   });

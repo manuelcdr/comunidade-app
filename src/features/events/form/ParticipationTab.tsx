@@ -1,6 +1,7 @@
 import { Check, Lock, LockOpen } from "lucide-react";
 import { fromSpParts, spParts } from "@/domain/dates";
-import { isWayOpen } from "@/domain/entry";
+import { openWays } from "@/domain/entry-ways";
+import { listText } from "@/domain/text";
 import { headcount } from "@/domain/events";
 import { newTier } from "@/domain/tier-draft";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -19,7 +20,7 @@ import { ControlsFields } from "@/features/events/ControlsFields";
 import type { EventTabProps } from "@/features/events/form/EventForm";
 import { TierEditor } from "@/features/events/form/TierEditor";
 import { cn } from "@/lib/utils";
-import { useApp, useNewcomerWords } from "@/store/hooks";
+import { useApp } from "@/store/hooks";
 
 const openOptions = [
   { value: true, label: "Aberto", icon: LockOpen },
@@ -32,7 +33,7 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
   const { tiers } = form.draft;
   const app = useApp();
   const { settings } = app;
-  const newcomer = useNewcomerWords();
+  const welcoming = openWays(app).filter((way) => way.chooseEvent);
   const deadline = event.deadline ? spParts(event.deadline) : null;
   const confirmed = isTemplate ? 0 : headcount(event);
   return (
@@ -145,10 +146,10 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
           onChange={(confirmationsOpen) => patch({ confirmationsOpen })}
         />
       </div>
-      {isWayOpen(app, "welcome") && (
+      {(welcoming.length > 0 || event.welcome) && (
         <SwitchRow
-          title={`Recebe ${newcomer.many}`}
-          help="Aparece na página pública de quem vem pela primeira vez, com título, data e local."
+          title="Recebe quem está chegando"
+          help={`Aparece para escolher ${welcoming.length ? `em ${listText(welcoming.map((way) => `“${way.name}”`))}` : "na página pública"}, com título, data e local.`}
           checked={Boolean(event.welcome)}
           onChange={(welcome) => patch({ welcome })}
         />

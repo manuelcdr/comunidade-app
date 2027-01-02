@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Link2, Plus, Settings2 } from "lucide-react";
-import { isWayOpen, usesTalks, waitingFor } from "@/domain/entry";
+import { usesTalks, waitingFor } from "@/domain/entry";
+import { openWays } from "@/domain/entry-ways";
 import type { EntryRequest } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { SheetFooter } from "@/components/SheetFooter";
@@ -10,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { RequestList } from "@/features/entry/team/RequestList";
 import { ShareLinksSheet } from "@/features/entry/team/ShareLinksSheet";
 import { TalkList } from "@/features/entry/team/TalkList";
-import { wayKinds } from "@/features/entry/ways";
 import { PlaceFrame } from "@/features/places/PlaceFrame";
 import { PlaceGate } from "@/features/places/PlaceGate";
 import { usePlaces } from "@/features/places/use-places";
@@ -65,7 +65,7 @@ function Entry() {
         <AdminMenu
           label={`Opções de ${name}`}
           items={[
-            wayKinds.some((kind) => isWayOpen(app, kind)) && {
+            openWays(app).length > 0 && {
               label: "Links para divulgar",
               icon: Link2,
               onSelect: () => setSharing(true),

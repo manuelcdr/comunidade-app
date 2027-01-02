@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { DAY_MS, dayOf, fromSpParts, spParts } from "@/domain/dates";
 import { isWaiting, talkPeople, usesTalks } from "@/domain/entry";
+import { currentWays } from "@/domain/entry-ways";
 import { newId } from "@/domain/ids";
 import { nameOf } from "@/domain/people";
 import { inEntryTeam, welcomeTeam } from "@/domain/permissions";
@@ -28,6 +29,9 @@ import { useApp, useRules, useTalkWords } from "@/store/hooks";
 
 const parent = "/comunidade/acolhimento";
 
+/** Value of the list for a time offered in every way in. */
+const ANY = "*";
+
 /** One time to receive people: when, who leads and how many fit. Without `id`, a new one. */
 export function TalkPage({ id }: { id?: string | undefined }) {
   const app = useApp();
@@ -45,10 +49,11 @@ function TalkForm({ talk: given }: { talk: Talk | undefined }) {
   const goBack = useGoBack(parent);
   // Canceling it takes it from the list before the page closes.
   const [talk] = useState(given);
-  const { talks, requests, people, viewer, now } = useApp();
+  const { talks, requests, people, viewer, now, entrySetup } = useApp();
   const ctx = useRules();
   const t = useTalkWords();
   const team = welcomeTeam(ctx);
+  const ways = currentWays(entrySetup).filter((way) => way.talk);
   const [initial] = useState<Talk>(
     () =>
       talk ?? {
@@ -150,6 +155,31 @@ function TalkForm({ talk: given }: { talk: Talk | undefined }) {
             className={fieldInput}
           />
         </label>
+        {(ways.length > 1 || d.way) && (
+          <div>
+            <label htmlFor="talk-way" className={fieldLabel}>
+              Para quem entra por
+            </label>
+            <Select
+              value={d.way ?? ANY}
+              onValueChange={(way) => set({ way: way === ANY ? undefined : way })}
+            >
+              <SelectTrigger id="talk-way" className="mt-1.5 h-11 rounded-xl bg-card">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ANY} className="min-h-11">
+                  Qualquer forma de entrar
+                </SelectItem>
+                {ways.map((way) => (
+                  <SelectItem key={way.id} value={way.id} className="min-h-11">
+                    {way.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-bold">Vagas</span>
           <Stepper

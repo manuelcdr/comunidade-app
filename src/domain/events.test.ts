@@ -126,12 +126,6 @@ describe("presença", () => {
 });
 
 describe("o que cada um enxerga dos confirmados", () => {
-  test("nomes dos novatos só com o acesso", () => {
-    const e = ev("cafe-comunidade");
-    expect(eventPermissions(e, ctx("lucia")).seeNewcomers).toBe(false);
-    expect(eventPermissions(e, ctx("rosa")).seeNewcomers).toBe(true);
-    expect(eventPermissions(e, ctx("cida")).seeNewcomers).toBe(true);
-  });
   test("quem cuida da presença vê a lista mesmo quando ela é reservada", () => {
     const e = ev("circulo-oracao");
     expect(eventPermissions(e, ctx("mariana")).showConfirmed).toBe("count");

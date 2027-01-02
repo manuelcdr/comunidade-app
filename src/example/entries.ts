@@ -1,7 +1,8 @@
 import { fromSpParts } from "@/domain/dates";
-import { defaultEntrySetup } from "@/domain/entry-defaults";
+import { wayOf } from "@/domain/entry-ways";
 import type { Answer, CommunityData, EntryRequest, Talk } from "@/domain/types";
 import { dayFrom } from "@/example/days";
+import { ALREADY_HERE, exampleEntrySetup, FIRST_TIME } from "@/example/entry-setup";
 
 /** People arriving in the example, in every situation the team may find. */
 export function exampleEntries(
@@ -17,7 +18,6 @@ export function exampleEntries(
     closed: false,
     ...extra,
   });
-  const setup = defaultEntrySetup;
   const answers = (how: string, before: string, care: string): Answer[] => [
     { label: "Como conheceu a comunidade?", text: how, reserved: false },
     { label: "Já participou de algo parecido?", text: before, reserved: false },
@@ -30,11 +30,11 @@ export function exampleEntries(
   const request = (
     r: Pick<EntryRequest, "id" | "name" | "phone" | "at" | "answers"> & Partial<EntryRequest>,
   ): EntryRequest => {
-    const kind = r.kind ?? "welcome";
+    const way = r.way ?? FIRST_TIME;
     return {
-      kind,
+      way,
       whatsapp: true,
-      agreed: setup[kind].declaration,
+      agreed: wayOf(exampleEntrySetup, way)!.declaration,
       status: "waiting",
       notes: "",
       ...r,
@@ -45,7 +45,7 @@ export function exampleEntries(
     { label: "De quais grupos ou atividades participa?", text: groups, reserved: false },
   ];
   return {
-    entrySetup: structuredClone(setup),
+    entrySetup: structuredClone(exampleEntrySetup),
     talks: [
       talk("conversa-ontem", at(-1, "19:30"), "rosa"),
       talk("conversa-1", at(5, "19:30"), "rosa"),
@@ -101,6 +101,7 @@ export function exampleEntries(
         at: at(-16, "09:30"),
         status: "accepted",
         personId: "davi",
+        groupId: "novatos",
         decidedAt: at(-14, "20:30"),
         decidedBy: "rosa",
         answers: answers("Canta com o Sérgio", "Sim", "Não"),
@@ -131,7 +132,7 @@ export function exampleEntries(
       }),
       request({
         id: "pedido-teresa",
-        kind: "registration",
+        way: ALREADY_HERE,
         name: "Teresa Lobo",
         phone: "(11) 97608-1145",
         at: at(-1, "18:25"),
@@ -143,7 +144,7 @@ export function exampleEntries(
       }),
       request({
         id: "pedido-nilo",
-        kind: "registration",
+        way: ALREADY_HERE,
         name: "Nilo Bastos",
         phone: "(11) 98127-0099",
         at: at(-2, "12:10"),

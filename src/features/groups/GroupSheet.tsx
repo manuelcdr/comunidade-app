@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { useAccessTexts } from "@/features/groups/access-texts";
 import { modeHelp } from "@/features/groups/group-form";
+import { stayRule } from "@/features/groups/stay-texts";
 import { LeaveGroup } from "@/features/groups/LeaveGroup";
 import { ManageLink, ProfileHeader, ProfileLink } from "@/features/groups/ProfileParts";
 import { ResponsibleList } from "@/features/groups/ResponsibleList";
@@ -17,7 +18,7 @@ import { WhatsappGroupButton } from "@/features/groups/WhatsappGroupButton";
 import { PlaceSheet } from "@/features/shell/PlaceSheet";
 import { useCloseSheet } from "@/features/shell/use-close-sheet";
 import { groupActions } from "@/store/actions/groups";
-import { useApp, useRules } from "@/store/hooks";
+import { useApp, useRules, useWords } from "@/store/hooks";
 
 /** A group: what it is, who to talk to and how to take part. Without `id`, it waits closed. */
 export function GroupSheet({ id, open }: { id: GroupId | null; open: boolean }) {
@@ -89,6 +90,8 @@ function Group({ group, perms }: { group: GroupState; perms: GroupPermissions })
       : group.mode === "groups"
         ? `Participam automaticamente as pessoas de ${sourceNames(groups, group) || "nenhum grupo"}.`
         : null;
+  const w = useWords();
+  const stay = perms.manager ? stayRule(group, groups, w) : null;
   const shield = perms.seeAccesses && group.accesses.length > 0;
   return (
     <>
@@ -180,6 +183,7 @@ function Group({ group, perms }: { group: GroupState; perms: GroupPermissions })
           {perms.viewParticipants && ` · ${count}`}
         </ProfileLink>
       )}
+      {stay && <p className="mt-3 px-2 text-sm text-muted-foreground">{stay}</p>}
       <LeaveGroup group={group} open={leaving} onClose={() => setLeaving(false)} />
     </>
   );

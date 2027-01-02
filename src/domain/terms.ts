@@ -14,16 +14,6 @@ export const terms: ReadyTerms = {
   treino: { one: "treino", many: "treinos", feminine: false },
 };
 
-/** How a community calls whoever is arriving. */
-export const newcomerTerms: ReadyTerms = {
-  "recem-chegado": { one: "recém-chegado", many: "recém-chegados", feminine: false },
-  novato: { one: "novato", many: "novatos", feminine: false },
-  visitante: { one: "visitante", many: "visitantes", feminine: false },
-  candidato: { one: "candidato", many: "candidatos", feminine: false },
-  interessado: { one: "interessado", many: "interessados", feminine: false },
-  "novo-morador": { one: "novo morador", many: "novos moradores", feminine: false },
-};
-
 /** The step before the first event. */
 export const talkTerms: ReadyTerms = {
   conversa: { one: "conversa", many: "conversas", feminine: true },
@@ -42,7 +32,6 @@ function termOf(choice: TermChoice, ready: ReadyTerms): Term {
   return one ? { ...choice, one, many: tidy(choice.many) || pluralOf(one) } : first;
 }
 
-export const newcomerWords = (choice: TermChoice) => termOf(choice, newcomerTerms);
 export const wordsFor = (choice: TermChoice) => agree(termOf(choice, terms));
 export const talkWords = (choice: TermChoice) => agree(termOf(choice, talkTerms));
 

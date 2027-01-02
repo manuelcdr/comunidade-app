@@ -18,15 +18,17 @@ import { SearchField } from "@/components/SearchField";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
 import { useAccessTexts } from "@/features/groups/access-texts";
+import { stayLeft, stayRule } from "@/features/groups/stay-texts";
 import type { PeopleTabProps } from "@/features/groups/people/GroupPeoplePage";
 import { PeoplePicker } from "@/features/people/PeoplePicker";
 import { PersonRow } from "@/features/people/PersonRow";
 import { groupActions } from "@/store/actions/groups";
-import { useApp, useRules } from "@/store/hooks";
+import { useApp, useRules, useWords } from "@/store/hooks";
 
 /** Who takes part. In a group with accesses, including someone first tells what they will be able to do. */
 export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
-  const { groups, people } = useApp();
+  const { groups, people, events, now } = useApp();
+  const w = useWords();
   const ctx = useRules();
   const texts = useAccessTexts();
   const automatic = isAutomatic(group.mode);
@@ -74,6 +76,7 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
       search,
     ).sort(byName);
   const list = found(members);
+  const stay = perms.manager ? stayRule(group, groups, w) : null;
   const outside = perms.editParticipants ? found(leftOutOf(groups, group.id, ctx.everyone)) : [];
   // A group this person cannot see is not given away by the warning.
   const together = removing
@@ -90,6 +93,7 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
           value={search}
           onChange={setSearch}
         />
+        {stay && <p className="mt-2 text-sm text-muted-foreground">{stay}</p>}
         {automatic && (
           <p className="mt-2 text-sm text-muted-foreground">
             Participação automática:{" "}
@@ -108,7 +112,10 @@ export function ParticipantsTab({ group, perms, onPicking }: PeopleTabProps) {
         )}
         {list.map((person) => (
           <div key={person.personId} className="flex items-center gap-2">
-            <PersonRow person={person} />
+            <PersonRow
+              person={person}
+              detail={perms.manager && stayLeft(group, person.personId, events, w, now)}
+            />
             {perms.editParticipants && (
               <Button
                 type="button"

@@ -26,9 +26,6 @@ export interface Person {
   photo?: string | undefined;
   /** "YYYY-MM-DD"; the year is never shown to other people. */
   birthday?: string | undefined;
-  newcomer?: boolean | undefined;
-  /** When the person was marked as newcomer: only what happens afterwards counts to stop being one. */
-  newcomerSince?: Date | undefined;
   /** Somebody else created it: the person still has to check it and choose what to show. */
   incomplete?: boolean | undefined;
   active: boolean;
@@ -52,7 +49,6 @@ export type AccessKey =
   | "manage_attendance"
   | "manage_payments"
   | "manage_templates"
-  | "see_newcomers"
   | "manage_welcome"
   | "manage_people"
   | "manage_community"
@@ -63,6 +59,14 @@ export interface GroupGrants {
   assignAdmins: boolean;
   /** Group admins may change visibility and participation. */
   editAccess: boolean;
+}
+
+/** How long a person stays in a group before leaving it by themself. */
+export interface Stay {
+  unit: "events" | "weeks" | "months";
+  count: number;
+  /** Group the person goes to afterwards. */
+  next?: GroupId | undefined;
 }
 
 export interface GroupState {
@@ -77,6 +81,14 @@ export interface GroupState {
   sources: GroupId[];
   /** Manual members; ignored by automatic modes. */
   members: string[];
+  /** Without it, people stay until someone takes them out. Only where people are included by hand. */
+  stay?: Stay | undefined;
+  /** When each one entered, while there is a `stay` to count. */
+  joined?: Record<string, Date> | undefined;
+  /** Shown apart in the lists of who confirmed, with the names only for who takes care of it. */
+  apart?: boolean | undefined;
+  /** Who takes part does not see who else does. */
+  hidesMembers?: boolean | undefined;
   /** People taken out by hand of a group that derives from others ("groups" only). */
   leftOut?: string[] | undefined;
   /** Admins do not have to participate. Admins of COMMUNITY are the general administration. */
@@ -222,10 +234,10 @@ export interface EventTemplate {
 export type PlaceKey = "events" | "birthdays" | "links" | "welcome";
 
 /**
- * Everything a community may turn off. The ones without a screen belong to another resource and are
- * set up in it: guests and payments in events, newcomers in the welcome.
+ * Everything a community may turn off. The ones without a screen belong to events and are set up
+ * there.
  */
-export type ModuleKey = PlaceKey | "guests" | "payments" | "newcomers";
+export type ModuleKey = PlaceKey | "guests" | "payments";
 
 export interface UsefulLink {
   id: string;
@@ -255,8 +267,6 @@ export interface CommunitySettings {
   theme: string;
   /** How this community calls its events. Ready ones: `terms`. */
   term: TermChoice;
-  /** How it calls whoever is arriving. Ready ones: `newcomerTerms`. */
-  newcomerTerm: TermChoice;
   modules: Record<ModuleKey, boolean>;
   /** Bottom menu, in order; the first one opens the app. Read with `domain/places.ts`. */
   menu: PlaceKey[];
@@ -265,8 +275,8 @@ export interface CommunitySettings {
 
 /* ---------- Ways in ---------- */
 
-/** welcome: someone arriving ("Primeira vez") · registration: already takes part ("Já participo"). */
-export type EntryKind = "welcome" | "registration";
+/** Also the last part of its public address, so it never changes. */
+export type WayId = string;
 
 export type QuestionKind = "short" | "long" | "yesno" | "one" | "many" | "date" | "number";
 
@@ -290,12 +300,21 @@ export interface FormStep {
   questions: Question[];
 }
 
-/** What a community decides about one of its ways in. */
-export interface EntryConfig {
+/**
+ * One way into the community, with its own link, questions and rules. What it is for is up to the
+ * community: the app only knows whether there is a talk before someone decides.
+ */
+export interface EntryWay {
+  id: WayId;
+  name: string;
   /** Whether its public page is in use. */
   on: boolean;
-  /** Whoever enters this way starts as a newcomer. */
-  newcomer: boolean;
+  /** Taken out of use for good; it stays while there are requests that came by it. */
+  removed?: boolean | undefined;
+  /** Group of whoever enters this way, besides the community. */
+  group?: GroupId | undefined;
+  /** Also asks for what goes in the profile; otherwise the person completes it after entering. */
+  profile: boolean;
   /** Text of the button in the public page ("Quero conhecer"). */
   invite: string;
   title: string;
@@ -307,9 +326,6 @@ export interface EntryConfig {
   farewell: string;
   /** How many days the answers and notes stay after the decision; 0 keeps them. */
   keepDays: number;
-}
-
-export interface WelcomeConfig extends EntryConfig {
   /** Shown instead of the button while there is no date to choose. */
   closedText: string;
   /** A talk before taking part. */
@@ -324,14 +340,12 @@ export interface WelcomeConfig extends EntryConfig {
   answersFor: "team" | "leader";
 }
 
-/** The resource that receives people ("Acolhimento"), with its two ways in. */
+/** The resource that receives people ("Acolhimento"). */
 export interface EntrySetup {
   /** What the community calls it. */
   name: string;
-  /** Events until the person stops being a newcomer; 0 leaves it to the team. */
-  graduateAfter: number;
-  welcome: WelcomeConfig;
-  registration: EntryConfig;
+  /** In the order they are offered. Never empty. */
+  ways: EntryWay[];
 }
 
 /** A time offered for the talk with whoever is arriving. */
@@ -343,6 +357,8 @@ export interface Talk {
   /** "Por vídeo", "Sala 1"… */
   place: string;
   closed: boolean;
+  /** Offered only in this way in; without it, in every one that has a talk. */
+  way?: WayId | undefined;
 }
 
 /** Copied from the question when it was answered, so later changes in the form never touch it. */
@@ -354,7 +370,7 @@ export interface Answer {
 
 export interface EntryRequest {
   id: string;
-  kind: EntryKind;
+  way: WayId;
   at: Date;
   name: string;
   phone: string;
@@ -362,7 +378,7 @@ export interface EntryRequest {
   answers: Answer[];
   /** The declaration as it was when the person agreed. */
   agreed: string;
-  /** Only in "registration": what the person already chose for the own profile. */
+  /** When the way in asks for it: what the person already chose for the own profile. */
   profile?: Pick<Person, "nickname" | "birthday" | "photo" | "privacy"> | undefined;
   eventId?: string | undefined;
   talkId?: string | undefined;
@@ -372,6 +388,8 @@ export interface EntryRequest {
   decidedBy?: string | undefined;
   /** Whose registration came out of it. */
   personId?: string | undefined;
+  /** Group the person entered, when it was accepted. */
+  groupId?: GroupId | undefined;
   notes: string;
   notesBy?: string | undefined;
   notesAt?: Date | undefined;

@@ -21,7 +21,7 @@ const rank = (p: Person) => (first.includes(p.personId) ? first.indexOf(p.person
 /** Stands in for the login: test panel to see the app through other people's eyes. */
 export function PersonaSheet() {
   const { personaOpen } = useUi();
-  const { people, viewer, settings } = useApp();
+  const { people, viewer } = useApp();
   const ctx = useRules();
   const [restarting, setRestarting] = useState(false);
   const close = () => ui.set({ personaOpen: false });
@@ -57,7 +57,7 @@ export function PersonaSheet() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-bold leading-tight">{p.name}</span>
                   <span className="block text-sm text-muted-foreground">
-                    {describePerson(ctx, p, settings.newcomerTerm)}
+                    {describePerson(ctx, p)}
                   </span>
                 </span>
                 {on && (

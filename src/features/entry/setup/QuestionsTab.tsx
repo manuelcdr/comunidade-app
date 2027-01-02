@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
-import { welcomeIn } from "@/domain/entry";
 import { blankQuestion, blankStep, moveItem } from "@/domain/entry-form";
+import { wayIn } from "@/domain/entry-ways";
 import type { FormStep } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
+import { SwitchRow } from "@/components/SwitchRow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SetupTabProps } from "@/features/entry/setup/WaySetupPage";
@@ -14,14 +15,13 @@ const icon = "h-11 w-10 shrink-0 rounded-full text-muted-foreground";
 
 /** The questions of the community, in steps. Order is changed with buttons, which every hand can use. */
 export function QuestionsTab({
-  config,
-  welcome,
+  way,
   onChange,
   onEdit,
 }: SetupTabProps & { onEdit: (questionId: string) => void }) {
   const [removing, setRemoving] = useState<FormStep | null>(null);
   const { settings } = useApp();
-  const { steps } = config;
+  const { steps } = way;
   const setStep = (id: string, patch: Partial<FormStep>) =>
     onChange({ steps: steps.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
   const remove = (id: string) => onChange({ steps: steps.filter((s) => s.id !== id) });
@@ -33,10 +33,19 @@ export function QuestionsTab({
       <FixedStep
         number={1}
         title="Seus dados"
-        help={
-          welcome ? "Nome e telefone" : "Nome, telefone e o que a pessoa quer mostrar no perfil"
-        }
-      />
+        help={way.profile ? "Nome, telefone e perfil" : "Nome e telefone"}
+      >
+        <SwitchRow
+          title="Pedir também o perfil"
+          help={
+            way.profile
+              ? "Apelido, aniversário, foto e o que os outros veem."
+              : "A pessoa completa o perfil depois de entrar."
+          }
+          checked={way.profile}
+          onChange={(profile) => onChange({ profile })}
+        />
+      </FixedStep>
       {steps.map((step, index) => (
         <section
           key={step.id}
@@ -130,7 +139,7 @@ export function QuestionsTab({
         <Plus aria-hidden className="h-4 w-4" />
         Adicionar etapa
       </Button>
-      {welcome && (welcome.talk || welcomeIn(settings, welcome).chooseEvent) && (
+      {(way.talk || wayIn(settings, way).chooseEvent) && (
         <FixedStep
           number={steps.length + 2}
           title="Quando fica bom?"
@@ -154,15 +163,29 @@ export function QuestionsTab({
 }
 
 /** Steps the app always puts at the ends; shown so that the whole way is in sight. */
-function FixedStep({ number, title, help }: { number: number; title: string; help: string }) {
+function FixedStep({
+  number,
+  title,
+  help,
+  children,
+}: {
+  number: number;
+  title: string;
+  help: string;
+  /** What the community may still choose in it. */
+  children?: ReactNode;
+}) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-border px-3 py-2.5">
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-muted-foreground">Etapa {number}</p>
-        <p className="text-base font-bold">{title}</p>
-        <p className="text-sm text-muted-foreground">{help}</p>
+    <div className="space-y-3 rounded-2xl border border-dashed border-border p-3">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold text-muted-foreground">Etapa {number}</p>
+          <p className="text-base font-bold">{title}</p>
+          <p className="text-sm text-muted-foreground">{help}</p>
+        </div>
+        <Lock aria-label="Etapa fixa" className="h-4 w-4 shrink-0 text-muted-foreground" />
       </div>
-      <Lock aria-label="Etapa fixa" className="h-4 w-4 shrink-0 text-muted-foreground" />
+      {children}
     </div>
   );
 }

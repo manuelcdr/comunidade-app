@@ -1,26 +1,25 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
+import { currentWays, groupOfWay } from "@/domain/entry-ways";
 import { inEntryTeam } from "@/domain/permissions";
-import { newcomerTerms, newcomerWords, readTerm } from "@/domain/terms";
-import type { EntryKind } from "@/domain/types";
+import { talkWords } from "@/domain/terms";
+import type { EntryWay, WayId } from "@/domain/types";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { GearButton } from "@/components/GearButton";
 import { SwitchRow } from "@/components/SwitchRow";
-import { TermField } from "@/components/TermField";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GraduationField } from "@/features/entry/setup/GraduationField";
-import { wayKinds, ways } from "@/features/entry/ways";
 import { usePlaces } from "@/features/places/use-places";
 import { FormPage } from "@/features/shell/FormPage";
 import { PageGate } from "@/features/shell/InnerPage";
 import { useGoBack } from "@/features/shell/use-go-back";
 import { useSaveAndOpen } from "@/features/shell/use-save-and-open";
 import { placePath } from "@/lib/page-path";
-import { communityActions } from "@/store/actions/community";
 import { setupActions } from "@/store/actions/entry";
 import { useApp, useRules } from "@/store/hooks";
 
-/** Which ways in are open and how whoever is arriving is treated, whatever the way they came. */
+/** The ways in of this community: which are open, and the door to create and set up each one. */
 export function EntrySetupPage() {
   const ctx = useRules();
   const parent = placePath("welcome", usePlaces().menu.includes("welcome"));
@@ -37,45 +36,39 @@ export function EntrySetupPage() {
 
 function EntrySetupForm({ parent }: { parent: string }) {
   const goBack = useGoBack(parent);
-  const { entrySetup, settings } = useApp();
-  const [initial] = useState(() => ({
-    setup: entrySetup,
-    separate: settings.modules.newcomers,
-    term: settings.newcomerTerm,
-  }));
+  const { entrySetup, groups } = useApp();
+  const [initial] = useState(entrySetup);
   const [d, setD] = useState(initial);
   const [error, setError] = useState("");
-  const patch = (values: Partial<typeof d>) => {
+  const change = (values: Partial<typeof d>) => {
     setError("");
     setD((c) => ({ ...c, ...values }));
   };
-  const setSetup = (values: Partial<typeof entrySetup>) =>
-    patch({ setup: { ...d.setup, ...values } });
-  const turn = (kind: EntryKind, on: boolean) => setSetup({ [kind]: { ...d.setup[kind], on } });
+  const turn = (id: WayId, on: boolean) =>
+    change({ ways: d.ways.map((way) => (way.id === id ? { ...way, on } : way)) });
 
   const dirty = JSON.stringify(d) !== JSON.stringify(initial);
   const save = () => {
-    const name = d.setup.name.trim();
-    const newcomerTerm = readTerm(d.term, newcomerTerms);
-    if (!name || !newcomerTerm) {
-      setError(
-        name ? "Escreva o nome que escolheu em “Outro”." : "Escreva o nome deste recurso no app.",
-      );
-      return false;
-    }
-    setupActions.save({ ...d.setup, name });
-    communityActions.saveSettings({
-      newcomerTerm,
-      modules: { ...settings.modules, newcomers: d.separate },
-    });
-    return true;
+    const name = d.name.trim();
+    if (!name) setError("Escreva o nome deste recurso no app.");
+    else setupActions.save({ ...d, name });
+    return Boolean(name);
   };
   const shortcut = useSaveAndOpen(dirty, save);
+  const open = (entrada: string) =>
+    shortcut.open({ to: "/comunidade/acolhimento/configurar/$entrada", params: { entrada } });
+  const summary = (way: EntryWay) =>
+    [
+      way.talk ? `Com ${talkWords(way.talkTerm).one} antes` : "Sem conversa",
+      groupOfWay(groups, way)?.name,
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   return (
     <FormPage
       parent={parent}
-      title={`Configurar ${initial.setup.name}`}
+      title={`Configurar ${initial.name}`}
       dirty={dirty}
       submitLabel="Salvar"
       error={error}
@@ -88,72 +81,35 @@ function EntrySetupForm({ parent }: { parent: string }) {
       <section className="space-y-2">
         <h2 className="font-display text-lg font-semibold">Formas de entrar</h2>
         <p className="pb-1 text-sm text-muted-foreground">
-          Cada uma tem a sua página, as suas perguntas e as suas regras.
+          Cada uma tem o seu link e as suas perguntas.
         </p>
-        {wayKinds.map((kind) => {
-          const { title, help, path } = ways[kind];
-          return (
-            <SwitchRow
-              key={kind}
-              title={title}
-              help={help}
-              checked={d.setup[kind].on}
-              // Also while it is off, to prepare it before anyone sees it.
-              action={
-                <GearButton
-                  label={`Configurar ${title}`}
-                  onClick={() =>
-                    shortcut.open({
-                      to: "/comunidade/acolhimento/configurar/$entrada",
-                      params: { entrada: path },
-                    })
-                  }
-                />
-              }
-              onChange={(on) => turn(kind, on)}
-            />
-          );
-        })}
-      </section>
-      <section className="space-y-4">
-        <div className="space-y-2">
-          <h2 className="font-display text-lg font-semibold">Quem está chegando</h2>
+        {currentWays(d).map((way) => (
           <SwitchRow
-            title="Diferenciar quem está chegando"
-            help={
-              d.separate
-                ? "A equipe acompanha, e só ela vê os nomes nas listas."
-                : "Quem entra já é como todos, com o nome nas listas."
-            }
-            checked={d.separate}
-            onChange={(separate) => patch({ separate })}
+            key={way.id}
+            title={way.name}
+            help={summary(way)}
+            checked={way.on}
+            // Also while it is off, to prepare it before anyone sees it.
+            action={<GearButton label={`Configurar ${way.name}`} onClick={() => open(way.id)} />}
+            onChange={(on) => turn(way.id, on)}
           />
-        </div>
-        {d.separate && (
-          <>
-            <TermField
-              id="newcomer-term"
-              label="Como vocês chamam quem está chegando"
-              ready={newcomerTerms}
-              value={d.term}
-              onChange={(term) => patch({ term })}
-            />
-            {settings.modules.events && (
-              <GraduationField
-                newcomer={newcomerWords(d.term).one}
-                value={d.setup.graduateAfter}
-                onChange={(graduateAfter) => setSetup({ graduateAfter })}
-              />
-            )}
-          </>
-        )}
+        ))}
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-12 w-full rounded-xl border border-dashed border-foreground/25 font-bold"
+          onClick={() => open("nova")}
+        >
+          <Plus aria-hidden className="h-4 w-4" />
+          Nova forma de entrar
+        </Button>
       </section>
       <label className={fieldLabel}>
         Nome deste recurso no app *
         <Input
-          value={d.setup.name}
+          value={d.name}
           maxLength={24}
-          onChange={(e) => setSetup({ name: e.target.value })}
+          onChange={(e) => change({ name: e.target.value })}
           className={fieldInput}
         />
       </label>

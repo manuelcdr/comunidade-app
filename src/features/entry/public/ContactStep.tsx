@@ -9,7 +9,7 @@ import { useApp } from "@/store/hooks";
 
 type Contact = Pick<EntryRequest, "name" | "phone" | "whatsapp" | "profile">;
 
-/** Fixed questions. Whoever already takes part also fills in the own profile. */
+/** Fixed questions. A way in may also ask for the own profile. */
 export function ContactStep({
   value,
   onChange,

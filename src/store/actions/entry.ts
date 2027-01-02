@@ -6,10 +6,10 @@ import {
   reopen,
   reschedule,
   scheduleError,
-  welcomeIn,
   type Acceptance,
 } from "@/domain/entry";
-import type { EntryKind, EntryRequest, EntrySetup, Talk } from "@/domain/types";
+import { removeWay, saveWay, wayIn, wayOf } from "@/domain/entry-ways";
+import type { EntryRequest, EntrySetup, EntryWay, Talk, WayId } from "@/domain/types";
 import { appStore } from "@/store/app-store";
 
 const patch = (id: string, values: Partial<EntryRequest>) =>
@@ -22,10 +22,8 @@ export const entryActions = {
   /** Says what is no longer available instead of sending. */
   send(request: EntryRequest): "event" | "talk" | null {
     const s = appStore.get();
-    const error =
-      request.kind === "welcome"
-        ? scheduleError(s, welcomeIn(s.settings, s.entrySetup.welcome), request, new Date())
-        : null;
+    const way = wayOf(s.entrySetup, request.way);
+    const error = way ? scheduleError(s, wayIn(s.settings, way), request, new Date()) : null;
     if (!error) appStore.set((now) => ({ requests: [...now.requests, request] }));
     return error;
   },
@@ -41,8 +39,7 @@ export const requestActions = {
   reschedule: (id: string, choice: Pick<EntryRequest, "eventId" | "talkId">) =>
     appStore.set((s) => ({ requests: reschedule(s.requests, id, choice) })),
   markMissed: (id: string) => patch(id, { missedTalk: true }),
-  moveTo: (id: string, kind: EntryKind) =>
-    appStore.set((s) => ({ requests: moveTo(s.requests, id, kind) })),
+  moveTo: (id: string, way: EntryWay) => appStore.set((s) => ({ requests: moveTo(s, id, way) })),
   saveNotes: (id: string, notes: string) =>
     patch(id, { notes, notesBy: appStore.get().viewer, notesAt: new Date() }),
 };
@@ -60,4 +57,10 @@ export const talkActions = {
 export const setupActions = {
   save: (setup: Partial<EntrySetup>) =>
     appStore.set((s) => ({ entrySetup: { ...s.entrySetup, ...setup } })),
+  /** Answers with its id, which a new one only has now. */
+  saveWay(way: EntryWay): WayId {
+    appStore.set((s) => ({ entrySetup: saveWay(s.entrySetup, way) }));
+    return way.id || appStore.get().entrySetup.ways.at(-1)!.id;
+  },
+  removeWay: (id: WayId) => appStore.set((s) => ({ entrySetup: removeWay(s, id) })),
 };

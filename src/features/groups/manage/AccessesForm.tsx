@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, ShieldCheck } from "lucide-react";
 import { accessKeys, accessModules, implied } from "@/domain/access";
+import { waysTo } from "@/domain/entry-ways";
 import { effectiveMembers, isAutomatic } from "@/domain/groups";
 import { everyoneOf, nameOf } from "@/domain/people";
 import { capitalize, listText, sameItems } from "@/domain/text";
@@ -21,7 +22,7 @@ export function AccessesForm({
   setDirty,
   onSuggestTeam,
 }: ManageTabProps & { onSuggestTeam: () => void }) {
-  const { groups, people, settings } = useApp();
+  const { groups, people, settings, entrySetup } = useApp();
   const { modules } = settings;
   const ctx = useRules();
   const w = useWords();
@@ -41,6 +42,14 @@ export function AccessesForm({
   const added = d.filter((key) => !group.accesses.includes(key));
   const removed = group.accesses.filter((key) => !d.includes(key));
   const becomesManaged = d.length > 0 && group.mode !== "managed";
+
+  // Groups and links that bring people here without anyone choosing each one.
+  const arrivals = [
+    ...waysTo(entrySetup, group.id).map((way) => `pelo link “${way.name}”`),
+    ...Object.values(groups)
+      .filter((g) => !g.archived && g.stay?.next === group.id)
+      .map((g) => `de ${g.name}`),
+  ];
 
   const save = () => {
     groupActions.saveAccesses(group.id, d, grants);
@@ -139,6 +148,11 @@ export function AccessesForm({
                     <li key={key}>{texts[key].verb}</li>
                   ))}
                 </ul>
+                {arrivals.length > 0 && (
+                  <p className="font-semibold text-foreground">
+                    Também passa a valer para quem chegar {listText(arrivals)}.
+                  </p>
+                )}
                 <p>
                   {members.length ? (
                     <>

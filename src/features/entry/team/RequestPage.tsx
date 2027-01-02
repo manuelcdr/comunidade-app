@@ -3,10 +3,11 @@ import { useRouterState } from "@tanstack/react-router";
 import { ArrowRightLeft, CalendarClock, Lock, RotateCcw, UserRound, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { momentLabel } from "@/domain/dates";
-import { isWayOpen, matchesOf, requestStage } from "@/domain/entry";
+import { arrivalGroup, matchesOf, requestStage } from "@/domain/entry";
+import { openWays, wayOf } from "@/domain/entry-ways";
 import { nameOf } from "@/domain/people";
 import { requestPermissions } from "@/domain/permissions";
-import type { EntryKind, EntryRequest } from "@/domain/types";
+import type { EntryRequest } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { Confirm } from "@/components/Confirm";
 import { SheetFooter } from "@/components/SheetFooter";
@@ -16,12 +17,11 @@ import { AcceptSheet } from "@/features/entry/team/AcceptSheet";
 import { RescheduleSheet } from "@/features/entry/team/RescheduleSheet";
 import { StageBadge } from "@/features/entry/team/StageBadge";
 import { TeamNotes } from "@/features/entry/team/TeamNotes";
-import { ways } from "@/features/entry/ways";
 import { whenLabel } from "@/features/entry/when";
 import { ContactButton } from "@/features/people/ContactButton";
 import { InnerPage, PageGate } from "@/features/shell/InnerPage";
 import { requestActions } from "@/store/actions/entry";
-import { useApp, useNewcomerWords, useRules, useTalkWords, useWords } from "@/store/hooks";
+import { useApp, useRules, useTalkWords, useWords } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
 const parent = "/comunidade/acolhimento";
@@ -43,8 +43,8 @@ export function RequestPage({ id }: { id: string }) {
 function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermissions> }) {
   const data = useApp();
   const w = useWords();
-  const t = useTalkWords();
-  const newcomer = useNewcomerWords();
+  const way = wayOf(data.entrySetup, r.way);
+  const t = useTalkWords(way);
   // Who came from the profile goes back to it with the arrow.
   const fromProfile = useRouterState({
     select: (state) => state.location.state.grewFrom === "person",
@@ -54,18 +54,17 @@ function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermis
   const talk = data.talks.find((x) => x.id === r.talkId);
   const event = data.events.find((e) => e.id === r.eventId);
   const stage = requestStage(r, data, data.now);
-  const text = stageText(stage, r, talk, t, newcomer);
+  const text = stageText(stage, r, talk, t, arrivalGroup(r, data));
   const answers = r.answers.filter((a) => p.answers === "all" || !a.reserved);
   const waiting = r.status === "waiting";
   const repeated = waiting && matchesOf(data.people, r);
   const known = repeated && (repeated.owner ?? repeated.alike[0]);
-  const other: EntryKind = r.kind === "welcome" ? "registration" : "welcome";
   const close = () => setOpen(null);
 
   return (
     <InnerPage
       parent={parent}
-      eyebrow={ways[r.kind].came}
+      {...(way && { eyebrow: way.name })}
       title={r.name}
       action={
         p.team && (
@@ -73,7 +72,7 @@ function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermis
             label={`Opções de ${r.name}`}
             items={[
               waiting &&
-                r.kind === "welcome" && {
+                Boolean(way?.talk || way?.chooseEvent) && {
                   label: "Mudar as datas",
                   icon: CalendarClock,
                   onSelect: () => setOpen("dates"),
@@ -84,15 +83,16 @@ function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermis
                   icon: UserX,
                   onSelect: () => requestActions.markMissed(r.id),
                 },
-              waiting &&
-                isWayOpen(data, other) && {
-                  label: `Passar para “${ways[other].title}”`,
+              ...openWays(data)
+                .filter((other) => waiting && other.id !== r.way)
+                .map((other) => ({
+                  label: `Passar para “${other.name}”`,
                   icon: ArrowRightLeft,
                   onSelect: () => {
                     requestActions.moveTo(r.id, other);
-                    toast(`Pedido passado para “${ways[other].title}”`);
+                    toast(`Pedido passado para “${other.name}”`);
                   },
-                },
+                })),
               r.status === "declined" &&
                 p.decides && {
                   label: "Reabrir o pedido",
@@ -199,7 +199,7 @@ function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermis
                 className="h-11 rounded-xl font-bold"
                 onClick={() => setOpen("accept")}
               >
-                {r.kind === "welcome" ? "Liberar a entrada" : "Aprovar"}
+                {way?.talk ? "Liberar a entrada" : "Aprovar"}
               </Button>
             </div>
           ) : (

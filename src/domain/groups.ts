@@ -1,3 +1,4 @@
+import { defaultControls } from "@/domain/events";
 import { byName, listText, plain } from "@/domain/text";
 import {
   COMMUNITY,
@@ -5,12 +6,32 @@ import {
   type GroupMap,
   type GroupState,
   type ParticipationMode,
+  type Stay,
   type Visibility,
 } from "@/domain/types";
 
 /** The group, or the whole community when it no longer exists. */
 export const groupOrCommunity = (all: GroupMap, id: GroupId | undefined): GroupState =>
   (id ? all[id] : undefined) ?? all[COMMUNITY]!;
+
+/** A group with nothing special about it, except for what is given. */
+export const newGroup = (
+  given: Pick<GroupState, "id" | "name"> & Partial<GroupState>,
+): GroupState => ({
+  description: "",
+  icon: { kind: "icon", name: "users-three" },
+  color: "coral",
+  visibility: "public",
+  mode: "open",
+  sources: [],
+  members: [],
+  admins: [],
+  responsibles: [],
+  grants: { assignAdmins: false, editAccess: true },
+  accesses: [],
+  controls: defaultControls,
+  ...given,
+});
 
 /** Searches regular groups by name; the whole community is always presented apart. */
 export function findGroups(all: GroupMap, query: string): GroupState[] {
@@ -116,19 +137,38 @@ export function normalizeRoles(all: GroupMap, everyone: string[]): GroupMap {
   return result;
 }
 
-/** Who finds the group and how people join it. */
+/** Who finds the group, how people join it, for how long, and who sees them. */
 export interface Participation {
   visibility: Visibility;
   mode: ParticipationMode;
   sources: GroupId[];
+  stay?: Stay | undefined;
+  apart?: boolean | undefined;
+  hidesMembers?: boolean | undefined;
 }
 
-/** Leaving an automatic mode keeps, as manual members, whoever participates at that moment. */
+export const participationOf = (group: GroupState): Participation => ({
+  visibility: group.visibility,
+  mode: group.mode,
+  sources: group.sources,
+  stay: group.stay,
+  apart: group.apart,
+  hidesMembers: group.hidesMembers,
+});
+
+const stamp = (people: string[], now: Date) =>
+  Object.fromEntries(people.map((person) => [person, now]));
+
+/**
+ * Leaving an automatic mode keeps, as manual members, whoever participates at that moment. When the
+ * group starts having a time to leave, it counts from now for everyone who is already there.
+ */
 export function changeParticipation(
   all: GroupMap,
   id: GroupId,
   change: Participation,
   everyone: string[],
+  now: Date,
 ): GroupMap {
   const before = all[id]!;
   const members =
@@ -138,8 +178,10 @@ export function changeParticipation(
   const sources =
     change.mode === "groups" ? change.sources.filter((s) => sourceAllowed(all, id, s)) : [];
   const leftOut = change.mode === "groups" ? before.leftOut : undefined;
+  const stay = isAutomatic(change.mode) ? undefined : change.stay;
+  const joined = stay ? { ...stamp(members, now), ...before.joined } : undefined;
   return normalizeRoles(
-    { ...all, [id]: { ...before, ...change, sources, members, leftOut } },
+    { ...all, [id]: { ...before, ...change, sources, members, leftOut, stay, joined } },
     everyone,
   );
 }
@@ -150,10 +192,11 @@ export function participationImpact(
   id: GroupId,
   change: Participation,
   everyone: string[],
+  now: Date,
 ) {
   const before = effectiveMembers(all, id, everyone);
   const after = new Set(
-    effectiveMembers(changeParticipation(all, id, change, everyone), id, everyone),
+    effectiveMembers(changeParticipation(all, id, change, everyone, now), id, everyone),
   );
   const leaving = before.filter((p) => !after.has(p));
   const losingRoles = leaving.filter((p) => all[id]!.responsibles.includes(p));
@@ -161,12 +204,16 @@ export function participationImpact(
 }
 
 /** In a group that derives from others, including means bringing back who had been taken out. */
-export function addMembers(all: GroupMap, id: GroupId, people: string[]): GroupMap {
+export function addMembers(all: GroupMap, id: GroupId, people: string[], now: Date): GroupMap {
   const group = all[id]!;
+  const entering = people.filter((p) => !group.members.includes(p));
   const change =
     group.mode === "groups"
       ? { leftOut: group.leftOut?.filter((p) => !people.includes(p)) }
-      : { members: [...new Set([...group.members, ...people])] };
+      : {
+          members: [...group.members, ...new Set(entering)],
+          ...(group.stay && { joined: { ...group.joined, ...stamp(entering, now) } }),
+        };
   return { ...all, [id]: { ...group, ...change } };
 }
 

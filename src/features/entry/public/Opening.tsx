@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CalendarHeart, MapPin, MessagesSquare } from "lucide-react";
 import { openTalks, talkSeats, welcomeEvents } from "@/domain/entry";
 import { countText } from "@/domain/text";
-import type { EntryConfig, WelcomeConfig } from "@/domain/types";
+import type { EntryWay } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { whenLabel } from "@/features/entry/when";
 import { useApp, useTalkWords, useWords } from "@/store/hooks";
@@ -11,14 +11,12 @@ const card = "mt-2 space-y-2 rounded-2xl border border-border/80 bg-card p-4 tex
 
 /** First page of a way in, with the dates taken from the agenda. */
 export function Opening({
-  config,
-  welcome,
+  way,
   notice,
   open,
   onStart,
 }: {
-  config: EntryConfig;
-  welcome: WelcomeConfig | null;
+  way: EntryWay;
   notice?: ReactNode;
   /** Everything that has to be chosen is available. */
   open: boolean;
@@ -26,17 +24,17 @@ export function Opening({
 }) {
   const data = useApp();
   const w = useWords();
-  const t = useTalkWords();
-  const event = welcome?.chooseEvent ? welcomeEvents(data, welcome, data.now)[0] : undefined;
-  const talks = welcome?.talk && open ? openTalks(data, data.now, event).slice(0, 3) : [];
+  const t = useTalkWords(way);
+  const event = way.chooseEvent ? welcomeEvents(data, way, data.now)[0] : undefined;
+  const talks = way.talk && open ? openTalks(data, way, data.now, event).slice(0, 3) : [];
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-in fade-in duration-300 motion-reduce:animate-none">
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 pt-5">
         {notice}
         <div>
-          <h1 className="font-display text-3xl font-semibold leading-tight">{config.title}</h1>
-          {config.intro && (
-            <p className="mt-2 whitespace-pre-line text-base leading-relaxed">{config.intro}</p>
+          <h1 className="font-display text-3xl font-semibold leading-tight">{way.title}</h1>
+          {way.intro && (
+            <p className="mt-2 whitespace-pre-line text-base leading-relaxed">{way.intro}</p>
           )}
         </div>
         {event && (
@@ -79,7 +77,7 @@ export function Opening({
         )}
         {!open && (
           <p role="status" className="rounded-2xl bg-secondary p-4 text-base font-semibold">
-            {welcome?.closedText || "Ainda não temos a próxima data."}
+            {way.closedText || "Ainda não temos a próxima data."}
           </p>
         )}
       </div>
@@ -90,7 +88,7 @@ export function Opening({
             className="h-12 w-full rounded-xl text-base font-bold"
             onClick={onStart}
           >
-            {config.invite}
+            {way.invite}
           </Button>
         </div>
       )}

@@ -1,18 +1,16 @@
 import { ArrowLeft } from "lucide-react";
-import type { EntryConfig, EntryKind } from "@/domain/types";
+import type { EntryWay } from "@/domain/types";
 import { useCloseOnBack } from "@/components/use-close-on-back";
 import { Button } from "@/components/ui/button";
 import { EntryFlow } from "@/features/entry/public/EntryFlow";
 
 /** The public page as it is being set up, in place of the settings. */
 export function SetupPreview({
-  kind,
-  config,
+  way,
   step,
   onStep,
 }: {
-  kind: EntryKind;
-  config: EntryConfig;
+  way: EntryWay;
   step: number;
   /** null closes it. */
   onStep: (step: number | null) => void;
@@ -37,7 +35,7 @@ export function SetupPreview({
           <p className="text-sm text-muted-foreground">Passeie à vontade: nada é enviado.</p>
         </div>
       </div>
-      <EntryFlow kind={kind} config={config} step={step} onStep={onStep} preview />
+      <EntryFlow way={way} step={step} onStep={onStep} preview />
     </div>
   );
 }

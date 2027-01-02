@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { CalendarPlus, Check } from "lucide-react";
 import { findPerson, hasWhatsapp } from "@/domain/people";
-import type { EntryConfig, EntryRequest } from "@/domain/types";
+import type { EntryRequest, EntryWay } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { SeeAsTeam } from "@/features/demo/TestNotice";
 import { whenLabel } from "@/features/entry/when";
@@ -11,10 +11,10 @@ import { saveToCalendar, type CalendarItem } from "@/lib/calendar";
 import { useApp, useTalkWords, useWords } from "@/store/hooks";
 
 /** What was agreed, with whom, and what to do until then. */
-export function SentMessage({ request, config }: { request: EntryRequest; config: EntryConfig }) {
+export function SentMessage({ request, way }: { request: EntryRequest; way: EntryWay }) {
   const { events, talks, people, settings } = useApp();
   const w = useWords();
-  const t = useTalkWords();
+  const t = useTalkWords(way);
   const title = useRef<HTMLHeadingElement>(null);
   const talk = talks.find((x) => x.id === request.talkId);
   const event = events.find((e) => e.id === request.eventId);
@@ -95,10 +95,10 @@ export function SentMessage({ request, config }: { request: EntryRequest; config
           Salvar na minha agenda
         </Button>
       )}
-      {config.farewell && (
-        <p className="whitespace-pre-line text-base leading-relaxed">{config.farewell}</p>
+      {way.farewell && (
+        <p className="whitespace-pre-line text-base leading-relaxed">{way.farewell}</p>
       )}
-      <SeeAsTeam kind={request.kind} leaderId={talk?.leaderId} />
+      <SeeAsTeam leaderId={talk?.leaderId} />
     </div>
   );
 }

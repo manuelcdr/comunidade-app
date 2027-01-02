@@ -4,8 +4,8 @@
  */
 import { eraseExpired } from "@/domain/entry";
 import { normalizeRoles } from "@/domain/groups";
-import { graduate } from "@/domain/newcomers";
 import { everyoneOf } from "@/domain/people";
+import { endStays } from "@/domain/stays";
 import { COMMUNITY } from "@/domain/types";
 import { readCopy, writeCopy } from "@/store/browser-copy";
 import { freshState, type AppState } from "@/store/state";
@@ -23,18 +23,17 @@ function publish(next: AppState) {
 }
 
 /**
- * What must be true whatever changed: newcomers who already took part stop being ones, old answers
- * go away, and the person in use exists (otherwise the general administration takes over).
+ * What must be true whatever changed: whoever reached the end of the stay leaves the group, old
+ * answers go away, and the person in use exists (otherwise the general administration takes over).
  */
 function settle(next: AppState): AppState {
-  const people = graduate(next, next.now);
   const requests = eraseExpired(next.requests, next.entrySetup, next.now);
-  const everyone = everyoneOf(people);
-  const groups = normalizeRoles(next.groups, everyone);
+  const everyone = everyoneOf(next.people);
+  const groups = normalizeRoles(endStays(next.groups, next, next.now), everyone);
   const viewer = everyone.includes(next.viewer)
     ? next.viewer
     : (groups[COMMUNITY]?.admins[0] ?? everyone[0] ?? next.viewer);
-  return { ...next, people, requests, groups, viewer };
+  return { ...next, requests, groups, viewer };
 }
 
 function save(next: AppState) {

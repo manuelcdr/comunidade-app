@@ -1,25 +1,27 @@
 import { Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { isWayOpen } from "@/domain/entry";
+import { openWays } from "@/domain/entry-ways";
+import { talkWords } from "@/domain/terms";
 import { ContentSheet } from "@/components/ContentSheet";
 import { Button } from "@/components/ui/button";
-import { wayKinds, ways } from "@/features/entry/ways";
 import { publicUrl } from "@/lib/public-url";
 import { useApp } from "@/store/hooks";
 
 const icon = "h-11 w-11 shrink-0 rounded-full text-primary hover:text-primary";
 
-/** The public pages in use, to send to people: one for each way in and, with both, one that asks. */
+/** The public pages in use, to send to people: one for each way in and, with several, one that shows them all. */
 export function ShareLinksSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const app = useApp();
-  const pages: { page: string; title: string; help: string }[] = wayKinds
-    .filter((kind) => isWayOpen(app, kind))
-    .map((kind) => ways[kind]);
+  const pages = openWays(app).map((way) => ({
+    page: `entrar/${way.id}`,
+    title: way.name,
+    help: way.talk ? `Com ${talkWords(way.talkTerm).one} antes` : "Sem conversa",
+  }));
   if (pages.length > 1)
     pages.push({
       page: "entrar",
-      title: "Os dois",
-      help: "A página pergunta se é a primeira vez.",
+      title: "Link geral",
+      help: "A pessoa escolhe a forma de entrar.",
     });
   const copy = (url: string) =>
     void navigator.clipboard

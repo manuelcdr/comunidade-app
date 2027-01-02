@@ -1,6 +1,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { RuleContext } from "@/domain/permissions";
-import { newcomerWords, talkWords, wordsFor } from "@/domain/terms";
+import { commonTalkTerm } from "@/domain/entry-ways";
+import { talkWords, wordsFor } from "@/domain/terms";
+import type { EntryWay } from "@/domain/types";
 import { appStore } from "@/store/app-store";
 import { contextOf } from "@/store/state";
 
@@ -16,8 +18,8 @@ export function useRules(): RuleContext {
 /** How this community says "encontro", with the right agreement. */
 export const useWords = () => wordsFor(useApp().settings.term);
 
-/** "recém-chegado" and "recém-chegados", or the word of this community. */
-export const useNewcomerWords = () => newcomerWords(useApp().settings.newcomerTerm);
-
-/** How this community says "conversa", with the right agreement. */
-export const useTalkWords = () => talkWords(useApp().entrySetup.welcome.talkTerm);
+/** How a way in says "conversa", with the right agreement; without one, what serves for all. */
+export const useTalkWords = (way?: EntryWay | undefined) => {
+  const { entrySetup } = useApp();
+  return talkWords(way ? way.talkTerm : commonTalkTerm(entrySetup));
+};

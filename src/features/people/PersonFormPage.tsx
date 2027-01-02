@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { isGeneralAdmin } from "@/domain/access";
-import { hasNewcomers } from "@/domain/newcomers";
 import { dayOf } from "@/domain/dates";
 import { newId } from "@/domain/ids";
 import { findPerson, hasWhatsapp } from "@/domain/people";
 import { canEditPerson } from "@/domain/permissions";
 import { readRegistration } from "@/domain/registration";
-import { capitalize } from "@/domain/text";
 import { COMMUNITY, type Person } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
@@ -21,7 +19,7 @@ import { FormPage } from "@/features/shell/FormPage";
 import { PageGate } from "@/features/shell/InnerPage";
 import { useGoBack } from "@/features/shell/use-go-back";
 import { peopleActions } from "@/store/actions/people";
-import { useApp, useNewcomerWords, useRules } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 
 /** Registration: the same form for the own data, for editing someone and for a new person. */
 export function PersonFormPage({ id }: { /** Undefined to register someone new. */ id?: string }) {
@@ -42,9 +40,8 @@ export function PersonFormPage({ id }: { /** Undefined to register someone new. 
 
 function PersonForm({ existing, parent }: { existing: Person | undefined; parent: string }) {
   const goBack = useGoBack(parent);
-  const { people, viewer, groups, settings, now } = useApp();
+  const { people, viewer, groups, now } = useApp();
   const ctx = useRules();
-  const newcomer = useNewcomerWords();
   const self = existing?.personId === viewer;
   const manages = ctx.mine.has("manage_people");
   const [initial] = useState<Person>(
@@ -56,7 +53,6 @@ function PersonForm({ existing, parent }: { existing: Person | undefined; parent
         phone: "",
         role: "",
         active: true,
-        newcomer: hasNewcomers(settings.modules),
         privacy: { birthday: true, whatsapp: true },
       },
   );
@@ -153,14 +149,6 @@ function PersonForm({ existing, parent }: { existing: Person | undefined; parent
               className={fieldInput}
             />
           </label>
-        )}
-        {manages && hasNewcomers(settings.modules) && (
-          <SwitchRow
-            title={capitalize(newcomer.one)}
-            help={`O nome só aparece para quem cuida de ${newcomer.many}.`}
-            checked={Boolean(d.newcomer)}
-            onChange={(newcomer) => set({ newcomer })}
-          />
         )}
         <SharingFields
           value={d.privacy}

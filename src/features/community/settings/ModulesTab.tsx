@@ -1,10 +1,5 @@
-import { useState } from "react";
-import { hasNewcomers } from "@/domain/newcomers";
 import { placeKeys } from "@/domain/places";
-import { newcomerWords } from "@/domain/terms";
-import { countText } from "@/domain/text";
 import type { PlaceKey } from "@/domain/types";
-import { Confirm } from "@/components/Confirm";
 import { GearButton } from "@/components/GearButton";
 import { SwitchRow } from "@/components/SwitchRow";
 import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
@@ -23,9 +18,6 @@ export function ModulesTab({
 }) {
   const { value: s, onChange } = props;
   const app = { ...useApp(), settings: s };
-  const [asking, setAsking] = useState(false);
-  const newcomer = newcomerWords(s.newcomerTerm);
-  const arriving = app.people.filter((p) => p.active && p.newcomer).length;
   const turn = (key: PlaceKey, on: boolean) => onChange({ modules: { ...s.modules, [key]: on } });
   return (
     <>
@@ -55,27 +47,11 @@ export function ModulesTab({
                   />
                 )
               }
-              onChange={(next) => {
-                // Their names were only for the team, and would appear without anyone noticing.
-                if (key === "welcome" && !next && arriving && hasNewcomers(s.modules))
-                  setAsking(true);
-                else turn(key, next);
-              }}
+              onChange={(next) => turn(key, next)}
             />
           );
         })}
       </section>
-      <Confirm
-        open={asking}
-        title={`Desligar ${places.welcome.title(app)}?`}
-        body={`Hoje há ${countText(arriving, newcomer.one, newcomer.many)}, e só a equipe vê os nomes nas listas. Sem este recurso, os nomes aparecem como os de todos. Os links para entrar param de funcionar, e nada é apagado.`}
-        action="Desligar"
-        onCancel={() => setAsking(false)}
-        onConfirm={() => {
-          setAsking(false);
-          turn("welcome", false);
-        }}
-      />
     </>
   );
 }

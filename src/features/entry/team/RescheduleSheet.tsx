@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { welcomeIn } from "@/domain/entry";
+import { wayIn, wayOf } from "@/domain/entry-ways";
 import type { EntryRequest } from "@/domain/types";
 import { FormSheet } from "@/components/FormSheet";
 import { ScheduleFields } from "@/features/entry/ScheduleFields";
@@ -16,7 +16,7 @@ export function RescheduleSheet({
   onClose: () => void;
 }) {
   const { settings, entrySetup } = useApp();
-  const config = welcomeIn(settings, entrySetup.welcome);
+  const way = wayOf(entrySetup, request.way);
   const [initial] = useState({
     eventId: request.eventId,
     talkId: request.missedTalk ? undefined : request.talkId,
@@ -36,11 +36,13 @@ export function RescheduleSheet({
         onClose();
       }}
     >
-      <ScheduleFields
-        config={config}
-        {...choice}
-        onChange={(patch) => setChoice((c) => ({ ...c, ...patch }))}
-      />
+      {way && (
+        <ScheduleFields
+          way={wayIn(settings, way)}
+          {...choice}
+          onChange={(patch) => setChoice((c) => ({ ...c, ...patch }))}
+        />
+      )}
     </FormSheet>
   );
 }

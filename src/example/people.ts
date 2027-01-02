@@ -66,9 +66,7 @@ export function examplePeople(now: Date): Person[] {
       near(1965, 26),
     ),
     person("paulo", "Paulo Mendes", "PM", "(11) 99103-6284", "Equipe da recepção", near(1978, 58)),
-    person("aline", "Aline Costa", "AC", "(11) 98416-7032", "Jovens", near(1996, 7), {
-      newcomer: true,
-    }),
+    person("aline", "Aline Costa", "AC", "(11) 98416-7032", "Jovens", near(1996, 7)),
     person(
       "cida",
       "Aparecida Moreira",
@@ -95,9 +93,6 @@ export function examplePeople(now: Date): Person[] {
       "(11) 98664-9025",
       "Participante há 2 semanas",
       near(1993, 21),
-      {
-        newcomer: true,
-      },
     ),
   ];
 }

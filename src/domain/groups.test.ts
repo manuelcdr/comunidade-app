@@ -24,6 +24,8 @@ const change = (id: string, patch: object): GroupMap => ({
   [id]: { ...g(all, id), ...patch },
 });
 
+const now = new Date("2026-10-05T14:00:00-03:00");
+
 describe("participação", () => {
   test("toda a comunidade inclui todas as pessoas ativas", () => {
     expect(effectiveMembers(all, COMMUNITY, people)).toHaveLength(people.length);
@@ -52,7 +54,7 @@ describe("participação", () => {
     expect(effectiveMembers(next, "convivencia", people)).not.toContain("anselmo");
     expect(effectiveMembers(next, "oracao", people)).toContain("anselmo");
     expect(leftOutOf(next, "convivencia", people)).toEqual(["anselmo"]);
-    const back = addMembers(next, "convivencia", ["anselmo"]);
+    const back = addMembers(next, "convivencia", ["anselmo"], now);
     expect(effectiveMembers(back, "convivencia", people)).toContain("anselmo");
     expect(leftOutOf(back, "convivencia", people)).toEqual([]);
   });
@@ -65,7 +67,7 @@ describe("participação", () => {
   test("quem foi removido continua fora quando o grupo deixa de ser automático", () => {
     const out = removeMember(all, "convivencia", "anselmo", people);
     const manual = { visibility: "public" as const, mode: "managed" as const, sources: [] };
-    const next = changeParticipation(out, "convivencia", manual, people);
+    const next = changeParticipation(out, "convivencia", manual, people, now);
     expect(g(next, "convivencia").members).not.toContain("anselmo");
     expect(g(next, "convivencia").leftOut).toBeUndefined();
   });
@@ -88,8 +90,10 @@ describe("participação", () => {
       mode: "groups" as const,
       sources: ["jovens"],
     };
-    expect(participationImpact(all, "coral", change, people).losingRoles).toContain("sergio");
-    expect(g(changeParticipation(all, "coral", change, people), "coral").responsibles).toEqual([]);
+    expect(participationImpact(all, "coral", change, people, now).losingRoles).toContain("sergio");
+    expect(g(changeParticipation(all, "coral", change, people, now), "coral").responsibles).toEqual(
+      [],
+    );
   });
 });
 

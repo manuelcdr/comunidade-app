@@ -6,7 +6,7 @@ export const Route = createFileRoute("/comunidade/acolhimento/configurar/")({
   head: () =>
     pageHead({
       title: "Configurar o acolhimento · Comunidade Vila Serena",
-      description: "Formas de entrar e como tratar quem está chegando.",
+      description: "Formas de entrar na comunidade.",
       hidden: true,
     }),
   component: EntrySetupPage,

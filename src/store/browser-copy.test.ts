@@ -14,6 +14,40 @@ const state: AppState = {
   ready: true,
 };
 
+/** The same community, as it was kept when whoever was arriving had a mark instead of a group. */
+function old() {
+  const { novatos: _new, visitantes: _next, ...groups } = seed.groups;
+  const [first, second] = seed.entrySetup.ways.map(
+    ({ id: _id, name: _name, group, profile: _profile, ...way }) => ({
+      ...way,
+      newcomer: Boolean(group),
+    }),
+  );
+  return {
+    ...state,
+    people: seed.people.map((p) =>
+      ["aline", "davi"].includes(p.personId) ? { ...p, newcomer: true } : p,
+    ),
+    groups: {
+      ...groups,
+      acolhimento: {
+        ...seed.groups["acolhimento"]!,
+        accesses: ["see_newcomers", "manage_welcome"],
+      },
+    },
+    settings: {
+      ...seed.settings,
+      newcomerTerm: "novato",
+      modules: { ...seed.settings.modules, newcomers: true },
+    },
+    entrySetup: { name: "Acolhimento", graduateAfter: 1, welcome: first!, registration: second! },
+    requests: seed.requests.map(({ way, groupId: _group, ...r }) => ({
+      ...r,
+      kind: way === "ja-participo" ? "registration" : "welcome",
+    })),
+  };
+}
+
 describe("exemplo guardado no navegador", () => {
   test("volta igual, com datas de verdade", () => {
     const back = deserialize(serialize(state), now)!;
@@ -31,13 +65,17 @@ describe("exemplo guardado no navegador", () => {
     expect(day("encontro-meu")).toBe("2026-10-06");
     expect(back.day).toBe("2026-10-08");
   });
-  test("cópia de antes da Acolhida recebe o que falta e guarda o que já tinha", () => {
-    const { requests: _r, talks: _t, entrySetup: _s, ...before } = state;
-    const old = {
+  test("cópia de antes de haver formas de entrar recebe o que falta e guarda o que já tinha", () => {
+    const { requests: _r, talks: _t, entrySetup: _s, ...before } = old();
+    const copy = {
       ...before,
       events: seed.events.filter((e) => !e.welcome),
+      groups: {
+        ...before.groups,
+        acolhimento: { ...before.groups.acolhimento, accesses: ["see_newcomers"] },
+      },
       settings: {
-        ...seed.settings,
+        ...before.settings,
         name: "Minha comunidade",
         newcomerTerm: undefined,
         menu: undefined,
@@ -49,15 +87,17 @@ describe("exemplo guardado no navegador", () => {
           newcomers: true,
         },
       },
-    } as unknown as AppState;
+    };
     const later = new Date("2026-10-08T09:00:00-03:00");
-    const back = deserialize(serialize(old), later)!;
-    expect(back.settings).toMatchObject({
-      name: "Minha comunidade",
-      newcomerTerm: "recem-chegado",
-    });
+    const back = deserialize(serialize(copy as unknown as AppState), later)!;
+    expect(back.settings.name).toBe("Minha comunidade");
     expect(back.settings.modules).toMatchObject({ birthdays: false, welcome: true, events: true });
     expect(back.settings.menu).toEqual(["events"]);
+    expect(back.groups["novatos"]).toMatchObject({
+      name: "Recém-chegados",
+      members: ["aline", "davi"],
+    });
+    expect(back.groups["acolhimento"]!.accesses).toEqual(["manage_welcome"]);
     expect(back.requests.length).toBe(seed.requests.length);
     const talk = back.talks.find((t) => t.id === "conversa-1")!;
     const event = back.events.find((e) => e.id === "boas-vindas-1")!;
@@ -68,46 +108,76 @@ describe("exemplo guardado no navegador", () => {
     expect(again.events.filter((e) => e.welcome)).toHaveLength(2);
   });
   test("cópia de quando Acolhida e Cadastro eram dois recursos vira um só, sem perder escolhas", () => {
-    const { name: _n, graduateAfter: _g, welcome, registration } = seed.entrySetup;
-    const without = ({ on: _on, newcomer: _new, ...rest }: object & Record<string, unknown>) =>
-      rest;
-    const copy = (modules: object) =>
-      ({
-        ...state,
-        entrySetup: {
-          welcome: { ...without({ ...welcome }), name: "Acolhida", graduateAfter: 3, talk: false },
-          registration: { ...without({ ...registration }), name: "Cadastro", title: "Meu título" },
+    const { welcome, registration } = old().entrySetup;
+    const without = ({ on: _on, newcomer: _new, ...rest }: Record<string, unknown>) => rest;
+    const copy = (modules: object) => ({
+      ...old(),
+      entrySetup: {
+        welcome: { ...without(welcome), name: "Acolhida", graduateAfter: 3, talk: false },
+        registration: { ...without(registration), name: "Cadastro", title: "Meu título" },
+      },
+      settings: {
+        ...old().settings,
+        menu: ["events", "registration", "welcome"],
+        modules: { ...old().settings.modules, ...modules },
+      },
+      groups: {
+        ...old().groups,
+        coral: { ...seed.groups["coral"]!, accesses: ["manage_registrations"] },
+        jovens: {
+          ...seed.groups["jovens"]!,
+          accesses: ["manage_welcome", "manage_registrations"],
         },
-        settings: {
-          ...seed.settings,
-          menu: ["events", "registration", "welcome"],
-          modules: { ...seed.settings.modules, ...modules },
-        },
-        groups: {
-          ...seed.groups,
-          coral: { ...seed.groups["coral"]!, accesses: ["manage_registrations"] },
-          jovens: {
-            ...seed.groups["jovens"]!,
-            accesses: ["manage_welcome", "manage_registrations"],
-          },
-        },
-      }) as unknown as AppState;
-    const back = deserialize(serialize(copy({ welcome: false, registration: true })), now)!;
+      },
+    });
+    const read = (modules: object) =>
+      deserialize(serialize(copy(modules) as unknown as AppState), now)!;
+    const back = read({ welcome: false, registration: true });
     expect(back.entrySetup).toMatchObject({
       name: "Acolhimento",
-      graduateAfter: 3,
-      welcome: { on: false, newcomer: true, talk: false },
-      registration: { on: true, newcomer: false, title: "Meu título" },
+      ways: [
+        { id: "quero-conhecer", on: false, group: "novatos", talk: false },
+        { id: "ja-participo", on: true, group: undefined, title: "Meu título" },
+      ],
     });
+    expect(back.groups["novatos"]!.stay).toEqual({ unit: "events", count: 3 });
     expect(back.settings.modules).toEqual(seed.settings.modules);
     expect(back.settings.menu).toEqual(["events", "welcome"]);
     expect(back.groups["coral"]!.accesses).toEqual(["manage_welcome"]);
     expect(back.groups["jovens"]!.accesses).toEqual(["manage_welcome"]);
-    expect(deserialize(serialize(back), now)!.entrySetup).toEqual(back.entrySetup);
+    expect(deserialize(serialize(back), now)!.entrySetup).toEqual(
+      JSON.parse(JSON.stringify(back.entrySetup)),
+    );
     // Com os dois desligados, o recurso fica desligado e volta com as duas formas de entrar.
-    const off = deserialize(serialize(copy({ welcome: false, registration: false })), now)!;
+    const off = read({ welcome: false, registration: false });
     expect(off.settings.modules.welcome).toBe(false);
-    expect([off.entrySetup.welcome.on, off.entrySetup.registration.on]).toEqual([true, true]);
+    expect(off.entrySetup.ways.map((way) => way.on)).toEqual([true, true]);
+  });
+  test("cópia de quando quem chegava tinha uma marca: a marca vira um grupo com o mesmo nome", () => {
+    const back = deserialize(serialize(old() as unknown as AppState), now)!;
+    expect(back.groups["novatos"]).toMatchObject({
+      name: "Novatos",
+      visibility: "private",
+      members: ["aline", "davi"],
+      stay: { unit: "events", count: 1 },
+      apart: true,
+      hidesMembers: true,
+      admins: ["cida", "rosa"],
+    });
+    expect(back.entrySetup.ways.map((way) => [way.id, way.name, way.group, way.profile])).toEqual([
+      ["quero-conhecer", "Quero conhecer", "novatos", false],
+      ["ja-participo", "Já sou da casa", undefined, true],
+    ]);
+    const request = (id: string) => back.requests.find((r) => r.id === id)!;
+    expect(request("pedido-teresa").way).toBe("ja-participo");
+    expect(request("pedido-davi")).toMatchObject({ way: "quero-conhecer", groupId: "novatos" });
+    expect(JSON.stringify(back)).not.toContain("newcomer");
+    // Quem não diferenciava ninguém continua sem diferenciar.
+    const plain = old();
+    plain.settings.modules.newcomers = false;
+    const same = deserialize(serialize(plain as unknown as AppState), now)!;
+    expect(same.groups["novatos"]).toBeUndefined();
+    expect(same.entrySetup.ways.map((way) => way.group)).toEqual([undefined, undefined]);
   });
   test("cópia de quando o pagamento era só pago ou não soma o que já estava marcado", () => {
     const old = seed.events.map((e) =>

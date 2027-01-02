@@ -3,9 +3,14 @@ import { NewGroupPage } from "@/features/groups/NewGroupPage";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/comunidade/novo-grupo")({
-  /** `equipe`: group for which a separate team, with accesses, is being created. */
-  validateSearch: (search: Record<string, unknown>): { equipe?: string } =>
-    typeof search["equipe"] === "string" ? { equipe: search["equipe"] } : {},
+  /**
+   * `equipe`: group for which a separate team, with accesses, is being created.
+   * `chegada`: way in whose people will enter the new group.
+   */
+  validateSearch: (search: Record<string, unknown>): { equipe?: string; chegada?: string } => ({
+    ...(typeof search["equipe"] === "string" && { equipe: search["equipe"] }),
+    ...(typeof search["chegada"] === "string" && { chegada: search["chegada"] }),
+  }),
   head: () =>
     pageHead({
       title: "Criar grupo · Comunidade Vila Serena",
@@ -16,6 +21,6 @@ export const Route = createFileRoute("/comunidade/novo-grupo")({
 });
 
 function Page() {
-  const { equipe } = Route.useSearch();
-  return <NewGroupPage key={equipe} teamOf={equipe} />;
+  const { equipe, chegada } = Route.useSearch();
+  return <NewGroupPage key={equipe ?? chegada} teamOf={equipe} arrivalOf={chegada} />;
 }

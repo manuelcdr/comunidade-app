@@ -1,17 +1,19 @@
 import { describe, expect, test } from "vitest";
-import { defaultEntrySetup } from "@/domain/entry-defaults";
+import { blankWay } from "@/domain/entry-ways";
 import {
   blankQuestion,
   emptyAnswer,
   missingIn,
   moveItem,
   readAnswers,
-  readConfig,
   readContact,
+  readWay,
 } from "@/domain/entry-form";
-import type { Question } from "@/domain/types";
+import type { EntryWay, Question } from "@/domain/types";
+import { exampleEntrySetup } from "@/example/entry-setup";
 
-const base = defaultEntrySetup.registration;
+const base: EntryWay = { ...blankWay(), id: "teste", name: "Teste" };
+const readConfig = (way: EntryWay) => readWay(way, []);
 const q = (patch: Partial<Question>): Question => ({
   ...blankQuestion(),
   id: "q",
@@ -58,8 +60,18 @@ describe("respostas", () => {
 
 describe("montar o formulário", () => {
   test("os formulários prontos são válidos", () => {
-    expect(readConfig(defaultEntrySetup.welcome)).toHaveProperty("config");
-    expect(readConfig(base)).toHaveProperty("config");
+    for (const way of [...exampleEntrySetup.ways, base])
+      expect(readConfig(way)).toHaveProperty("way");
+  });
+  test("o nome é obrigatório e não repete o de outra forma de entrar", () => {
+    expect(readConfig({ ...base, name: " " })).toMatchObject({ where: "rules" });
+    const taken = { ...base, name: "ja sou da CASA" };
+    expect(readWay(taken, exampleEntrySetup.ways)).toMatchObject({ where: "rules" });
+  });
+  test("o nome da conversa só importa quando ela existe", () => {
+    const talkTerm = { one: "", many: "", feminine: false };
+    expect(readConfig({ ...base, talk: true, talkTerm })).toMatchObject({ where: "rules" });
+    expect(readConfig({ ...base, talkTerm })).toMatchObject({ way: { talkTerm: "conversa" } });
   });
   test("explica o que falta e onde", () => {
     expect(readConfig({ ...base, declaration: " " })).toMatchObject({ where: "texts" });
@@ -70,7 +82,7 @@ describe("montar o formulário", () => {
   });
   test("etapa vazia não é guardada", () => {
     const result = readConfig({ ...base, steps: [{ id: "x", title: "", questions: [] }] });
-    expect(result).toMatchObject({ config: { steps: [] } });
+    expect(result).toMatchObject({ way: { steps: [] } });
   });
   test("mudar a ordem respeita as pontas", () => {
     expect(moveItem(["a", "b"], 0, 1)).toEqual(["b", "a"]);

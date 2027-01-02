@@ -10,8 +10,9 @@ import { fieldLabel } from "@/components/field-styles";
 import { OptionCard } from "@/components/OptionCard";
 import { modeHelp, modeLabels } from "@/features/groups/group-form";
 import { GroupIcon } from "@/features/groups/GroupIcon";
+import { SeeFields, StayFields } from "@/features/groups/StayFields";
 
-/** Who finds the group and how people join it. */
+/** Who finds the group, how people join it, for how long, and who sees them. */
 export function ParticipationFields({
   id,
   groups,
@@ -101,6 +102,8 @@ export function ParticipationFields({
           )}
         </fieldset>
       )}
+      <StayFields id={id} value={d} onChange={onChange} />
+      <SeeFields value={d} onChange={onChange} />
     </>
   );
 }

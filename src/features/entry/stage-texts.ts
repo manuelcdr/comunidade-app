@@ -1,8 +1,7 @@
 import { momentLabel } from "@/domain/dates";
 import type { RequestStage } from "@/domain/entry";
 import type { talkWords } from "@/domain/terms";
-import { capitalize } from "@/domain/text";
-import type { EntryRequest, Talk } from "@/domain/types";
+import type { EntryRequest, GroupState, Talk } from "@/domain/types";
 
 /** warm: waits for someone · good: is in · quiet: nothing to do. */
 export type Tone = "warm" | "good" | "quiet";
@@ -12,7 +11,8 @@ export function stageText(
   request: EntryRequest,
   talk: Talk | undefined,
   t: ReturnType<typeof talkWords>,
-  newcomer: { one: string },
+  /** Where whoever entered by that way still is. */
+  group: GroupState | undefined,
 ): { badge: string; tone: Tone; detail: string } {
   const decided = request.decidedAt ? momentLabel(request.decidedAt).slice(0, 5) : "";
   switch (stage) {
@@ -24,7 +24,7 @@ export function stageText(
       };
     case "deciding":
       return {
-        badge: request.kind === "welcome" ? "Decidir" : "A aprovar",
+        badge: talk ? "Decidir" : "A aprovar",
         tone: "warm",
         detail: talk ? `${t.One} em ${momentLabel(talk.date)}` : `Pedido de ${day(request)}`,
       };
@@ -36,8 +36,8 @@ export function stageText(
           ? `Não veio ${t.o === "a" ? "à" : "ao"} ${t.one}`
           : `Sem ${t.one} marcad${t.o}`,
       };
-    case "newcomer":
-      return { badge: capitalize(newcomer.one), tone: "good", detail: `Entrou em ${decided}` };
+    case "arriving":
+      return { badge: group?.name ?? "", tone: "good", detail: `Entrou em ${decided}` };
     case "member":
       return { badge: "Já participa", tone: "good", detail: `Entrou em ${decided}` };
     case "left":

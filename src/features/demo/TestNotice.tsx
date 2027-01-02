@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Eye, FlaskConical } from "lucide-react";
 import { findPerson } from "@/domain/people";
-import type { EntryKind } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { demoActions } from "@/store/actions/demo";
 import { useApp } from "@/store/hooks";
@@ -18,7 +17,7 @@ export function TestNotice() {
 }
 
 /** Shows how the request just sent arrives for the team. */
-export function SeeAsTeam({ kind, leaderId }: { kind: EntryKind; leaderId?: string | undefined }) {
+export function SeeAsTeam({ leaderId }: { leaderId?: string | undefined }) {
   const { people, groups } = useApp();
   const id = findPerson(people, leaderId)?.personId ?? groups["comunidade"]?.admins[0];
   if (!id) return null;
@@ -31,7 +30,7 @@ export function SeeAsTeam({ kind, leaderId }: { kind: EntryKind; leaderId?: stri
       <Link
         to="/comunidade/acolhimento"
         onClick={() => {
-          ui.set({ entryTab: kind === "welcome" && leaderId ? "talks" : "people" });
+          ui.set({ entryTab: leaderId ? "talks" : "people" });
           demoActions.viewAs(id);
         }}
       >

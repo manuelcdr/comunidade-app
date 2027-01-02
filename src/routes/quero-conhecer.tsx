@@ -1,14 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EntryPage } from "@/features/entry/public/EntryPage";
-import { entryStep } from "@/lib/entry-step";
+import { MovedEntry } from "@/features/entry/public/MovedEntry";
 import { pageHead } from "@/lib/page-head";
 
+/** Address sent to people before every way in had its own page in `/entrar`. */
 export const Route = createFileRoute("/quero-conhecer")({
-  validateSearch: entryStep,
   head: () =>
     pageHead({
-      title: "Quero conhecer · Comunidade Vila Serena",
-      description: "Veja as próximas datas e marque uma conversa com a Comunidade Vila Serena.",
+      title: "Participe · Comunidade Vila Serena",
+      description: "Peça para participar da Comunidade Vila Serena.",
     }),
-  component: () => <EntryPage kind="welcome" />,
+  component: () => <MovedEntry id="quero-conhecer" />,
 });

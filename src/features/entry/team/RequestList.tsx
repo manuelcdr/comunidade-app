@@ -1,38 +1,46 @@
 import { useState } from "react";
-import { needsAttention, requestStage, type RequestStage } from "@/domain/entry";
+import { arrivalGroup, needsAttention, requestStage, type RequestStage } from "@/domain/entry";
 import { digits } from "@/domain/people";
-import { capitalize, plain } from "@/domain/text";
-import type { EntryRequest } from "@/domain/types";
+import { plain } from "@/domain/text";
+import type { EntryRequest, GroupId } from "@/domain/types";
 import { FilterChips } from "@/components/FilterChips";
 import { SearchField } from "@/components/SearchField";
 import { RequestRow } from "@/features/entry/team/RequestRow";
-import { useApp, useNewcomerWords } from "@/store/hooks";
+import { useApp } from "@/store/hooks";
 
-type Filter = "all" | "waiting" | "newcomer" | "member" | "declined";
-
-const inFilter: Record<Filter, RequestStage[] | null> = {
-  all: null,
+const inFilter = {
   waiting: ["deciding", "reschedule", "scheduled"],
-  newcomer: ["newcomer"],
   member: ["member"],
   declined: ["declined"],
-};
+} satisfies Record<string, RequestStage[]>;
+
+/** Besides the situations, each group where whoever entered still is. */
+type Filter = "all" | keyof typeof inFilter | `group:${GroupId}`;
 
 /** Every request ever made, including the ones of people who take part for years. */
 export function RequestList({ onOpen }: { onOpen: (request: EntryRequest) => void }) {
   const data = useApp();
-  const newcomer = useNewcomerWords();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const term = plain(search);
   const number = digits(search);
-  const rows = data.requests.map((r) => ({ r, stage: requestStage(r, data, data.now) }));
-  const mixed = new Set(data.requests.map((r) => r.kind)).size > 1;
+  const rows = data.requests.map((r) => ({
+    r,
+    stage: requestStage(r, data, data.now),
+    group: arrivalGroup(r, data),
+  }));
+  const mixed = new Set(data.requests.map((r) => r.way)).size > 1;
+  const fits = (key: Filter, { stage, group }: (typeof rows)[number]) =>
+    key === "all" ||
+    (key in inFilter
+      ? (inFilter[key as keyof typeof inFilter] as RequestStage[]).includes(stage)
+      : key === `group:${group?.id}`);
   const list = rows
     .filter(
-      ({ r, stage }) =>
-        (inFilter[filter]?.includes(stage) ?? true) &&
-        (plain(r.name).includes(term) || (number.length >= 3 && digits(r.phone).includes(number))),
+      (row) =>
+        fits(filter, row) &&
+        (plain(row.r.name).includes(term) ||
+          (number.length >= 3 && digits(row.r.phone).includes(number))),
     )
     // What waits for the team first; then the most recent.
     .sort(
@@ -40,10 +48,11 @@ export function RequestList({ onOpen }: { onOpen: (request: EntryRequest) => voi
         Number(needsAttention(b.stage)) - Number(needsAttention(a.stage)) ||
         b.r.at.getTime() - a.r.at.getTime(),
     );
+  const arrived = new Map(rows.flatMap(({ group }) => (group ? [[group.id, group.name]] : [])));
   const options: [Filter, string][] = [
     ["all", "Todos"],
     ["waiting", "Em andamento"],
-    ["newcomer", capitalize(newcomer.many)],
+    ...[...arrived].map(([id, name]): [Filter, string] => [`group:${id}`, name]),
     ["member", "Já participam"],
     ["declined", "Agora não"],
   ];
@@ -58,9 +67,7 @@ export function RequestList({ onOpen }: { onOpen: (request: EntryRequest) => voi
       <FilterChips
         label="Filtrar pedidos"
         className="px-5 pb-3"
-        options={options.filter(
-          ([key]) => !inFilter[key] || rows.some(({ stage }) => inFilter[key]!.includes(stage)),
-        )}
+        options={options.filter(([key]) => key === "all" || rows.some((row) => fits(key, row)))}
         value={filter}
         onChange={setFilter}
       />

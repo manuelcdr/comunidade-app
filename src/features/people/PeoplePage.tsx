@@ -2,9 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserPlus } from "lucide-react";
 import { searchPeople } from "@/domain/people";
-import { hasNewcomers } from "@/domain/newcomers";
 import { permissionsFor } from "@/domain/permissions";
-import { byName, capitalize } from "@/domain/text";
+import { byName } from "@/domain/text";
 import { COMMUNITY } from "@/domain/types";
 import { FilterChips } from "@/components/FilterChips";
 import { SearchField } from "@/components/SearchField";
@@ -12,7 +11,7 @@ import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
 import { PersonRow } from "@/features/people/PersonRow";
 import { InnerPage, PageGate } from "@/features/shell/InnerPage";
-import { useApp, useNewcomerWords, useRules } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 
 /** Everyone registered. Only for whoever takes care of registrations. */
 export function PeoplePage() {
@@ -25,27 +24,18 @@ export function PeoplePage() {
 }
 
 function People() {
-  const { people, settings } = useApp();
-  const words = useNewcomerWords();
+  const { people } = useApp();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"active" | "new" | "stopped">("active");
-  const newcomers = people.filter((p) => p.active && p.newcomer).length;
+  const [filter, setFilter] = useState<"active" | "stopped">("active");
   const stopped = people.filter((p) => !p.active).length;
   const filters = [
     ["active", "Todas", true],
-    [
-      "new",
-      `${capitalize(words.many)} · ${newcomers}`,
-      hasNewcomers(settings.modules) && newcomers > 0,
-    ],
     ["stopped", `Desativadas · ${stopped}`, stopped > 0],
   ] as const;
   const list = useMemo(
     () =>
       searchPeople(people, search)
-        .filter((p) =>
-          filter === "stopped" ? !p.active : p.active && (filter === "active" || p.newcomer),
-        )
+        .filter((p) => p.active === (filter === "active"))
         .sort(byName),
     [people, search, filter],
   );
@@ -79,19 +69,7 @@ function People() {
           </p>
         )}
         {list.map((p) => (
-          <PersonRow
-            key={p.personId}
-            person={p}
-            detail={p.role || p.phone}
-            badge={
-              p.newcomer &&
-              hasNewcomers(settings.modules) && (
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-secondary-foreground">
-                  {capitalize(words.one)}
-                </span>
-              )
-            }
-          />
+          <PersonRow key={p.personId} person={p} detail={p.role || p.phone} />
         ))}
       </div>
       <SheetFooter aside>

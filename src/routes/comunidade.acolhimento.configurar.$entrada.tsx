@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WaySetupPage } from "@/features/entry/setup/WaySetupPage";
-import { wayOf } from "@/features/entry/ways";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/comunidade/acolhimento/configurar/$entrada")({
@@ -13,7 +12,8 @@ export const Route = createFileRoute("/comunidade/acolhimento/configurar/$entrad
   component: Page,
 });
 
+/** "nova" creates one. */
 function Page() {
   const { entrada } = Route.useParams();
-  return <WaySetupPage key={entrada} kind={wayOf(entrada)} />;
+  return <WaySetupPage key={entrada} id={entrada === "nova" ? undefined : entrada} />;
 }

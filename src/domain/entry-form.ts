@@ -2,7 +2,9 @@
 import { dayOf } from "@/domain/dates";
 import { newId } from "@/domain/ids";
 import { formatPhone, isValidPhone } from "@/domain/people";
-import type { Answer, EntryConfig, EntryRequest, FormStep, Question } from "@/domain/types";
+import { plain } from "@/domain/text";
+import { readTerm, talkTerms } from "@/domain/terms";
+import type { Answer, EntryRequest, EntryWay, FormStep, Question } from "@/domain/types";
 
 /** What is being typed. `text` is also the "Sim"/"Não" and the chosen option. */
 export interface AnswerDraft {
@@ -29,7 +31,7 @@ export const blankQuestion = (): Question => ({
 export const blankStep = (): FormStep => ({ id: newId("etapa"), title: "", questions: [] });
 
 /** A step without questions is not shown to who answers. */
-export const visibleSteps = (config: EntryConfig) => config.steps.filter((s) => s.questions.length);
+export const visibleSteps = (way: EntryWay) => way.steps.filter((s) => s.questions.length);
 
 export const asksDetail = (q: Question, a: AnswerDraft) =>
   q.kind === "yesno" && a.text === "Sim" && Boolean(q.detail);
@@ -56,8 +58,8 @@ export function missingIn(step: FormStep, drafts: AnswerDrafts): { id: string; e
   });
 }
 
-export const readAnswers = (config: EntryConfig, drafts: AnswerDrafts): Answer[] =>
-  config.steps.flatMap((step) =>
+export const readAnswers = (way: EntryWay, drafts: AnswerDrafts): Answer[] =>
+  way.steps.flatMap((step) =>
     step.questions.flatMap((q) => {
       const text = textOf(q, drafts[q.id] ?? emptyAnswer);
       return text ? [{ label: q.label, text, reserved: q.reserved }] : [];
@@ -78,9 +80,17 @@ export function readContact(draft: Pick<EntryRequest, "name" | "phone" | "profil
 export type SetupTab = "rules" | "questions" | "texts";
 
 /** Finished setup, or the message explaining what is missing and where. */
-export function readConfig<T extends EntryConfig>(
-  draft: T,
-): { config: T } | { error: string; where: SetupTab } {
+export function readWay(
+  draft: EntryWay,
+  others: EntryWay[],
+): { way: EntryWay } | { error: string; where: SetupTab } {
+  const name = draft.name.trim();
+  if (!name) return { error: "Dê um nome para esta forma de entrar.", where: "rules" };
+  if (others.some((way) => plain(way.name) === plain(name)))
+    return { error: "Já existe uma forma de entrar com este nome.", where: "rules" };
+  // Without the talk, a name left in the middle does not matter.
+  const talkTerm = draft.talk ? readTerm(draft.talkTerm, talkTerms) : "conversa";
+  if (!talkTerm) return { error: "Escreva o nome que escolheu em “Outro”.", where: "rules" };
   const steps: FormStep[] = [];
   for (const step of draft.steps) {
     if (!step.questions.length) continue;
@@ -104,7 +114,7 @@ export function readConfig<T extends EntryConfig>(
     return { error: "Escreva o título da página e o texto do botão.", where: "texts" };
   if (!draft.declaration.trim())
     return { error: "Escreva o que a pessoa autoriza ao enviar.", where: "texts" };
-  return { config: { ...draft, steps } };
+  return { way: { ...draft, name, talkTerm, steps } };
 }
 
 /** Moves one item up (-1) or down (1). */

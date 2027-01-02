@@ -1,14 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { createExample } from "@/example";
 import {
+  apartGroups,
   canEditPerson,
   canJoinTo,
   createContext,
+  destinations,
   groupPermissions,
   groupsSeenBy,
   requestPermissions,
 } from "@/domain/permissions";
-import { COMMUNITY, type GroupMap } from "@/domain/types";
+import { COMMUNITY, type CommunityEvent, type GroupMap } from "@/domain/types";
 
 const seed = createExample(new Date("2026-10-05T14:00:00-03:00"));
 const all = seed.groups;
@@ -111,7 +113,10 @@ describe("pedidos de entrada", () => {
     requestPermissions(
       request(id),
       as(viewer),
-      { ...seed.entrySetup, welcome: { ...seed.entrySetup.welcome, answersFor } },
+      {
+        ...seed.entrySetup,
+        ways: seed.entrySetup.ways.map((way) => ({ ...way, answersFor })),
+      },
       seed.talks,
     );
 
@@ -145,5 +150,50 @@ describe("pedidos de entrada", () => {
     expect(canJoinTo(as("rosa"), "lucia")).toBe(true);
     expect(canJoinTo(as("rosa"), "paulo")).toBe(false);
     expect(canJoinTo(as("rosa"), "cida")).toBe(false);
+  });
+});
+
+describe("quem vê quem está em um grupo", () => {
+  const as = (viewer: string, groups = all) =>
+    createContext({
+      groups,
+      everyone: people,
+      viewer,
+      modules: seed.settings.modules,
+      now: new Date("2026-10-05T14:00:00-03:00"),
+    });
+  const sees = (viewer: string, groups = all) =>
+    groupPermissions(groups, "novatos", viewer, people).viewParticipants;
+  test("quem participa pode não ver os outros; quem cuida sempre vê", () => {
+    expect([sees("davi"), sees("rosa"), sees("cida")]).toEqual([false, true, true]);
+    expect(groupPermissions(all, "novatos", "davi", people).canSee).toBe(true);
+    expect(sees("davi", change("novatos", { hidesMembers: false }))).toBe(true);
+    expect(sees("davi", change("novatos", { responsibles: ["davi"] }))).toBe(true);
+  });
+  const event = (audience: string[]): CommunityEvent => ({ ...seed.events[0]!, audience });
+  const names = (viewer: string, audience: string[], groups = all) =>
+    apartGroups(event(audience), as(viewer, groups)).map((a) => [
+      a.group.id,
+      a.people,
+      a.seesNames,
+    ]);
+  test("separado nas listas, só quem cuida vê os nomes, e cada um se vê", () => {
+    expect(names("mariana", [COMMUNITY])).toEqual([["novatos", ["aline", "davi"], false]]);
+    expect(names("rosa", [COMMUNITY])).toEqual([["novatos", ["aline", "davi"], true]]);
+    expect(names("paulo", [COMMUNITY])).toEqual([["novatos", ["aline", "davi"], true]]);
+    expect(names("davi", [COMMUNITY])).toEqual([["novatos", ["aline"], false]]);
+  });
+  test("no encontro do próprio grupo, a lista também não conta quem participa", () => {
+    const plain = change("novatos", { apart: false });
+    expect(names("davi", [COMMUNITY], plain)).toEqual([]);
+    expect(names("davi", ["novatos"], plain)).toEqual([["novatos", ["aline"], false]]);
+    expect(names("rosa", ["novatos"], plain)).toEqual([]);
+  });
+  test("para onde um link pode levar: com acessos, só por quem pode dá-los", () => {
+    const ids = (viewer: string, groups = all) =>
+      destinations(as(viewer, groups)).map((group) => group.id);
+    expect(ids("cida")).toContain("recepcao");
+    expect(ids("cida")).not.toContain("convivencia");
+    expect(ids("rosa")).toEqual(["novatos", "visitantes"]);
   });
 });

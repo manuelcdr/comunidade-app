@@ -15,7 +15,7 @@ export function createExample(now: Date): CommunityData {
   const people = examplePeople(now);
   return {
     people,
-    groups: exampleGroups(),
+    groups: exampleGroups(now),
     events: exampleEvents(now, people),
     templates: exampleTemplates(people),
     settings: structuredClone(exampleSettings),

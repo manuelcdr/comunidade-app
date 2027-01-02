@@ -1,6 +1,6 @@
-import type { newcomerWords, Words } from "@/domain/terms";
+import type { Words } from "@/domain/terms";
 import type { AccessKey, EntrySetup } from "@/domain/types";
-import { useApp, useNewcomerWords, useWords } from "@/store/hooks";
+import { useApp, useWords } from "@/store/hooks";
 
 export interface AccessText {
   /** Completes "Quem participa poderá …". */
@@ -9,14 +9,9 @@ export interface AccessText {
 }
 
 /** In the words of this community. */
-export const useAccessTexts = () =>
-  accessTexts(useWords(), useNewcomerWords(), useApp().entrySetup);
+export const useAccessTexts = () => accessTexts(useWords(), useApp().entrySetup);
 
-const accessTexts = (
-  w: Words,
-  newcomer: ReturnType<typeof newcomerWords>,
-  setup: EntrySetup,
-): Record<AccessKey, AccessText> => ({
+const accessTexts = (w: Words, setup: EntrySetup): Record<AccessKey, AccessText> => ({
   see_all_events: {
     verb: `ver ${w.o}s ${w.many} de todos os grupos`,
     help: "Só para acompanhar. Confirmar presença continua sendo de quem é convidado.",
@@ -36,10 +31,6 @@ const accessTexts = (
   manage_templates: {
     verb: `criar e editar os modelos de ${w.one}`,
     help: `Os modelos ficam à disposição de quem cria ${w.many}.`,
-  },
-  see_newcomers: {
-    verb: `ver o nome de ${newcomer.many} que confirmaram presença`,
-    help: "As outras pessoas veem só quantos são.",
   },
   manage_welcome: {
     verb: `cuidar de ${setup.name}: receber quem pede para entrar`,

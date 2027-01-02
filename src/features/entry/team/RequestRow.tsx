@@ -1,12 +1,12 @@
 import { ChevronRight } from "lucide-react";
-import { requestStage } from "@/domain/entry";
+import { arrivalGroup, requestStage } from "@/domain/entry";
+import { wayOf } from "@/domain/entry-ways";
 import { findPerson } from "@/domain/people";
 import type { EntryRequest } from "@/domain/types";
 import { stageText } from "@/features/entry/stage-texts";
 import { StageBadge } from "@/features/entry/team/StageBadge";
-import { ways } from "@/features/entry/ways";
 import { PersonAvatar } from "@/features/people/PersonAvatar";
-import { useApp, useNewcomerWords, useTalkWords } from "@/store/hooks";
+import { useApp, useTalkWords } from "@/store/hooks";
 
 /** Someone who asked to enter, with the situation of the request. */
 export function RequestRow({
@@ -23,11 +23,11 @@ export function RequestRow({
   onOpen: () => void;
 }) {
   const data = useApp();
-  const t = useTalkWords();
-  const newcomer = useNewcomerWords();
+  const way = wayOf(data.entrySetup, request.way);
+  const t = useTalkWords(way);
   const talk = data.talks.find((x) => x.id === request.talkId);
   const stage = requestStage(request, data, data.now);
-  const text = stageText(stage, request, talk, t, newcomer);
+  const text = stageText(stage, request, talk, t, arrivalGroup(request, data));
   const photo = findPerson(data.people, request.personId)?.photo ?? request.profile?.photo;
   return (
     <button
@@ -40,7 +40,7 @@ export function RequestRow({
         <span className="block text-sm font-semibold">{request.name}</span>
         {!brief && (
           <span className="block text-xs text-muted-foreground">
-            {showWay && `${ways[request.kind].came} · `}
+            {showWay && way && `${way.name} · `}
             {text.detail}
           </span>
         )}

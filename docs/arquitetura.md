@@ -27,7 +27,7 @@ Fora das camadas: `src/ssr` (página de erro do servidor).
 - `people`: perfil, cadastro, listas, seletor de pessoas, aniversariantes.
 - `community`: página Comunidade, links e configuração do que é de toda a comunidade (`settings/`, um
   arquivo por aba).
-- `entry`: Acolhimento: as duas formas de entrar (`ways.ts`), páginas públicas (`public/`), área da
+- `entry`: Acolhimento: páginas públicas de cada forma de entrar (`public/`), área da
   equipe (`team/`) e configuração (`setup/`).
 - `places`: o que é comum às telas dos recursos: nome, ícone, endereço e a moldura de cada uma.
 - `shell`: o que fica em volta de todas as páginas.

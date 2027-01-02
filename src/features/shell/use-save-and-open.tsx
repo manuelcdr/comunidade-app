@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, type LinkProps } from "@tanstack/react-router";
 import { Confirm } from "@/components/Confirm";
 
-type Target = Pick<LinkProps, "to" | "params">;
+type Target = Pick<LinkProps, "to" | "params" | "search">;
 
 /**
  * Shortcut from a form to another page. What was changed and not saved is saved on the way, after
@@ -10,24 +10,41 @@ type Target = Pick<LinkProps, "to" | "params">;
  */
 export function useSaveAndOpen(
   dirty: boolean,
-  /** False when something is missing. */ save: () => boolean,
+  /**
+   * False when something is missing. Something new answers with its own address, which takes the
+   * place of the empty form: going back finds what was saved.
+   */
+  save: () => boolean | { own: Target },
 ) {
   const navigate = useNavigate();
-  const [target, setTarget] = useState<Target | null>(null);
-  const go = (to: Target) => void navigate({ ...to, ignoreBlocker: true });
+  /** Kept as a question, because the target may need what saving creates. */
+  const [asked, setAsked] = useState<{ target: () => Target } | null>(null);
+  const go = (to: Target) => navigate({ ...to, ignoreBlocker: true });
   const question = (
     <Confirm
-      open={target !== null}
+      open={asked !== null}
       title="Salvar antes de abrir?"
       body="Você mudou algo aqui e ainda não salvou."
       action="Salvar e abrir"
       keep="Continuar aqui"
-      onCancel={() => setTarget(null)}
+      onCancel={() => setAsked(null)}
       onConfirm={() => {
-        setTarget(null);
-        if (target && save()) go(target);
+        setAsked(null);
+        const saved = asked && save();
+        if (!saved) return;
+        void (async () => {
+          if (saved !== true) await navigate({ ...saved.own, replace: true, ignoreBlocker: true });
+          await go(asked.target());
+        })();
       }}
     />
   );
-  return { open: (to: Target) => (dirty ? setTarget(to) : go(to)), question };
+  return {
+    open: (to: Target | (() => Target)) => {
+      const target = typeof to === "function" ? to : () => to;
+      if (dirty) setAsked({ target });
+      else void go(target());
+    },
+    question,
+  };
 }
