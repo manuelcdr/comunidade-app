@@ -16,6 +16,7 @@ import {
 } from "@/domain/events";
 import { groupOrCommunity } from "@/domain/groups";
 import { tiersOf, tierText } from "@/domain/money";
+import { hasNewcomers } from "@/domain/newcomers";
 import { eventPermissions } from "@/domain/permissions";
 import type { CommunityEvent } from "@/domain/types";
 import { AdminMenu, type AdminMenuItems } from "@/components/AdminMenu";
@@ -154,7 +155,7 @@ export function EventCard({
               event={event}
               people={people}
               viewer={viewer}
-              separate={app.settings.modules.newcomers}
+              separate={hasNewcomers(app.settings.modules)}
               seeNewcomers={perms.seeNewcomers}
               reserved={controls.showConfirmed !== "list"}
             />

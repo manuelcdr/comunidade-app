@@ -38,13 +38,13 @@ test("a gaveta cresce até virar página e encolhe na volta", () => {
 
 test("a página que não veio de uma gaveta desliza para o lado de onde veio", () => {
   const main = at("/comunidade", 1);
-  const welcome = at("/comunidade/acolhida", 2);
+  const welcome = at("/comunidade/acolhimento", 2);
   expect(slideOf(main, welcome)).toEqual(["forward"]);
   expect(slideOf(welcome, main)).toEqual(["back"]);
   expect(slideOf(at("/encontros", 1), at("/encontros/cafe/editar", 2))).toEqual(["forward"]);
   expect(slideOf(at("/encontros/cafe/editar", 2), at("/encontros", 1))).toEqual(["back"]);
   // Aberta por um link: a seta leva à página de cima, mesmo sem nada para trás.
-  expect(slideOf(at("/comunidade/acolhida"), at("/comunidade"))).toEqual(["back"]);
+  expect(slideOf(at("/comunidade/acolhimento"), at("/comunidade"))).toEqual(["back"]);
 });
 
 test("entre as páginas principais, ou ao abrir uma gaveta, a página não desliza", () => {
@@ -72,14 +72,14 @@ test("cada recurso tem um endereço no menu e outro na Comunidade; vale o que a 
 
 test("o que não é tela de um recurso fica onde está", () => {
   const places = { menu: ["welcome" as const], home: null };
-  for (const path of ["/comunidade", "/encontros/novo", "/comunidade/acolhida/configurar"])
+  for (const path of ["/comunidade", "/encontros/novo", "/comunidade/acolhimento/configurar"])
     expect(rightAddress(path, places)).toBe(path);
 });
 
 test("o endereço do menu é página principal; o da Comunidade tem a seta de voltar", () => {
-  expect(isMainPage("/acolhida")).toBe(true);
-  expect(isInnerPage("/acolhida")).toBe(false);
-  expect(isMainPage("/comunidade/acolhida")).toBe(false);
+  expect(isMainPage("/acolhimento")).toBe(true);
+  expect(isInnerPage("/acolhimento")).toBe(false);
+  expect(isMainPage("/comunidade/acolhimento")).toBe(false);
   expect(isInnerPage("/comunidade/encontros")).toBe(true);
   expect(sheetOf("/comunidade/links")).toEqual({ name: "links" });
   expect(isMainPage("/entrar")).toBe(false);

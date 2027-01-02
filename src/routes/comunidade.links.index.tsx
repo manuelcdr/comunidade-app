@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RightAddress } from "@/features/places/RightAddress";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/comunidade/links")({
+export const Route = createFileRoute("/comunidade/links/")({
   head: () =>
     pageHead({
       title: "Links úteis · Comunidade Vila Serena",

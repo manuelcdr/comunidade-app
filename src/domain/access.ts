@@ -15,7 +15,6 @@ export const accessKeys: AccessKey[] = [
   "manage_templates",
   "see_newcomers",
   "manage_welcome",
-  "manage_registrations",
   "manage_people",
   "manage_community",
   "manage_groups",
@@ -36,8 +35,8 @@ export const accessModules: Partial<Record<AccessKey, ModuleKey[]>> = {
   manage_attendance: ["events"],
   manage_payments: ["events", "payments"],
   manage_templates: ["events"],
+  see_newcomers: ["welcome", "newcomers"],
   manage_welcome: ["welcome"],
-  manage_registrations: ["registration"],
 };
 
 export const isGeneralAdmin = (all: GroupMap, person: string) =>

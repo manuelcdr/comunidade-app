@@ -12,8 +12,7 @@ export const placeNames: Record<PlaceKey, string> = {
   events: "encontros",
   birthdays: "aniversariantes",
   links: "links",
-  welcome: "acolhida",
-  registration: "cadastro",
+  welcome: "acolhimento",
 };
 
 export const placePath = (key: PlaceKey, inMenu: boolean) =>

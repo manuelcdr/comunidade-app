@@ -25,9 +25,10 @@ Fora das camadas: `src/ssr` (página de erro do servidor).
 - `events`: agenda, cartão (`card/`), formulário (`form/`), lista de presença (`presence/`), modelos.
 - `groups`: cartão e perfil do grupo, pessoas (`people/`) e gerenciamento (`manage/`).
 - `people`: perfil, cadastro, listas, seletor de pessoas, aniversariantes.
-- `community`: página Comunidade, links e configuração (`settings/`, um arquivo por aba).
-- `entry`: Acolhida e Cadastro: páginas públicas (`public/`), área da equipe (`team/`) e formulários
-  (`setup/`).
+- `community`: página Comunidade, links e configuração do que é de toda a comunidade (`settings/`, um
+  arquivo por aba).
+- `entry`: Acolhimento: as duas formas de entrar (`ways.ts`), páginas públicas (`public/`), área da
+  equipe (`team/`) e configuração (`setup/`).
 - `places`: o que é comum às telas dos recursos: nome, ícone, endereço e a moldura de cada uma.
 - `shell`: o que fica em volta de todas as páginas.
 - `demo`: modo de teste e comparação. Sai quando houver login.
@@ -57,7 +58,7 @@ guardado.
 | Criar uma página               | tela em `features`, a partir de `InnerPage` ou `FormPage`; rota em `routes` e endereço em `pages`, no `vite.config.ts` |
 | Criar uma gaveta               | na pasta do assunto, a partir de `ContentSheet` ou, com endereço, `PlaceSheet`                                         |
 | Usar uma peça em dois assuntos | sem estado: `components`; se fala de pessoas, grupos ou encontros: na pasta desse assunto                              |
-| Ligar e desligar um recurso    | `ModuleKey` em `domain/types.ts` e o texto em `features/community/settings/ModulesTab.tsx`                             |
+| Ligar e desligar um recurso    | `ModuleKey` em `domain/types.ts` e a chave na configuração do recurso de que ele faz parte                             |
 
 ### Um recurso novo com tela própria
 
@@ -67,12 +68,15 @@ acusa o que faltar.
 1. A chave em `PlaceKey` (`domain/types.ts`) e em `placeKeys` (`domain/places.ts`), com a regra de quem
    vê, se não for para todos.
 2. O nome do endereço em `placeNames` (`lib/page-path.ts`).
-3. Ícone, nome e a linha do cartão (e quantos esperam a equipe, se for o caso) em
+3. Ícone, nome, para que serve e a linha do cartão (e quantos esperam a equipe, se for o caso) em
    `features/places/places.ts`.
 4. A tela, dentro de `PlaceGate` (quem pode abrir) e `PlaceFrame` (página principal no menu, página com
    seta quando aberta pela Comunidade).
 5. As duas rotas, `/nome` e `/comunidade/nome`, com os endereços em `pages`, no `vite.config.ts`.
-6. Ligado ou não no exemplo (`example/settings.ts`) e o texto da chave em `ModulesTab.tsx`.
+6. Ligado ou não no exemplo (`example/settings.ts`).
+7. Se houver o que configurar, uma `FormPage` do próprio recurso, aberta pela engrenagem da tela dele, e o
+   endereço dela em `settings`, no `places.ts`: é o atalho que aparece em Recursos. “Configurar a
+   comunidade” só tem o que é de todos.
 
 Só um dos dois endereços vale de cada vez, conforme o menu: `rightAddress` leva do outro para ele, e `/`
 leva ao primeiro do menu.
@@ -82,7 +86,7 @@ Um arquivo que passa de umas 250 linhas ou cuida de duas coisas costuma pedir di
 ## Página ou gaveta
 
 O resumo de um lugar abre em gaveta: um grupo, “Toda a comunidade”, os aniversariantes da semana, os links úteis, alguém.
-O que pede espaço ocupa a tela toda: listas longas, configurações, formulários, Acolhida e Cadastro. Nunca
+O que pede espaço ocupa a tela toda: listas longas, configurações, formulários, Acolhimento. Nunca
 uma gaveta em cima de outra; a confirmação (`Confirm`) é a única que pode aparecer por cima.
 
 - `PlaceSheet` é a gaveta com endereço próprio, sobre a Comunidade. Quem as abre é `CommunityArea`, a
@@ -108,7 +112,7 @@ quando os botões não têm a ver com o campo, como em uma busca.
 ## Quando vier o banco de dados
 
 - `store/actions` é o único lugar que muda dados: cada ação passa a gravar no banco.
-- `store/browser-copy.ts`, `example` e `features/demo` deixam de ser usados pelo app.
+- `store/browser-copy.ts`, `store/old-copies.ts`, `example` e `features/demo` deixam de ser usados pelo app.
 - Os pedidos de entrada têm dados pessoais e respostas reservadas. O envio é a única escrita sem login:
   o banco deve aceitar o pedido novo e nunca devolver os que existem.
 - As permissões hoje são conferidas só nas telas. O banco precisa conferir as mesmas regras de

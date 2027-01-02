@@ -3,7 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { ArrowRightLeft, CalendarClock, Lock, RotateCcw, UserRound, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { momentLabel } from "@/domain/dates";
-import { matchesOf, requestStage } from "@/domain/entry";
+import { isWayOpen, matchesOf, requestStage } from "@/domain/entry";
 import { nameOf } from "@/domain/people";
 import { requestPermissions } from "@/domain/permissions";
 import type { EntryKind, EntryRequest } from "@/domain/types";
@@ -11,20 +11,20 @@ import { AdminMenu } from "@/components/AdminMenu";
 import { Confirm } from "@/components/Confirm";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Button } from "@/components/ui/button";
-import { entryPaths } from "@/features/entry/entry-paths";
 import { stageText } from "@/features/entry/stage-texts";
 import { AcceptSheet } from "@/features/entry/team/AcceptSheet";
 import { RescheduleSheet } from "@/features/entry/team/RescheduleSheet";
 import { StageBadge } from "@/features/entry/team/StageBadge";
 import { TeamNotes } from "@/features/entry/team/TeamNotes";
+import { ways } from "@/features/entry/ways";
 import { whenLabel } from "@/features/entry/when";
 import { ContactButton } from "@/features/people/ContactButton";
 import { InnerPage, PageGate } from "@/features/shell/InnerPage";
-import { useGoBack } from "@/features/shell/use-go-back";
 import { requestActions } from "@/store/actions/entry";
 import { useApp, useNewcomerWords, useRules, useTalkWords, useWords } from "@/store/hooks";
 import { ui } from "@/store/ui-store";
 
+const parent = "/comunidade/acolhimento";
 const card = "space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm";
 
 /** Everything about one request: situation, answers, notes and the decision. */
@@ -34,11 +34,7 @@ export function RequestPage({ id }: { id: string }) {
   const r = requests.find((x) => x.id === id);
   const p = r && requestPermissions(r, ctx, entrySetup, talks);
   return (
-    <PageGate
-      parent={`/comunidade/${entryPaths[r?.kind ?? "welcome"]}`}
-      title="Pedido"
-      allowed={Boolean(p?.team || p?.answers)}
-    >
+    <PageGate parent={parent} title="Pedido" allowed={Boolean(p?.team || p?.answers)}>
       {r && p && <Request r={r} p={p} />}
     </PageGate>
   );
@@ -46,12 +42,9 @@ export function RequestPage({ id }: { id: string }) {
 
 function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermissions> }) {
   const data = useApp();
-  const ctx = useRules();
   const w = useWords();
   const t = useTalkWords();
   const newcomer = useNewcomerWords();
-  const parent = `/comunidade/${entryPaths[r.kind]}`;
-  const goBack = useGoBack(parent);
   // Who came from the profile goes back to it with the arrow.
   const fromProfile = useRouterState({
     select: (state) => state.location.state.grewFrom === "person",
@@ -72,7 +65,7 @@ function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermis
   return (
     <InnerPage
       parent={parent}
-      eyebrow={data.entrySetup[r.kind].name}
+      eyebrow={ways[r.kind].came}
       title={r.name}
       action={
         p.team && (
@@ -92,13 +85,12 @@ function Request({ r, p }: { r: EntryRequest; p: ReturnType<typeof requestPermis
                   onSelect: () => requestActions.markMissed(r.id),
                 },
               waiting &&
-                ctx.modules[other] && {
-                  label: `Passar para ${data.entrySetup[other].name}`,
+                isWayOpen(data, other) && {
+                  label: `Passar para “${ways[other].title}”`,
                   icon: ArrowRightLeft,
                   onSelect: () => {
                     requestActions.moveTo(r.id, other);
-                    toast(`${r.name} está em ${data.entrySetup[other].name}`);
-                    goBack();
+                    toast(`Pedido passado para “${ways[other].title}”`);
                   },
                 },
               r.status === "declined" &&

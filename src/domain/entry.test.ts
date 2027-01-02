@@ -3,12 +3,14 @@ import {
   accept,
   acceptsWelcome,
   eraseExpired,
+  isWayOpen,
   matchesOf,
   moveTo,
   openTalks,
   removeTalk,
   requestStage,
   scheduleError,
+  usesTalks,
   welcomeEvents,
   welcomeIn,
 } from "@/domain/entry";
@@ -64,6 +66,18 @@ test("sem encontros na comunidade, a pessoa escolhe só a conversa", () => {
   expect(scheduleError(data, only, { talkId: talk.id }, now)).toBeNull();
 });
 
+test("cada forma de entrar liga e desliga sozinha, e o recurso desliga as duas", () => {
+  const setup = { ...data.entrySetup, welcome: { ...config, on: false } };
+  const one = { ...data, entrySetup: setup };
+  expect([isWayOpen(one, "welcome"), isWayOpen(one, "registration")]).toEqual([false, true]);
+  const modules = { ...data.settings.modules, welcome: false };
+  const off = { ...data, settings: { ...data.settings, modules } };
+  expect([isWayOpen(off, "welcome"), isWayOpen(off, "registration")]).toEqual([false, false]);
+  // Quem já tinha conversa marcada continua à vista da equipe.
+  expect(usesTalks(one)).toBe(true);
+  expect(usesTalks({ ...one, requests: [] })).toBe(false);
+});
+
 describe("situação do pedido", () => {
   test.each([
     ["pedido-clara", "scheduled"],
@@ -103,6 +117,20 @@ describe("liberar e aprovar", () => {
     expect(after.people.at(-1)).toMatchObject({ name: "Teresa Lobo", birthday: "1970-04-18" });
     expect(after.people.at(-1)!.newcomer).toBeFalsy();
     expect(after.people.at(-1)!.incomplete).toBeFalsy();
+  });
+  test("cada forma de entrar diz se a pessoa começa como recém-chegada", () => {
+    const welcome = { ...config, newcomer: false };
+    const registration = { ...data.entrySetup.registration, newcomer: true };
+    const swapped = { ...data, entrySetup: { ...data.entrySetup, welcome, registration } };
+    const enters = (id: string, from: CommunityData = swapped) =>
+      accept(from, id, {}, "rosa", now).people.at(-1)!;
+    expect(enters("pedido-clara").newcomer).toBeFalsy();
+    expect(enters("pedido-clara").incomplete).toBe(true);
+    expect(enters("pedido-teresa")).toMatchObject({ newcomer: true, newcomerSince: now });
+    // Sem diferenciar quem chega, ninguém fica marcado.
+    const modules = { ...data.settings.modules, newcomers: false };
+    const plain = { ...swapped, settings: { ...data.settings, modules } };
+    expect(enters("pedido-teresa", plain).newcomer).toBeFalsy();
   });
   test("juntar não cria outro cadastro nem apaga o que já havia", () => {
     expect(matchesOf(data.people, request("pedido-nilo")).alike[0]?.personId).toBe("nilo");

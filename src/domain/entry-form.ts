@@ -81,8 +81,6 @@ export type SetupTab = "rules" | "questions" | "texts";
 export function readConfig<T extends EntryConfig>(
   draft: T,
 ): { config: T } | { error: string; where: SetupTab } {
-  const name = draft.name.trim();
-  if (!name) return { error: "Escreva o nome do módulo.", where: "rules" };
   const steps: FormStep[] = [];
   for (const step of draft.steps) {
     if (!step.questions.length) continue;
@@ -106,7 +104,7 @@ export function readConfig<T extends EntryConfig>(
     return { error: "Escreva o título da página e o texto do botão.", where: "texts" };
   if (!draft.declaration.trim())
     return { error: "Escreva o que a pessoa autoriza ao enviar.", where: "texts" };
-  return { config: { ...draft, name, steps } };
+  return { config: { ...draft, steps } };
 }
 
 /** Moves one item up (-1) or down (1). */

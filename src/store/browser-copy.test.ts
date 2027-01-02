@@ -67,6 +67,48 @@ describe("exemplo guardado no navegador", () => {
     expect(dayOf(again.talks.find((t) => t.id === "conversa-1")!.date)).toBe("2026-10-14");
     expect(again.events.filter((e) => e.welcome)).toHaveLength(2);
   });
+  test("cópia de quando Acolhida e Cadastro eram dois recursos vira um só, sem perder escolhas", () => {
+    const { name: _n, graduateAfter: _g, welcome, registration } = seed.entrySetup;
+    const without = ({ on: _on, newcomer: _new, ...rest }: object & Record<string, unknown>) =>
+      rest;
+    const copy = (modules: object) =>
+      ({
+        ...state,
+        entrySetup: {
+          welcome: { ...without({ ...welcome }), name: "Acolhida", graduateAfter: 3, talk: false },
+          registration: { ...without({ ...registration }), name: "Cadastro", title: "Meu título" },
+        },
+        settings: {
+          ...seed.settings,
+          menu: ["events", "registration", "welcome"],
+          modules: { ...seed.settings.modules, ...modules },
+        },
+        groups: {
+          ...seed.groups,
+          coral: { ...seed.groups["coral"]!, accesses: ["manage_registrations"] },
+          jovens: {
+            ...seed.groups["jovens"]!,
+            accesses: ["manage_welcome", "manage_registrations"],
+          },
+        },
+      }) as unknown as AppState;
+    const back = deserialize(serialize(copy({ welcome: false, registration: true })), now)!;
+    expect(back.entrySetup).toMatchObject({
+      name: "Acolhimento",
+      graduateAfter: 3,
+      welcome: { on: false, newcomer: true, talk: false },
+      registration: { on: true, newcomer: false, title: "Meu título" },
+    });
+    expect(back.settings.modules).toEqual(seed.settings.modules);
+    expect(back.settings.menu).toEqual(["events", "welcome"]);
+    expect(back.groups["coral"]!.accesses).toEqual(["manage_welcome"]);
+    expect(back.groups["jovens"]!.accesses).toEqual(["manage_welcome"]);
+    expect(deserialize(serialize(back), now)!.entrySetup).toEqual(back.entrySetup);
+    // Com os dois desligados, o recurso fica desligado e volta com as duas formas de entrar.
+    const off = deserialize(serialize(copy({ welcome: false, registration: false })), now)!;
+    expect(off.settings.modules.welcome).toBe(false);
+    expect([off.entrySetup.welcome.on, off.entrySetup.registration.on]).toEqual([true, true]);
+  });
   test("cópia de quando o pagamento era só pago ou não soma o que já estava marcado", () => {
     const old = seed.events.map((e) =>
       e.id === "almoco-comunidade"

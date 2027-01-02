@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { graduate, stampNewcomer } from "@/domain/newcomers";
+import { graduate, hasNewcomers, stampNewcomer } from "@/domain/newcomers";
 import type { CommunityData } from "@/domain/types";
 import { createExample } from "@/example";
 
@@ -18,7 +18,7 @@ const came = (attended: boolean): CommunityData => ({
 });
 const goal = (data: CommunityData, graduateAfter: number): CommunityData => ({
   ...data,
-  entrySetup: { ...data.entrySetup, welcome: { ...data.entrySetup.welcome, graduateAfter } },
+  entrySetup: { ...data.entrySetup, graduateAfter },
 });
 
 test("deixa de ser recém-chegado depois de participar", () => {
@@ -35,4 +35,17 @@ test("marcar de novo recomeça a contagem", () => {
   const again = stampNewcomer(davi, { ...davi, newcomer: false }, now);
   const people = data.people.map((p) => (p === davi ? again : p));
   expect(isNew({ ...data, people })).toBe(true);
+});
+
+test("sem Acolhimento ninguém é diferente, mas a marca volta com ele", () => {
+  const off = (key: "welcome" | "newcomers"): CommunityData => {
+    const data = came(true);
+    const modules = { ...data.settings.modules, [key]: false };
+    return { ...data, settings: { ...data.settings, modules } };
+  };
+  for (const key of ["welcome", "newcomers"] as const) {
+    expect(hasNewcomers(off(key).settings.modules)).toBe(false);
+    expect(isNew(off(key))).toBe(true);
+  }
+  expect(hasNewcomers(seed.settings.modules)).toBe(true);
 });

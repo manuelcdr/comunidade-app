@@ -3,15 +3,15 @@ import { inEntryTeam, type RuleContext } from "@/domain/permissions";
 import type { CommunitySettings, PlaceKey } from "@/domain/types";
 
 /** In the order they appear in Comunidade. */
-export const placeKeys: PlaceKey[] = ["events", "birthdays", "links", "welcome", "registration"];
+export const placeKeys: PlaceKey[] = ["events", "birthdays", "links", "welcome"];
 
 /** With Comunidade and the profile, five items: as many as fit in a small telephone. */
 export const MENU_LIMIT = 3;
 
 type Settings = Pick<CommunitySettings, "menu" | "modules" | "links">;
 
-/** The others are only for the team that takes care of them. */
-export const isForEveryone = (key: PlaceKey) => key !== "welcome" && key !== "registration";
+/** The welcome is only for the team that takes care of it. */
+export const isForEveryone = (key: PlaceKey) => key !== "welcome";
 
 /** The first of the menu opens the app, so it is always something everyone sees, if there is any. */
 function arrange(menu: PlaceKey[], available: (key: PlaceKey) => boolean): PlaceKey[] {
@@ -25,16 +25,19 @@ function arrange(menu: PlaceKey[], available: (key: PlaceKey) => boolean): Place
 /** The menu as the community set it up. What is turned off leaves it, and returns when turned on. */
 export const menuOf = (s: Settings) => arrange(s.menu, (key) => s.modules[key]);
 
-/** Whether there is something there for this person. */
+const isEmpty = (s: Settings, key: PlaceKey) => key === "links" && !s.links.length;
+
+/** Whether there is something there for this person, even if only to set it up. */
 export const canOpenPlace = (s: Settings, ctx: RuleContext, key: PlaceKey): boolean => {
-  if (key === "welcome" || key === "registration") return inEntryTeam(ctx, key);
-  return s.modules[key] && (key !== "links" || s.links.length > 0);
+  if (key === "welcome") return inEntryTeam(ctx);
+  return s.modules[key] && (!isEmpty(s, key) || ctx.mine.has("manage_community"));
 };
 
 /** What this person finds in the menu and, without repeating, in Comunidade. */
 export function placesFor(s: Settings, ctx: RuleContext) {
   const open = (key: PlaceKey) => canOpenPlace(s, ctx, key);
-  const menu = arrange(menuOf(s), open);
+  // Waiting for its first link, it is a card in Comunidade of whoever may add it.
+  const menu = arrange(menuOf(s), (key) => open(key) && !isEmpty(s, key));
   const first = menu[0];
   return {
     menu,

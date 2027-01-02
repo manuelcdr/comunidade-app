@@ -1,4 +1,14 @@
+import { newId } from "@/domain/ids";
 import type { UsefulLink } from "@/domain/types";
+
+/** A new one, to be filled in. */
+export const blankLink = (): UsefulLink => ({
+  id: newId("link"),
+  title: "",
+  kind: "link",
+  value: "",
+  symbol: { kind: "icon", name: "globe-hemisphere-west" },
+});
 
 /** Accepts "exemplo.com" and only opens web addresses; null when it is not one. */
 export function webAddress(value: string): string | null {

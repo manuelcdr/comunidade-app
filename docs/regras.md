@@ -3,7 +3,7 @@
 Referência única das regras em vigor. O código correspondente fica em `src/domain`, com testes ao
 lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts` (presença),
 `places.ts` (menu e tela Comunidade), `money.ts` (valores), `payments.ts` (pagamentos), `registration.ts` (cadastro), `entry.ts`, `entry-form.ts` e `newcomers.ts`
-(acolhida e pedidos de cadastro).
+(Acolhimento).
 
 ## Fase atual
 
@@ -16,13 +16,14 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 - Não há barra no topo. O menu de baixo tem de 2 a 4 itens e nunca rola para o lado.
 - **Comunidade** fica sempre. Os outros, de 1 a 3, a comunidade escolhe e ordena em
-  “Configurar a comunidade”, na aba Recursos: Encontros, Aniversariantes, Links úteis, Acolhida e Cadastro.
+  “Configurar a comunidade”, na aba Recursos: Encontros, Aniversariantes, Links úteis e Acolhimento.
   O menu é o mesmo para todos, e uma comunidade nova começa com Encontros.
 - O primeiro do menu abre o app. Ele é sempre algo que todos veem.
-- Acolhida e Cadastro só aparecem para a equipe que cuida deles; para os outros, o menu tem um item a menos.
+- Acolhimento só aparece para a equipe que cuida dele; para os outros, o menu tem um item a menos.
 - O que está ligado e não está no menu fica como um cartão na tela Comunidade, sem repetir.
-- Um recurso desligado sai dos dois lugares e volta para onde estava ao ser ligado de novo. Links úteis
-  só aparece quando há algum link.
+- Um recurso desligado sai dos dois lugares e volta para onde estava ao ser ligado de novo.
+- Links úteis só aparece quando há algum link. Sem nenhum, quem configura a comunidade encontra o cartão
+  na tela Comunidade, para adicionar o primeiro.
 - Se nada do que todos veem estiver ligado, o app abre na Comunidade. Sem nenhum recurso para mostrar,
   o menu some.
 - Mudar o menu não quebra links já enviados: o endereço antigo leva ao lugar atual.
@@ -32,7 +33,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 - A ordem segue o uso: primeiro os cartões do que se olha toda semana, depois os grupos. O que se usa de
   vez em quando fica no alto sem ocupar espaço: tocar no nome da comunidade abre “Toda a comunidade”, e
   tocar na própria foto abre o perfil.
-- Os cartões de Acolhida e Cadastro dizem quantos pedidos esperam a equipe.
+- O cartão de Acolhimento diz quantos pedidos esperam a equipe.
 - Os grupos de que a pessoa participa vêm primeiro. A busca e os filtros abrem na lupa; fechar a busca
   mostra todos de novo.
 - “Toda a comunidade” mostra a apresentação, os responsáveis e o WhatsApp para todos. Funciona como a
@@ -84,8 +85,7 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 | Marcar pagamentos          | Pagamentos e contribuições de qualquer encontro (inclui ver todos)        |
 | Gerenciar modelos          | Criar e editar os modelos de encontro                                     |
 | Ver recém-chegados         | Ver o nome dos recém-chegados que confirmaram                             |
-| Cuidar da acolhida         | Conversas e pedidos de quem está chegando (inclui ver recém-chegados)     |
-| Aprovar cadastros          | Pedidos de quem já participa e quer entrar no app                         |
+| Cuidar do acolhimento      | Conversas e pedidos de quem quer entrar (inclui ver recém-chegados)       |
 | Cadastrar pessoas          | Ver a lista completa, cadastrar, corrigir e desativar                     |
 | Configurar a comunidade    | Nome, cores, recursos, padrões, responsáveis, WhatsApp e links            |
 | Gerenciar grupos e acessos | Criar e arquivar grupos, dar e tirar acessos                              |
@@ -153,26 +153,28 @@ lado: `groups.ts`, `access.ts` e `permissions.ts` (grupos e acessos), `events.ts
 
 ## Como alguém entra
 
-São três caminhos. Os dois primeiros são recursos opcionais, desligados em uma comunidade nova.
+São três caminhos. Os dois primeiros são as formas de entrar do recurso **Acolhimento**, que é opcional.
+Cada uma liga e desliga sozinha e tem a sua página, o seu formulário e as suas regras.
 
 | Caminho                   | Para quem                                 | O que acontece                                                      |
 | ------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
-| **Acolhida**              | Quem está chegando pela primeira vez      | Responde, escolhe datas, conversa, é liberado e completa o cadastro |
-| **Cadastro**              | Quem já participa e ainda não está no app | Preenche o perfil, escolhe o que mostrar e alguém aprova            |
+| **Primeira vez**          | Quem está chegando pela primeira vez      | Responde, escolhe datas, conversa, é liberado e completa o cadastro |
+| **Já participo**          | Quem já participa e ainda não está no app | Preenche o perfil, escolhe o que mostrar e alguém aprova            |
 | Cadastro feito por alguém | Qualquer pessoa                           | Quem cadastra pessoas cria direto; a pessoa completa depois         |
 
-O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado, vai direto a ele.
+O link geral pergunta “É sua primeira vez?”. Com uma só das formas ligada, vai direto a ela. A equipe copia os
+links em “Links para divulgar”.
 
 ### Formulários
 
 - Nome e telefone são sempre pedidos. O resto quem monta é a comunidade: etapas, perguntas, ordem,
-  obrigatórias, textos e nomes dos recursos. Quem configura a comunidade muda isso.
-- Pergunta **reservada**: só a equipe do recurso vê a resposta, e a pessoa é avisada disso.
+  obrigatórias e textos. Quem configura a comunidade muda isso.
+- Pergunta **reservada**: só a equipe vê a resposta, e a pessoa é avisada disso.
 - A autorização nunca vem marcada, e o texto aceito fica guardado com o pedido. As opções do que
   mostrar no perfil começam desligadas.
 - Mudar o formulário não muda o que já foi respondido.
 
-### Acolhida
+### Primeira vez
 
 - A conversa (ou entrevista, visita…) e a escolha do encontro são opcionais.
 - A página mostra só encontros marcados como “Recebe recém-chegados” e, para cada um, as conversas
@@ -182,16 +184,17 @@ O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado
 - Decide quem conduz a conversa, ou a administração geral. Sem conversa marcada, qualquer pessoa da
   equipe decide.
 - Toda a equipe vê as respostas e anotações, ou só quem conduz, conforme a comunidade escolher.
-- Liberar cria o cadastro como recém-chegado e inclui a pessoa no encontro que escolheu.
-- Deixa de ser recém-chegado no dia seguinte ao primeiro encontro. A comunidade pode pedir mais
-  encontros ou preferir desmarcar à mão. Quem confirmou e não veio não conta.
+- Liberar inclui a pessoa no encontro que escolheu.
 
-### Cadastro
+### Já participo
 
 - É só uma aprovação, sem conversa. A pessoa entra com o perfil que preencheu.
 
-### Nos dois
+### Nas duas
 
+- A mesma equipe cuida das duas. Os pedidos ficam na mesma lista, e cada um diz por onde veio. Sem
+  conversas, a aba delas some.
+- Desligar uma forma de entrar fecha a página dela. Os pedidos que já chegaram continuam com a equipe.
 - Um telefone nunca fica em dois cadastros. Com telefone ou nome repetido, quem aprova é avisado e
   pode juntar ao cadastro que existe, sem perder o que já havia nele.
 - Ao liberar ou aprovar, a pessoa entra só na comunidade. Os grupos são escolhidos depois, em cada
@@ -201,9 +204,32 @@ O link geral pergunta “É sua primeira vez?”. Com um só dos recursos ligado
 - O histórico guarda todos os pedidos, inclusive de quem já participa. As respostas e anotações ficam
   para sempre, ou por 1 ano ou 90 dias depois da decisão.
 
+### Quem está chegando
+
+- Diferenciar quem está chegando é opcional e faz parte do Acolhimento. A comunidade escolhe como chama
+  essas pessoas.
+- Cada forma de entrar diz se a pessoa começa como recém-chegada: em “Primeira vez” já vem ligado, em
+  “Já participo”, desligado. Quem cadastra pessoas também pode marcar e desmarcar.
+- Nas listas de confirmados, só a equipe e quem cuida da presença veem os nomes. Os outros veem quantos são.
+- Deixa de ser recém-chegada no dia seguinte ao primeiro encontro. A comunidade pode pedir mais
+  encontros ou preferir desmarcar à mão. Quem confirmou e não veio não conta.
+- Sem o Acolhimento, a pessoa está dentro ou fora: somem a marca no cadastro, o filtro em Pessoas, a
+  separação nas listas e o acesso de ver os nomes. As marcas ficam guardadas e voltam com ele. Como os
+  nomes passam a aparecer, o app avisa antes de desligar.
+
 ## Comunidade
 
-- Cada comunidade escolhe nome, símbolo, cor, as palavras que usa e os recursos ligados.
+- Cada coisa é configurada no próprio lugar, pela engrenagem de lá, e só por quem configura a comunidade:
+
+| Onde                    | O que se configura                                                                |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| Configurar a comunidade | Nome, símbolo, cor, menu de baixo, recursos ligados, apresentação e contatos      |
+| Encontros               | Como a agenda se chama, convidados, controle de pagamento e como os novos começam |
+| Links úteis             | Os links                                                                          |
+| Acolhimento             | Formas de entrar, perguntas, conversa, e como tratar quem está chegando           |
+
+- Em Recursos, a engrenagem ao lado de cada um é só um atalho para a configuração dele. Com algo sem
+  salvar, o app pergunta e salva antes de abrir.
 - As palavras para “encontro”, “recém-chegado” e “conversa” vêm de uma lista ou são escritas em
   “Outro”. Ao escrever, o app sugere o plural e “o” ou “a”, e a comunidade corrige se precisar.
 - Desligar um recurso só esconde. Ao ligar de novo, tudo volta.

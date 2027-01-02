@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { newId } from "@/domain/ids";
+import { blankLink } from "@/domain/links";
 import type { UsefulLink } from "@/domain/types";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
 import { cn } from "@/lib/utils";
 import { SymbolGlyph } from "@/symbols/SymbolGlyph";
 import { SymbolPicker } from "@/symbols/SymbolPicker";
@@ -16,20 +15,26 @@ const kinds = [
   { value: "copy", label: "Copiar texto" },
 ] as const;
 
-/** Links and keys shown in "Links úteis". */
-export function LinksFields({ value: s, onChange }: SettingsTabProps) {
+/** Addresses to open and texts to copy, in the order they are shown. */
+export function LinksFields({
+  links,
+  onChange,
+}: {
+  links: UsefulLink[];
+  onChange: (links: UsefulLink[]) => void;
+}) {
   const [pickingId, setPickingId] = useState<string | null>(null);
-  const picking = s.links.find((l) => l.id === pickingId);
+  const picking = links.find((l) => l.id === pickingId);
   const setLink = (id: string, patch: Partial<UsefulLink>) =>
-    onChange({ links: s.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
+    onChange(links.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   return (
     <div className="space-y-3">
-      {!s.links.length && (
+      {!links.length && (
         <p className="text-sm text-muted-foreground">
-          Nenhum link ainda. Quando houver, aparecem na tela Comunidade.
+          Nenhum link. Sem nenhum, as outras pessoas não veem esta tela.
         </p>
       )}
-      {s.links.map((link, index) => (
+      {links.map((link, index) => (
         <div
           key={link.id}
           className="space-y-3 rounded-2xl border border-border bg-card p-3"
@@ -62,7 +67,7 @@ export function LinksFields({ value: s, onChange }: SettingsTabProps) {
               size="icon"
               aria-label={`Remover ${link.title || "link"}`}
               className="h-11 w-11 shrink-0 rounded-full text-muted-foreground"
-              onClick={() => onChange({ links: s.links.filter((l) => l.id !== link.id) })}
+              onClick={() => onChange(links.filter((l) => l.id !== link.id))}
             >
               <Trash2 aria-hidden className="h-4 w-4" />
             </Button>
@@ -87,20 +92,7 @@ export function LinksFields({ value: s, onChange }: SettingsTabProps) {
         type="button"
         variant="secondary"
         className="h-11 w-full rounded-xl font-bold"
-        onClick={() =>
-          onChange({
-            links: [
-              ...s.links,
-              {
-                id: newId("link"),
-                title: "",
-                kind: "link",
-                value: "",
-                symbol: { kind: "icon", name: "globe-hemisphere-west" },
-              },
-            ],
-          })
-        }
+        onClick={() => onChange([...links, blankLink()])}
       >
         <Plus aria-hidden className="h-4 w-4" />
         Adicionar link

@@ -5,17 +5,14 @@ import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { SettingsTabProps } from "@/features/community/settings/CommunitySettingsPage";
-import { LinksFields } from "@/features/community/settings/LinksFields";
 import { useApp } from "@/store/hooks";
 
-/** What appears in "Toda a comunidade" and in "Links úteis". */
+/** What appears in "Toda a comunidade". */
 export function ContactTab({
   about,
   onAbout,
   onPickResponsibles,
-  ...props
-}: SettingsTabProps & {
+}: {
   about: CommunityAbout;
   onAbout: (patch: Partial<CommunityAbout>) => void;
   onPickResponsibles: () => void;
@@ -61,10 +58,6 @@ export function ContactTab({
           className={fieldInput}
         />
       </label>
-      <section>
-        <h3 className="mb-2 font-display text-lg font-semibold">Links úteis</h3>
-        <LinksFields {...props} />
-      </section>
     </>
   );
 }

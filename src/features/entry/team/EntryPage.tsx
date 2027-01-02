@@ -1,60 +1,51 @@
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ExternalLink, Link2, Plus, Settings2 } from "lucide-react";
-import { toast } from "sonner";
-import type { EntryKind, EntryRequest } from "@/domain/types";
+import { Link2, Plus, Settings2 } from "lucide-react";
+import { isWayOpen, usesTalks, waitingFor } from "@/domain/entry";
+import type { EntryRequest } from "@/domain/types";
 import { AdminMenu } from "@/components/AdminMenu";
 import { SheetFooter } from "@/components/SheetFooter";
 import { Tabs } from "@/components/Tabs";
 import { Button } from "@/components/ui/button";
-import { entryPaths } from "@/features/entry/entry-paths";
 import { RequestList } from "@/features/entry/team/RequestList";
+import { ShareLinksSheet } from "@/features/entry/team/ShareLinksSheet";
 import { TalkList } from "@/features/entry/team/TalkList";
+import { wayKinds } from "@/features/entry/ways";
 import { PlaceFrame } from "@/features/places/PlaceFrame";
 import { PlaceGate } from "@/features/places/PlaceGate";
 import { usePlaces } from "@/features/places/use-places";
-import { PageGate } from "@/features/shell/InnerPage";
-import { publicUrl } from "@/lib/public-url";
 import { useApp, useRules, useTalkWords } from "@/store/hooks";
 import { ui, useUi } from "@/store/ui-store";
 
-const paths: Record<EntryKind, string> = {
-  welcome: "quero-conhecer",
-  registration: "ja-participo",
-};
-
-/** Area of the team of one of the ways in: talks, requests and settings. */
-export function EntryPage({ kind }: { kind: EntryKind | undefined }) {
-  if (!kind) return <PageGate parent="/comunidade" title="Entrada" allowed={false} />;
+/** Area of the team that receives people: talks and requests, whatever the way in. */
+export function EntryPage() {
   return (
-    <PlaceGate place={kind}>
-      <Entry kind={kind} />
+    <PlaceGate place="welcome">
+      <Entry />
     </PlaceGate>
   );
 }
 
-function Entry({ kind }: { kind: EntryKind }) {
-  const { entrySetup } = useApp();
+function Entry() {
+  const app = useApp();
   const ctx = useRules();
   const t = useTalkWords();
   const navigate = useNavigate();
   // Opening a request and coming back finds the same tab.
   const { entryTab: tab } = useUi();
-  const config = entrySetup[kind];
-  const entrada = entryPaths[kind];
-  const hasTalks = kind === "welcome" && entrySetup.welcome.talk;
-  const url = publicUrl(paths[kind]);
+  const [sharing, setSharing] = useState(false);
+  const { name } = app.entrySetup;
+  const hasTalks = usesTalks(app);
+  const waiting = waitingFor(app);
   const openRequest = (r: EntryRequest) =>
-    void navigate({
-      to: "/comunidade/$entrada/pedidos/$pedido",
-      params: { entrada, pedido: r.id },
-    });
+    void navigate({ to: "/comunidade/acolhimento/pedidos/$pedido", params: { pedido: r.id } });
   const openTalk = (conversa: string) =>
     void navigate({
-      to: "/comunidade/acolhida/conversas/$conversa",
+      to: "/comunidade/acolhimento/conversas/$conversa",
       params: { conversa },
     });
   // The bottom menu takes the place of the footer.
-  const inMenu = usePlaces().menu.includes(kind);
+  const inMenu = usePlaces().menu.includes("welcome");
   const create = (
     <Button
       type="button"
@@ -68,34 +59,21 @@ function Entry({ kind }: { kind: EntryKind }) {
   );
   return (
     <PlaceFrame
-      place={kind}
-      title={config.name}
+      place="welcome"
+      title={name}
       action={
         <AdminMenu
-          label={`Opções de ${config.name}`}
+          label={`Opções de ${name}`}
           items={[
-            {
-              label: "Copiar link para divulgar",
+            wayKinds.some((kind) => isWayOpen(app, kind)) && {
+              label: "Links para divulgar",
               icon: Link2,
-              onSelect: () =>
-                void navigator.clipboard
-                  .writeText(url)
-                  .then(() => toast("Link copiado"))
-                  .catch(() => toast(url)),
-            },
-            {
-              label: "Abrir a página pública",
-              icon: ExternalLink,
-              onSelect: () => window.open(url, "_blank", "noopener"),
+              onSelect: () => setSharing(true),
             },
             ctx.mine.has("manage_community") && {
               label: "Configurar",
               icon: Settings2,
-              onSelect: () =>
-                void navigate({
-                  to: "/comunidade/$entrada/configurar",
-                  params: { entrada },
-                }),
+              onSelect: () => void navigate({ to: "/comunidade/acolhimento/configurar" }),
             },
           ]}
         />
@@ -103,10 +81,10 @@ function Entry({ kind }: { kind: EntryKind }) {
       top={
         hasTalks && (
           <Tabs
-            label={config.name}
+            label={name}
             tabs={[
               ["talks", t.Many],
-              ["people", "Pessoas"],
+              ["people", waiting ? `Pessoas · ${waiting} esperando` : "Pessoas"],
             ]}
             value={tab}
             onChange={(entryTab) => {
@@ -124,8 +102,9 @@ function Entry({ kind }: { kind: EntryKind }) {
           {!inMenu && <SheetFooter>{create}</SheetFooter>}
         </>
       ) : (
-        <RequestList kind={kind} onOpen={openRequest} />
+        <RequestList onOpen={openRequest} />
       )}
+      <ShareLinksSheet open={sharing} onClose={() => setSharing(false)} />
     </PlaceFrame>
   );
 }

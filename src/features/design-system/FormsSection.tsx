@@ -86,7 +86,7 @@ export function FormsSection() {
           name="Ligar e desligar"
           code="SwitchRow"
           use="Recursos com só dois estados."
-          rule="A linha inteira é tocável. O valor vem preenchido pelo nível acima e pode ser mudado."
+          rule="A linha inteira é tocável. O valor vem preenchido pelo nível acima e pode ser mudado. A engrenagem ao lado é só um atalho: cada coisa é configurada no próprio lugar."
         >
           <SwitchRow
             title="Convidados"

@@ -126,9 +126,10 @@ describe("pedidos de entrada", () => {
     expect(see("rosa", "pedido-clara", "leader").answers).toBe("all");
     expect(see("cida", "pedido-clara", "leader").answers).toBe("all");
   });
-  test("cada módulo tem a sua equipe", () => {
-    expect(see("rosa", "pedido-teresa").team).toBe(false);
-    expect(see("cida", "pedido-teresa").decides).toBe(true);
+  test("a mesma equipe recebe quem vem por qualquer forma", () => {
+    for (const viewer of ["rosa", "joana", "cida"])
+      expect(see(viewer, "pedido-teresa")).toMatchObject({ team: true, decides: true });
+    expect(see("mariana", "pedido-teresa").team).toBe(false);
   });
   test("quem cadastra pessoas vê só o que não é reservado", () => {
     const map = change("recepcao", { accesses: ["manage_people"] });

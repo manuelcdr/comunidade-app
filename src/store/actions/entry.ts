@@ -9,7 +9,7 @@ import {
   welcomeIn,
   type Acceptance,
 } from "@/domain/entry";
-import type { EntryKind, EntryRequest, EntrySetup, Talk, TermChoice } from "@/domain/types";
+import type { EntryKind, EntryRequest, EntrySetup, Talk } from "@/domain/types";
 import { appStore } from "@/store/app-store";
 
 const patch = (id: string, values: Partial<EntryRequest>) =>
@@ -58,9 +58,6 @@ export const talkActions = {
 };
 
 export const setupActions = {
-  save: (setup: Partial<EntrySetup>, newcomerTerm: TermChoice) =>
-    appStore.set((s) => ({
-      entrySetup: { ...s.entrySetup, ...setup },
-      settings: { ...s.settings, newcomerTerm },
-    })),
+  save: (setup: Partial<EntrySetup>) =>
+    appStore.set((s) => ({ entrySetup: { ...s.entrySetup, ...setup } })),
 };

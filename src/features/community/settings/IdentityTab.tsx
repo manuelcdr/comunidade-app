@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { newcomerTerms, terms, wordsFor } from "@/domain/terms";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
-import { TermField } from "@/components/TermField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CommunityMark } from "@/features/community/CommunityMark";
@@ -11,10 +9,9 @@ import { themes } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { SymbolPicker } from "@/symbols/SymbolPicker";
 
-/** Name, symbol, color and vocabulary: what makes the app look like it belongs to them. */
+/** Name, symbol and color: what makes the app look like it belongs to them. */
 export function IdentityTab({ value: s, onChange }: SettingsTabProps) {
   const [picking, setPicking] = useState(false);
-  const w = wordsFor(s.term);
   return (
     <>
       <label className={fieldLabel}>
@@ -80,24 +77,6 @@ export function IdentityTab({ value: s, onChange }: SettingsTabProps) {
           })}
         </div>
       </fieldset>
-      <TermField
-        id="community-term"
-        label="Como vocês chamam a agenda"
-        ready={terms}
-        show="many"
-        gender
-        value={s.term}
-        onChange={(term) => onChange({ term })}
-      >
-        Muda em todo o app: “Próxim{w.o}s {w.many}”, “Criar {w.one}”.
-      </TermField>
-      <TermField
-        id="community-newcomer-term"
-        label="Como vocês chamam quem está chegando"
-        ready={newcomerTerms}
-        value={s.newcomerTerm}
-        onChange={(newcomerTerm) => onChange({ newcomerTerm })}
-      />
       {picking && (
         <SymbolPicker
           value={s.symbol ?? { kind: "icon", name: "handshake" }}

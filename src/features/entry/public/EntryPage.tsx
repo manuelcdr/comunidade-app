@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { isWayOpen } from "@/domain/entry";
 import type { EntryKind } from "@/domain/types";
 import { TestNotice } from "@/features/demo/TestNotice";
 import { EntryFlow } from "@/features/entry/public/EntryFlow";
@@ -8,7 +9,7 @@ import { useApp } from "@/store/hooks";
 
 /** One of the ways in. The step is in the address, so the back button of the phone goes back one. */
 export function EntryPage({ kind }: { kind: EntryKind }) {
-  const { settings, entrySetup } = useApp();
+  const app = useApp();
   const { passo = 0 } = useSearch({ strict: false });
   const navigate = useNavigate();
   const base = useRef(passo);
@@ -32,10 +33,10 @@ export function EntryPage({ kind }: { kind: EntryKind }) {
   );
   return (
     <PublicPage>
-      {settings.modules[kind] ? (
+      {isWayOpen(app, kind) ? (
         <EntryFlow
           kind={kind}
-          config={entrySetup[kind]}
+          config={app.entrySetup[kind]}
           step={passo}
           notice={<TestNotice />}
           onStep={onStep}

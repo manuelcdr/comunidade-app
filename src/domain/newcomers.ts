@@ -1,6 +1,10 @@
-/** When someone stops being a newcomer. */
+/** Telling apart whoever is arriving, which only makes sense together with the welcome. */
 import { isPast } from "@/domain/events";
-import type { CommunityData, CommunityEvent, Person } from "@/domain/types";
+import type { CommunityData, CommunityEvent, ModuleKey, Person } from "@/domain/types";
+
+/** Without it, a person is just in the community or out of it. The marks stay, for when it returns. */
+export const hasNewcomers = (modules: Record<ModuleKey, boolean>) =>
+  modules.welcome && modules.newcomers;
 
 /** Without a roll call, having confirmed is all that is known. */
 function tookPart(e: CommunityEvent, person: string) {
@@ -19,12 +23,13 @@ export const eventsTaken = (events: CommunityEvent[], person: Person, now: Date)
       tookPart(e, person.personId),
   ).length;
 
+/** Who already came often enough stops being one. */
 export function graduate(
   data: Pick<CommunityData, "people" | "events" | "settings" | "entrySetup">,
   now: Date,
 ): Person[] {
-  const goal = data.entrySetup.welcome.graduateAfter;
-  if (!goal || !data.settings.modules.welcome) return data.people;
+  const goal = data.entrySetup.graduateAfter;
+  if (!goal || !hasNewcomers(data.settings.modules)) return data.people;
   return data.people.map((p) =>
     p.active && p.newcomer && eventsTaken(data.events, p, now) >= goal
       ? { ...p, newcomer: false }

@@ -2,12 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EntryPage } from "@/features/entry/team/EntryPage";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/cadastro")({
+export const Route = createFileRoute("/acolhimento")({
   head: () =>
     pageHead({
-      title: "Cadastro · Comunidade Vila Serena",
-      description: "Pedidos de quem já participa.",
+      title: "Acolhimento · Comunidade Vila Serena",
+      description: "Quem quer entrar na comunidade.",
       hidden: true,
     }),
-  component: () => <EntryPage kind="registration" />,
+  component: EntryPage,
 });

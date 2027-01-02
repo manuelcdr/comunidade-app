@@ -1,6 +1,4 @@
 import { isValidWhatsappLink } from "@/domain/groups";
-import { readLinks } from "@/domain/links";
-import { newcomerTerms, readTerm, terms } from "@/domain/terms";
 import type { CommunitySettings, GroupState } from "@/domain/types";
 
 /** Who to talk to, while it is being typed. It is kept in the group that gathers everyone. */
@@ -16,33 +14,29 @@ export const toAbout = (group: GroupState): CommunityAbout => ({
   responsibles: group.responsibles,
 });
 
+/** What is set up in "Configurar a comunidade". Each resource has its own settings, in itself. */
+type Own = Pick<CommunitySettings, "name" | "tagline" | "symbol" | "theme" | "modules" | "menu">;
+
 type Finished = {
-  settings: CommunitySettings;
+  settings: Own;
   about: Pick<GroupState, "description" | "whatsapp" | "responsibles">;
 };
 
 /** Finished settings, or the message explaining what is missing and where. */
 export function readSettings(
-  draft: CommunitySettings,
+  { name: typed, tagline, symbol, theme, modules, menu }: Own,
   about: CommunityAbout,
-): Finished | { error: string; where: "identity" | "contact" } {
-  const name = draft.name.trim();
-  if (!name) return { error: "Escreva o nome da comunidade.", where: "identity" };
-  const term = readTerm(draft.term, terms);
-  const newcomerTerm = readTerm(draft.newcomerTerm, newcomerTerms);
-  if (!term || !newcomerTerm)
-    return { error: "Escreva o nome que escolheu em “Outro”.", where: "identity" };
+): Finished | { error: string; where: "identidade" | "contato" } {
+  const name = typed.trim();
+  if (!name) return { error: "Escreva o nome da comunidade.", where: "identidade" };
   const whatsapp = about.whatsapp.trim();
   if (whatsapp && !isValidWhatsappLink(whatsapp))
     return {
       error: "Use um link de convite do WhatsApp, como https://chat.whatsapp.com/…",
-      where: "contact",
+      where: "contato",
     };
-  const result = readLinks(draft.links);
-  if ("error" in result) return { error: result.error, where: "contact" };
-  const tagline = draft.tagline.trim();
   return {
-    settings: { ...draft, name, tagline, term, newcomerTerm, links: result.links },
+    settings: { name, tagline: tagline.trim(), symbol, theme, modules, menu },
     about: {
       description: about.description.trim(),
       whatsapp: whatsapp || undefined,

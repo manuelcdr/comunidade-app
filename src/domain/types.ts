@@ -54,7 +54,6 @@ export type AccessKey =
   | "manage_templates"
   | "see_newcomers"
   | "manage_welcome"
-  | "manage_registrations"
   | "manage_people"
   | "manage_community"
   | "manage_groups";
@@ -220,9 +219,12 @@ export interface EventTemplate {
 /* ---------- Community ---------- */
 
 /** Resources with a screen of their own, which the community puts in the bottom menu or not. */
-export type PlaceKey = "events" | "birthdays" | "links" | "welcome" | "registration";
+export type PlaceKey = "events" | "birthdays" | "links" | "welcome";
 
-/** Everything a community may turn off. */
+/**
+ * Everything a community may turn off. The ones without a screen belong to another resource and are
+ * set up in it: guests and payments in events, newcomers in the welcome.
+ */
 export type ModuleKey = PlaceKey | "guests" | "payments" | "newcomers";
 
 export interface UsefulLink {
@@ -263,7 +265,7 @@ export interface CommunitySettings {
 
 /* ---------- Ways in ---------- */
 
-/** welcome: someone arriving ("Acolhida") · registration: already takes part ("Cadastro"). */
+/** welcome: someone arriving ("Primeira vez") · registration: already takes part ("Já participo"). */
 export type EntryKind = "welcome" | "registration";
 
 export type QuestionKind = "short" | "long" | "yesno" | "one" | "many" | "date" | "number";
@@ -290,8 +292,10 @@ export interface FormStep {
 
 /** What a community decides about one of its ways in. */
 export interface EntryConfig {
-  /** Name of the module inside the app. */
-  name: string;
+  /** Whether its public page is in use. */
+  on: boolean;
+  /** Whoever enters this way starts as a newcomer. */
+  newcomer: boolean;
   /** Text of the button in the public page ("Quero conhecer"). */
   invite: string;
   title: string;
@@ -316,13 +320,16 @@ export interface WelcomeConfig extends EntryConfig {
   talkInfo: string;
   /** The person chooses the first event. */
   chooseEvent: boolean;
-  /** Events until the person stops being a newcomer; 0 leaves it to the team. */
-  graduateAfter: number;
   /** leader: only whoever leads the talk (and the general administration) sees the answers. */
   answersFor: "team" | "leader";
 }
 
+/** The resource that receives people ("Acolhimento"), with its two ways in. */
 export interface EntrySetup {
+  /** What the community calls it. */
+  name: string;
+  /** Events until the person stops being a newcomer; 0 leaves it to the team. */
+  graduateAfter: number;
   welcome: WelcomeConfig;
   registration: EntryConfig;
 }

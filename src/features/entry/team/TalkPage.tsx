@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { DAY_MS, dayOf, fromSpParts, spParts } from "@/domain/dates";
-import { isWaiting, talkPeople } from "@/domain/entry";
+import { isWaiting, talkPeople, usesTalks } from "@/domain/entry";
 import { newId } from "@/domain/ids";
 import { nameOf } from "@/domain/people";
 import { inEntryTeam, welcomeTeam } from "@/domain/permissions";
@@ -26,15 +26,14 @@ import { useGoBack } from "@/features/shell/use-go-back";
 import { talkActions } from "@/store/actions/entry";
 import { useApp, useRules, useTalkWords } from "@/store/hooks";
 
-const parent = "/comunidade/acolhida";
+const parent = "/comunidade/acolhimento";
 
 /** One time to receive people: when, who leads and how many fit. Without `id`, a new one. */
 export function TalkPage({ id }: { id?: string | undefined }) {
-  const { talks, entrySetup } = useApp();
+  const app = useApp();
   const t = useTalkWords();
-  const talk = talks.find((x) => x.id === id);
-  const allowed =
-    inEntryTeam(useRules(), "welcome") && entrySetup.welcome.talk && Boolean(talk || !id);
+  const talk = app.talks.find((x) => x.id === id);
+  const allowed = inEntryTeam(useRules()) && usesTalks(app) && Boolean(talk || !id);
   return (
     <PageGate parent={parent} title={t.One} allowed={allowed}>
       <TalkForm talk={talk} />

@@ -1,158 +1,163 @@
 import { useState } from "react";
-import { Eye } from "lucide-react";
 import { toast } from "sonner";
-import { expiredCount } from "@/domain/entry";
-import { readConfig, type SetupTab } from "@/domain/entry-form";
 import { inEntryTeam } from "@/domain/permissions";
-import { newcomerTerms, readTerm, talkTerms } from "@/domain/terms";
-import { countText } from "@/domain/text";
-import type { EntryConfig, EntryKind, WelcomeConfig } from "@/domain/types";
-import { Confirm } from "@/components/Confirm";
-import { Tabs } from "@/components/Tabs";
-import { Button } from "@/components/ui/button";
-import { entryPaths } from "@/features/entry/entry-paths";
-import { QuestionEditor } from "@/features/entry/setup/QuestionEditor";
-import { QuestionsTab } from "@/features/entry/setup/QuestionsTab";
-import { RulesTab } from "@/features/entry/setup/RulesTab";
-import { SetupPreview } from "@/features/entry/setup/SetupPreview";
-import { TextsTab } from "@/features/entry/setup/TextsTab";
+import { newcomerTerms, newcomerWords, readTerm } from "@/domain/terms";
+import type { EntryKind } from "@/domain/types";
+import { fieldInput, fieldLabel } from "@/components/field-styles";
+import { GearButton } from "@/components/GearButton";
+import { SwitchRow } from "@/components/SwitchRow";
+import { TermField } from "@/components/TermField";
+import { Input } from "@/components/ui/input";
+import { GraduationField } from "@/features/entry/setup/GraduationField";
+import { wayKinds, ways } from "@/features/entry/ways";
+import { usePlaces } from "@/features/places/use-places";
 import { FormPage } from "@/features/shell/FormPage";
 import { PageGate } from "@/features/shell/InnerPage";
 import { useGoBack } from "@/features/shell/use-go-back";
+import { useSaveAndOpen } from "@/features/shell/use-save-and-open";
+import { placePath } from "@/lib/page-path";
+import { communityActions } from "@/store/actions/community";
 import { setupActions } from "@/store/actions/entry";
 import { useApp, useRules } from "@/store/hooks";
 
-/** What every tab receives. `welcome` is the same draft, when it is of "Acolhida". */
-export interface SetupTabProps {
-  config: EntryConfig;
-  welcome: WelcomeConfig | null;
-  onChange: (patch: Partial<WelcomeConfig>) => void;
-}
-
-/** Everything a community decides about one of the ways in, in one draft with one save. */
-export function EntrySetupPage({ kind }: { kind: EntryKind | undefined }) {
+/** Which ways in are open and how whoever is arriving is treated, whatever the way they came. */
+export function EntrySetupPage() {
   const ctx = useRules();
-  const allowed = Boolean(kind && ctx.mine.has("manage_community") && inEntryTeam(ctx, kind));
+  const parent = placePath("welcome", usePlaces().menu.includes("welcome"));
   return (
     <PageGate
-      parent={kind ? `/comunidade/${entryPaths[kind]}` : "/comunidade"}
+      parent={parent}
       title="Configurar"
-      allowed={allowed}
+      allowed={ctx.mine.has("manage_community") && inEntryTeam(ctx)}
     >
-      {kind && <Setup kind={kind} />}
+      <EntrySetupForm parent={parent} />
     </PageGate>
   );
 }
 
-function Setup({ kind }: { kind: EntryKind }) {
-  const parent = `/comunidade/${entryPaths[kind]}`;
+function EntrySetupForm({ parent }: { parent: string }) {
   const goBack = useGoBack(parent);
-  const { entrySetup, settings, requests, now } = useApp();
+  const { entrySetup, settings } = useApp();
   const [initial] = useState(() => ({
-    config: entrySetup[kind] as EntryConfig,
+    setup: entrySetup,
+    separate: settings.modules.newcomers,
     term: settings.newcomerTerm,
   }));
   const [d, setD] = useState(initial);
-  const [tab, setTab] = useState<SetupTab>("rules");
   const [error, setError] = useState("");
-  const [editing, setEditing] = useState<string | null>(null);
-  const [preview, setPreview] = useState<number | null>(null);
-  const [erasing, setErasing] = useState(0);
-  const change = (patch: Partial<WelcomeConfig>) => {
+  const patch = (values: Partial<typeof d>) => {
     setError("");
-    setD((c) => ({ ...c, config: { ...c.config, ...patch } }));
+    setD((c) => ({ ...c, ...values }));
   };
-  const props: SetupTabProps = {
-    config: d.config,
-    welcome: kind === "welcome" ? (d.config as WelcomeConfig) : null,
-    onChange: change,
-  };
+  const setSetup = (values: Partial<typeof entrySetup>) =>
+    patch({ setup: { ...d.setup, ...values } });
+  const turn = (kind: EntryKind, on: boolean) => setSetup({ [kind]: { ...d.setup[kind], on } });
 
-  const save = (sure: boolean) => {
-    const term = readTerm(d.term, newcomerTerms);
-    const talkTerm = props.welcome?.talk ? readTerm(props.welcome.talkTerm, talkTerms) : "conversa";
-    if (!term || !talkTerm) {
-      setTab("rules");
-      return setError("Escreva o nome que escolheu em “Outro”.");
+  const dirty = JSON.stringify(d) !== JSON.stringify(initial);
+  const save = () => {
+    const name = d.setup.name.trim();
+    const newcomerTerm = readTerm(d.term, newcomerTerms);
+    if (!name || !newcomerTerm) {
+      setError(
+        name ? "Escreva o nome que escolheu em “Outro”." : "Escreva o nome deste recurso no app.",
+      );
+      return false;
     }
-    const result = readConfig({
-      ...d.config,
-      // Without the talk, a name left in the middle does not matter.
-      ...(props.welcome?.talk && { talkTerm }),
+    setupActions.save({ ...d.setup, name });
+    communityActions.saveSettings({
+      newcomerTerm,
+      modules: { ...settings.modules, newcomers: d.separate },
     });
-    if ("error" in result) {
-      setTab(result.where);
-      return setError(result.error);
-    }
-    const lost = expiredCount(requests, kind, result.config, now);
-    if (lost && !sure) return setErasing(lost);
-    setupActions.save({ [kind]: result.config }, term);
-    toast("Configurações salvas");
-    goBack({ saved: true });
+    return true;
   };
-
-  const inner =
-    preview !== null ? (
-      <SetupPreview kind={kind} config={d.config} step={preview} onStep={setPreview} />
-    ) : editing ? (
-      <QuestionEditor
-        steps={d.config.steps}
-        id={editing}
-        onChange={(steps) => change({ steps })}
-        onClose={() => setEditing(null)}
-      />
-    ) : undefined;
+  const shortcut = useSaveAndOpen(dirty, save);
 
   return (
-    <>
-      <FormPage
-        parent={parent}
-        title={`Configurar ${initial.config.name}`}
-        dirty={JSON.stringify(d) !== JSON.stringify(initial)}
-        submitLabel="Salvar"
-        error={error}
-        inner={inner}
-        onSubmit={() => save(false)}
-        tab={tab}
-        top={
-          <Tabs
-            label="Configurações"
-            tabs={[
-              ["rules", "Regras"],
-              ["questions", "Perguntas"],
-              ["texts", "Textos"],
-            ]}
-            value={tab}
-            onChange={setTab}
+    <FormPage
+      parent={parent}
+      title={`Configurar ${initial.setup.name}`}
+      dirty={dirty}
+      submitLabel="Salvar"
+      error={error}
+      onSubmit={() => {
+        if (!save()) return;
+        toast("Configurações salvas");
+        goBack({ saved: true });
+      }}
+    >
+      <section className="space-y-2">
+        <h2 className="font-display text-lg font-semibold">Formas de entrar</h2>
+        <p className="pb-1 text-sm text-muted-foreground">
+          Cada uma tem a sua página, as suas perguntas e as suas regras.
+        </p>
+        {wayKinds.map((kind) => {
+          const { title, help, path } = ways[kind];
+          return (
+            <SwitchRow
+              key={kind}
+              title={title}
+              help={help}
+              checked={d.setup[kind].on}
+              // Also while it is off, to prepare it before anyone sees it.
+              action={
+                <GearButton
+                  label={`Configurar ${title}`}
+                  onClick={() =>
+                    shortcut.open({
+                      to: "/comunidade/acolhimento/configurar/$entrada",
+                      params: { entrada: path },
+                    })
+                  }
+                />
+              }
+              onChange={(on) => turn(kind, on)}
+            />
+          );
+        })}
+      </section>
+      <section className="space-y-4">
+        <div className="space-y-2">
+          <h2 className="font-display text-lg font-semibold">Quem está chegando</h2>
+          <SwitchRow
+            title="Diferenciar quem está chegando"
+            help={
+              d.separate
+                ? "A equipe acompanha, e só ela vê os nomes nas listas."
+                : "Quem entra já é como todos, com o nome nas listas."
+            }
+            checked={d.separate}
+            onChange={(separate) => patch({ separate })}
           />
-        }
-      >
-        {tab === "rules" && (
-          <RulesTab {...props} term={d.term} onTerm={(term) => setD((c) => ({ ...c, term }))} />
+        </div>
+        {d.separate && (
+          <>
+            <TermField
+              id="newcomer-term"
+              label="Como vocês chamam quem está chegando"
+              ready={newcomerTerms}
+              value={d.term}
+              onChange={(term) => patch({ term })}
+            />
+            {settings.modules.events && (
+              <GraduationField
+                newcomer={newcomerWords(d.term).one}
+                value={d.setup.graduateAfter}
+                onChange={(graduateAfter) => setSetup({ graduateAfter })}
+              />
+            )}
+          </>
         )}
-        {tab === "questions" && <QuestionsTab {...props} onEdit={setEditing} />}
-        {tab === "texts" && <TextsTab {...props} />}
-        {tab !== "rules" && (
-          <Button
-            type="button"
-            variant="secondary"
-            className="h-11 w-full rounded-xl font-bold"
-            onClick={() => setPreview(tab === "texts" ? 0 : 1)}
-          >
-            <Eye aria-hidden className="h-4 w-4" />
-            Ver como fica
-          </Button>
-        )}
-      </FormPage>
-      <Confirm
-        open={erasing > 0}
-        title="Apagar respostas antigas?"
-        body={`Com este prazo, as respostas e anotações de ${countText(erasing, "pedido", "pedidos")} são apagadas agora. Não dá para desfazer.`}
-        action="Apagar e salvar"
-        danger
-        onCancel={() => setErasing(0)}
-        onConfirm={() => save(true)}
-      />
-    </>
+      </section>
+      <label className={fieldLabel}>
+        Nome deste recurso no app *
+        <Input
+          value={d.setup.name}
+          maxLength={24}
+          onChange={(e) => setSetup({ name: e.target.value })}
+          className={fieldInput}
+        />
+      </label>
+      {shortcut.question}
+    </FormPage>
   );
 }

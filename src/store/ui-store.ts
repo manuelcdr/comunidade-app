@@ -27,7 +27,7 @@ interface UiState {
   groupSearch: boolean;
   groupQuery: string;
   groupFilter: GroupFilter;
-  /** Tab of Acolhida, kept while the person opens a request and comes back. */
+  /** Tab of the welcome, kept while the person opens a request and comes back. */
   entryTab: "talks" | "people";
   /** Color being tried in the settings, before saving. */
   themePreview: string | null;

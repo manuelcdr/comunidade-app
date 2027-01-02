@@ -6,7 +6,7 @@ import type { FormStep } from "@/domain/types";
 import { Confirm } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
+import type { SetupTabProps } from "@/features/entry/setup/WaySetupPage";
 import { questionKinds } from "@/features/entry/setup/question-kinds";
 import { useApp } from "@/store/hooks";
 

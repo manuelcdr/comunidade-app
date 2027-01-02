@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserPlus } from "lucide-react";
 import { searchPeople } from "@/domain/people";
+import { hasNewcomers } from "@/domain/newcomers";
 import { permissionsFor } from "@/domain/permissions";
 import { byName, capitalize } from "@/domain/text";
 import { COMMUNITY } from "@/domain/types";
@@ -35,7 +36,7 @@ function People() {
     [
       "new",
       `${capitalize(words.many)} · ${newcomers}`,
-      settings.modules.newcomers && newcomers > 0,
+      hasNewcomers(settings.modules) && newcomers > 0,
     ],
     ["stopped", `Desativadas · ${stopped}`, stopped > 0],
   ] as const;
@@ -84,7 +85,7 @@ function People() {
             detail={p.role || p.phone}
             badge={
               p.newcomer &&
-              settings.modules.newcomers && (
+              hasNewcomers(settings.modules) && (
                 <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-secondary-foreground">
                   {capitalize(words.one)}
                 </span>

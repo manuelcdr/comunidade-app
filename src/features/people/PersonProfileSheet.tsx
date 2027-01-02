@@ -12,7 +12,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { entryPaths } from "@/features/entry/entry-paths";
 import { ContactButton } from "@/features/people/ContactButton";
 import { ProfilePhoto } from "@/features/people/ProfilePhoto";
 import { useApp, useRules } from "@/store/hooks";
@@ -79,8 +78,8 @@ export function PersonProfileSheet() {
                       icon: ClipboardList,
                       onSelect: () =>
                         void navigate({
-                          to: "/comunidade/$entrada/pedidos/$pedido",
-                          params: { entrada: entryPaths[request.kind], pedido: request.id },
+                          to: "/comunidade/acolhimento/pedidos/$pedido",
+                          params: { pedido: request.id },
                           state: grows,
                         }),
                     },

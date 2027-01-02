@@ -2,11 +2,11 @@
 import { accessesOf, controlsAccesses, isGeneralAdmin } from "@/domain/access";
 import { confirmationOf, mainGroup } from "@/domain/events";
 import { effectiveMembers, findGroups } from "@/domain/groups";
+import { hasNewcomers } from "@/domain/newcomers";
 import {
   COMMUNITY,
   type AccessKey,
   type CommunityEvent,
-  type EntryKind,
   type EntryRequest,
   type EntrySetup,
   type EventControls,
@@ -144,7 +144,7 @@ export function eventPermissions(e: CommunityEvent, ctx: RuleContext) {
     canPayment,
     manages,
     showConfirmed: manages ? ("list" as const) : controls.showConfirmed,
-    seeNewcomers: !modules.newcomers || canPresence || mine.has("see_newcomers"),
+    seeNewcomers: !hasNewcomers(modules) || canPresence || mine.has("see_newcomers"),
     controls,
   };
 }
@@ -182,13 +182,9 @@ function hasMorePower(all: GroupMap, person: string, than: string, everyone: str
 
 /* ---------- Ways in ---------- */
 
-const teamAccess: Record<EntryKind, AccessKey> = {
-  welcome: "manage_welcome",
-  registration: "manage_registrations",
-};
-
-export const inEntryTeam = (ctx: RuleContext, kind: EntryKind) =>
-  ctx.modules[kind] && ctx.mine.has(teamAccess[kind]);
+/** One team receives everyone, whatever the way in. */
+export const inEntryTeam = (ctx: RuleContext) =>
+  ctx.modules.welcome && ctx.mine.has("manage_welcome");
 
 /** Whoever may lead a talk. */
 export const welcomeTeam = (ctx: RuleContext) =>
@@ -200,7 +196,7 @@ export function requestPermissions(
   setup: EntrySetup,
   talks: Talk[],
 ) {
-  const team = inEntryTeam(ctx, request.kind);
+  const team = inEntryTeam(ctx);
   const talk = request.kind === "welcome" && talks.find((t) => t.id === request.talkId);
   // Without someone to lead the talk, any of the team takes over.
   const led = Boolean(talk && welcomeTeam(ctx).includes(talk.leaderId));

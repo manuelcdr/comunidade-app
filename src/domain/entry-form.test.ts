@@ -62,7 +62,6 @@ describe("montar o formulário", () => {
     expect(readConfig(base)).toHaveProperty("config");
   });
   test("explica o que falta e onde", () => {
-    expect(readConfig({ ...base, name: "" })).toMatchObject({ where: "rules" });
     expect(readConfig({ ...base, declaration: " " })).toMatchObject({ where: "texts" });
     expect(readConfig(withOne(q({ label: "" })))).toMatchObject({ where: "questions" });
     expect(readConfig(withOne(q({ kind: "one", options: ["A", " A "] })))).toMatchObject({

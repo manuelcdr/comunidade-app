@@ -9,7 +9,9 @@
 - [x] Cancelar presença: tocar e confirmar, escolhido na comparação com segurar o botão.
 - [x] Menu de baixo escolhido por cada comunidade, com o que abre o app.
 - [x] Modo de teste: ver como outra pessoa e recomeçar o exemplo.
-- [x] Acolhida e Cadastro: páginas públicas, formulários da comunidade, conversas e aprovação.
+- [x] Acolhimento: duas formas de entrar, com páginas públicas, formulários da comunidade, conversas e
+      aprovação.
+- [x] Cada recurso configurado na própria tela, com atalho em Recursos.
 
 ## Próximas etapas
 

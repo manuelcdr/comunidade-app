@@ -8,7 +8,7 @@ export interface AccessText {
   help: string;
 }
 
-/** In the words of this community, names of the modules included. */
+/** In the words of this community. */
 export const useAccessTexts = () =>
   accessTexts(useWords(), useNewcomerWords(), useApp().entrySetup);
 
@@ -42,12 +42,8 @@ const accessTexts = (
     help: "As outras pessoas veem só quantos são.",
   },
   manage_welcome: {
-    verb: `cuidar de ${setup.welcome.name}: receber os pedidos de quem está chegando`,
+    verb: `cuidar de ${setup.name}: receber quem pede para entrar`,
     help: "Marca horários, vê as respostas e libera a pessoa.",
-  },
-  manage_registrations: {
-    verb: `cuidar de ${setup.registration.name}: aprovar quem já participa e quer entrar no app`,
-    help: "Vê as respostas e escolhe os grupos da pessoa.",
   },
   manage_people: {
     verb: "cadastrar pessoas e corrigir dados",

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarPlus, CalendarX2, History, LayoutTemplate } from "lucide-react";
+import { CalendarPlus, CalendarX2, History, LayoutTemplate, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { agendaFor } from "@/domain/agenda";
 import { audienceOptions, managesTemplates } from "@/domain/permissions";
@@ -72,6 +72,11 @@ export function Agenda() {
           label: "Ver modelos",
           icon: LayoutTemplate,
           onSelect: () => void navigate({ to: "/encontros/modelos" }),
+        },
+        ctx.mine.has("manage_community") && {
+          label: "Configurar",
+          icon: Settings2,
+          onSelect: () => void navigate({ to: "/encontros/configurar" }),
         },
       ]}
     />

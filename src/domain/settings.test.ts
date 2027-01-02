@@ -23,12 +23,14 @@ describe("configurar a comunidade", () => {
       about: { whatsapp: undefined },
     });
     expect(readSettings(settings, { ...about, whatsapp: "https://exemplo.com" })).toMatchObject({
-      where: "contact",
+      where: "contato",
     });
   });
 
-  test("erro em um link leva para a mesma aba do contato", () => {
-    const links = [{ ...settings.links[0]!, title: "" }];
-    expect(readSettings({ ...settings, links }, about)).toMatchObject({ where: "contact" });
+  test("não mexe no que é configurado em cada recurso", () => {
+    const result = readSettings(settings, about);
+    if ("error" in result) throw new Error(result.error);
+    const own = ["name", "tagline", "symbol", "theme", "modules", "menu"];
+    expect(Object.keys(result.settings)).toEqual(own);
   });
 });

@@ -14,7 +14,6 @@ export const exampleSettings: CommunitySettings = {
     payments: true,
     newcomers: true,
     welcome: true,
-    registration: true,
   },
   menu: ["events"],
   links: [

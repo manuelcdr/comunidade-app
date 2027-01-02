@@ -1,5 +1,6 @@
 import { Check, Lock, LockOpen } from "lucide-react";
 import { fromSpParts, spParts } from "@/domain/dates";
+import { isWayOpen } from "@/domain/entry";
 import { headcount } from "@/domain/events";
 import { newTier } from "@/domain/tier-draft";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -29,7 +30,8 @@ const openOptions = [
 export function ParticipationTab({ form, isTemplate }: EventTabProps) {
   const { event, main, patch } = form;
   const { tiers } = form.draft;
-  const { settings, entrySetup } = useApp();
+  const app = useApp();
+  const { settings } = app;
   const newcomer = useNewcomerWords();
   const deadline = event.deadline ? spParts(event.deadline) : null;
   const confirmed = isTemplate ? 0 : headcount(event);
@@ -143,10 +145,10 @@ export function ParticipationTab({ form, isTemplate }: EventTabProps) {
           onChange={(confirmationsOpen) => patch({ confirmationsOpen })}
         />
       </div>
-      {settings.modules.welcome && (
+      {isWayOpen(app, "welcome") && (
         <SwitchRow
           title={`Recebe ${newcomer.many}`}
-          help={`Aparece na página pública de ${entrySetup.welcome.name}, com título, data e local.`}
+          help="Aparece na página pública de quem vem pela primeira vez, com título, data e local."
           checked={Boolean(event.welcome)}
           onChange={(welcome) => patch({ welcome })}
         />

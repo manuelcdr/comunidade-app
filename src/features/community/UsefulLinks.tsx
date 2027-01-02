@@ -1,22 +1,33 @@
 import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Check, Copy, ExternalLink, Plus } from "lucide-react";
 import { toast } from "sonner";
 import type { UsefulLink } from "@/domain/types";
+import { Button } from "@/components/ui/button";
 import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { ManageLink } from "@/features/groups/ProfileParts";
 import { PlaceFrame } from "@/features/places/PlaceFrame";
 import { PlaceGate } from "@/features/places/PlaceGate";
 import { PlaceSheet } from "@/features/shell/PlaceSheet";
-import { useApp } from "@/store/hooks";
+import { useApp, useRules } from "@/store/hooks";
 import { SymbolGlyph } from "@/symbols/SymbolGlyph";
 
 const row =
   "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border/80 bg-card px-4 py-3 text-left shadow-sm hover:ring-1 hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+const settings = "/comunidade/links/configurar";
+
+/** Gear for whoever takes care of the community. */
+function LinksGear() {
+  const allowed = useRules().mine.has("manage_community");
+  return allowed && <ManageLink label="Configurar links úteis" to={settings} />;
+}
+
 /** Addresses and keys the community wants at hand (site, photos, Pix…), over Comunidade. */
 export function LinksSheet({ open }: { open: boolean }) {
   return (
-    <PlaceSheet open={open} className="space-y-3">
-      <div className="pr-12">
+    <PlaceSheet open={open} action={<LinksGear />} className="space-y-3">
+      <div className="pr-24">
         <DrawerTitle className="font-display text-2xl font-semibold leading-tight">
           Links úteis
         </DrawerTitle>
@@ -31,7 +42,7 @@ export function LinksSheet({ open }: { open: boolean }) {
 export function LinksPage() {
   return (
     <PlaceGate place="links">
-      <PlaceFrame place="links" title="Links úteis">
+      <PlaceFrame place="links" title="Links úteis" action={<LinksGear />}>
         <div className="space-y-3 px-5 pt-3">
           <LinkList />
         </div>
@@ -52,6 +63,22 @@ function LinkList() {
       toast("Não foi possível copiar. Segure o texto para copiar.");
     }
   };
+  // Only whoever may add one gets here without any.
+  if (!links.length)
+    return (
+      <>
+        <p className="text-base text-muted-foreground">
+          Site, fotos, chave Pix: o que a comunidade precisa ter à mão. As outras pessoas veem esta
+          tela quando houver um link.
+        </p>
+        <Button asChild className="h-11 w-full rounded-xl font-bold">
+          <Link to={settings} state={{ grewFrom: "place" }}>
+            <Plus aria-hidden className="h-4 w-4" />
+            Adicionar o primeiro link
+          </Link>
+        </Button>
+      </>
+    );
   return (
     <>
       {links.map((link) => {

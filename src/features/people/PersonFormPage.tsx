@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { isGeneralAdmin } from "@/domain/access";
+import { hasNewcomers } from "@/domain/newcomers";
 import { dayOf } from "@/domain/dates";
 import { newId } from "@/domain/ids";
 import { findPerson, hasWhatsapp } from "@/domain/people";
@@ -55,7 +56,7 @@ function PersonForm({ existing, parent }: { existing: Person | undefined; parent
         phone: "",
         role: "",
         active: true,
-        newcomer: settings.modules.newcomers,
+        newcomer: hasNewcomers(settings.modules),
         privacy: { birthday: true, whatsapp: true },
       },
   );
@@ -153,7 +154,7 @@ function PersonForm({ existing, parent }: { existing: Person | undefined; parent
             />
           </label>
         )}
-        {manages && settings.modules.newcomers && (
+        {manages && hasNewcomers(settings.modules) && (
           <SwitchRow
             title={capitalize(newcomer.one)}
             help={`O nome só aparece para quem cuida de ${newcomer.many}.`}

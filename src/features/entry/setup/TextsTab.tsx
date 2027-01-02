@@ -1,7 +1,7 @@
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
+import type { SetupTabProps } from "@/features/entry/setup/WaySetupPage";
 
 /** What the public page says, from the opening to the goodbye. */
 export function TextsTab({ config, welcome, onChange }: SetupTabProps) {

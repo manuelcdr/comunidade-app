@@ -38,7 +38,7 @@ describe("menu de baixo", () => {
     expect(seenBy("cida", seed.settings)).toEqual({
       menu: ["events"],
       home: "events",
-      inCommunity: ["birthdays", "links", "welcome", "registration"],
+      inCommunity: ["birthdays", "links", "welcome"],
     });
   });
 
@@ -69,10 +69,14 @@ describe("menu de baixo", () => {
     expect(menuOf(community(["events", "birthdays"]))).toEqual(["events", "birthdays"]);
   });
 
-  test("sem nenhum link, a tela de links não aparece para ninguém", () => {
+  test("sem nenhum link, só quem administra encontra a tela, e fora do menu", () => {
     const s = { ...community(["links", "birthdays"]), links: [] };
-    expect(seenBy("cida", s).home).toBe("birthdays");
-    expect(seenBy("cida", s).inCommunity).not.toContain("links");
+    for (const viewer of ["cida", "anselmo"]) {
+      expect(seenBy(viewer, s).home).toBe("birthdays");
+      expect(seenBy(viewer, s).menu).not.toContain("links");
+    }
+    expect(seenBy("cida", s).inCommunity).toContain("links");
+    expect(seenBy("anselmo", s).inCommunity).not.toContain("links");
   });
 
   test("com tudo desligado, o app abre na Comunidade", () => {

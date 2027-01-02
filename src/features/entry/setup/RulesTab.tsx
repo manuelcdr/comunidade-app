@@ -1,13 +1,12 @@
-import { newcomerTerms, newcomerWords, talkTerms, talkWords } from "@/domain/terms";
-import type { TermChoice } from "@/domain/types";
+import { hasNewcomers } from "@/domain/newcomers";
+import { talkTerms, talkWords } from "@/domain/terms";
 import { fieldInput, fieldLabel } from "@/components/field-styles";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { Stepper } from "@/components/Stepper";
 import { SwitchRow } from "@/components/SwitchRow";
 import { TermField } from "@/components/TermField";
 import { Input } from "@/components/ui/input";
-import type { SetupTabProps } from "@/features/entry/setup/EntrySetupPage";
-import { useApp, useWords } from "@/store/hooks";
+import type { SetupTabProps } from "@/features/entry/setup/WaySetupPage";
+import { useApp, useNewcomerWords, useWords } from "@/store/hooks";
 
 const keepOptions = [
   { value: "0", label: "Sempre" },
@@ -15,41 +14,16 @@ const keepOptions = [
   { value: "90", label: "90 dias" },
 ];
 
-/** Words, steps and who sees what. */
-export function RulesTab({
-  config,
-  welcome,
-  onChange,
-  term,
-  onTerm,
-}: SetupTabProps & {
-  /** How whoever is arriving is called; belongs to the community, not to the module. */
-  term: TermChoice;
-  onTerm: (term: TermChoice) => void;
-}) {
+/** What happens before entering, how the person enters and who sees what. */
+export function RulesTab({ config, welcome, onChange }: SetupTabProps) {
   const w = useWords();
-  const { events } = useApp().settings.modules;
+  const { modules } = useApp().settings;
+  const newcomer = useNewcomerWords();
   const t = talkWords(welcome?.talkTerm ?? "conversa");
   return (
     <>
-      <label className={fieldLabel}>
-        Nome no app *
-        <Input
-          value={config.name}
-          maxLength={24}
-          onChange={(e) => onChange({ name: e.target.value })}
-          className={fieldInput}
-        />
-      </label>
       {welcome && (
         <>
-          <TermField
-            id="newcomer-term"
-            label="Como vocês chamam quem está chegando"
-            ready={newcomerTerms}
-            value={term}
-            onChange={onTerm}
-          />
           <section className="space-y-3">
             <h3 className="font-display text-lg font-semibold">Antes de participar</h3>
             <SwitchRow
@@ -79,7 +53,7 @@ export function RulesTab({
                 </label>
               </>
             )}
-            {events && (
+            {modules.events && (
               <SwitchRow
                 title={`Escolher ${w.o} primeir${w.o} ${w.one}`}
                 help={`A página mostra ${w.o}s ${w.many} marcad${w.o}s para receber quem chega.`}
@@ -88,55 +62,41 @@ export function RulesTab({
               />
             )}
           </section>
-          {events && (
+          {/* Without a talk, nobody leads it: the whole team decides. */}
+          {welcome.talk && (
             <div>
-              <span className={fieldLabel}>Quando deixa de ser {newcomerWords(term).one}</span>
+              <span className={fieldLabel}>Quem vê as respostas e anotações</span>
               <SegmentedControl
-                label="Quando deixa de ser recém-chegado"
+                label="Quem vê as respostas e anotações"
                 className="mt-1.5"
                 options={[
-                  { value: "auto", label: `Depois de ${w.many}` },
-                  { value: "manual", label: "À mão" },
+                  { value: "team", label: "Toda a equipe" },
+                  { value: "leader", label: "Só quem conduz" },
                 ]}
-                value={welcome.graduateAfter ? "auto" : "manual"}
-                onChange={(v) => onChange({ graduateAfter: v === "auto" ? 1 : 0 })}
+                value={welcome.answersFor}
+                onChange={(answersFor) =>
+                  onChange({ answersFor: answersFor === "leader" ? "leader" : "team" })
+                }
               />
-              {welcome.graduateAfter > 0 ? (
-                <div className="mt-2 flex items-center justify-between gap-3">
-                  <span className="text-sm">Quant{w.o}s, contando no dia seguinte</span>
-                  <Stepper
-                    label={`Quant${w.o}s ${w.many}`}
-                    value={welcome.graduateAfter}
-                    onChange={(graduateAfter) => onChange({ graduateAfter })}
-                  />
-                </div>
-              ) : (
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  Quem cadastra pessoas desmarca no cadastro.
-                </p>
-              )}
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                A administração geral sempre vê. A equipe é quem participa de um grupo com este
+                acesso.
+              </p>
             </div>
           )}
-          <div>
-            <span className={fieldLabel}>Quem vê as respostas e anotações</span>
-            <SegmentedControl
-              label="Quem vê as respostas e anotações"
-              className="mt-1.5"
-              options={[
-                { value: "team", label: "Toda a equipe" },
-                { value: "leader", label: "Só quem conduz" },
-              ]}
-              value={welcome.answersFor}
-              onChange={(answersFor) =>
-                onChange({ answersFor: answersFor === "leader" ? "leader" : "team" })
-              }
-            />
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              A administração geral sempre vê. A equipe é quem participa de um grupo com este
-              acesso.
-            </p>
-          </div>
         </>
+      )}
+      {hasNewcomers(modules) && (
+        <SwitchRow
+          title={`Entra como ${newcomer.one}`}
+          help={
+            config.newcomer
+              ? "A equipe acompanha e vê o nome separado nas listas."
+              : "Entra como quem já é da comunidade."
+          }
+          checked={config.newcomer}
+          onChange={(on) => onChange({ newcomer: on })}
+        />
       )}
       <div>
         <span className={fieldLabel}>Guardar respostas e anotações depois da decisão</span>

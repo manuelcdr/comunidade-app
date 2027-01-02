@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EntrySetupPage } from "@/features/entry/setup/EntrySetupPage";
-import { entryOf } from "@/features/entry/entry-paths";
+import { WaySetupPage } from "@/features/entry/setup/WaySetupPage";
+import { wayOf } from "@/features/entry/ways";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/comunidade/$entrada/configurar")({
+export const Route = createFileRoute("/comunidade/acolhimento/configurar/$entrada")({
   head: () =>
     pageHead({
       title: "Configurar a entrada · Comunidade Vila Serena",
@@ -15,5 +15,5 @@ export const Route = createFileRoute("/comunidade/$entrada/configurar")({
 
 function Page() {
   const { entrada } = Route.useParams();
-  return <EntrySetupPage key={entrada} kind={entryOf(entrada)} />;
+  return <WaySetupPage key={entrada} kind={wayOf(entrada)} />;
 }

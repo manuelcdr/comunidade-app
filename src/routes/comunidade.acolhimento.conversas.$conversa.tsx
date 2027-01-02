@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TalkPage } from "@/features/entry/team/TalkPage";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/comunidade/acolhida/conversas/$conversa")({
+export const Route = createFileRoute("/comunidade/acolhimento/conversas/$conversa")({
   head: () =>
     pageHead({
       title: "Conversa · Comunidade Vila Serena",

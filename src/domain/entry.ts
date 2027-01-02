@@ -1,6 +1,7 @@
 /** Requests of whoever wants to enter, and the talks offered to them. */
 import { acceptsMore, includePerson, seatsLeft } from "@/domain/events";
 import { newId } from "@/domain/ids";
+import { hasNewcomers } from "@/domain/newcomers";
 import { findPerson, initialsOf, phoneOwner } from "@/domain/people";
 import { DAY_MS } from "@/domain/dates";
 import { plain } from "@/domain/text";
@@ -61,6 +62,12 @@ export const welcomeIn = (
   config: WelcomeConfig,
 ): WelcomeConfig => ({ ...config, chooseEvent: config.chooseEvent && settings.modules.events });
 
+/** Whether the public page of this way in is in use. */
+export const isWayOpen = (
+  { settings, entrySetup }: Pick<CommunityData, "settings" | "entrySetup">,
+  kind: EntryKind,
+) => settings.modules.welcome && entrySetup[kind].on;
+
 /** Whether someone arriving finds everything that has to be chosen. */
 export function acceptsWelcome(data: Offer, config: WelcomeConfig, now: Date): boolean {
   if (config.chooseEvent) return welcomeEvents(data, config, now).length > 0;
@@ -98,14 +105,14 @@ export type RequestStage =
 
 export function requestStage(
   r: EntryRequest,
-  data: Pick<CommunityData, "people" | "talks" | "entrySetup">,
+  data: Pick<CommunityData, "people" | "talks" | "entrySetup" | "settings">,
   now: Date,
 ): RequestStage {
   if (r.status === "declined") return "declined";
   if (r.status === "accepted") {
     const person = findPerson(data.people, r.personId);
     if (!person?.active) return "left";
-    return person.newcomer ? "newcomer" : "member";
+    return person.newcomer && hasNewcomers(data.settings.modules) ? "newcomer" : "member";
   }
   if (r.kind === "registration") return "deciding";
   if (r.missedTalk) return "reschedule";
@@ -116,9 +123,23 @@ export function requestStage(
 
 export const isWaiting = (r: EntryRequest) => r.status === "waiting";
 
+/** The talks stay in view while someone still has one, even after that way in was closed. */
+export const usesTalks = ({
+  entrySetup: { welcome },
+  requests,
+}: Pick<CommunityData, "entrySetup" | "requests">) =>
+  welcome.talk && (welcome.on || requests.some((r) => isWaiting(r) && r.talkId !== undefined));
+
 /** Waiting for the team, not for the day of the talk. */
 export const needsAttention = (stage: RequestStage) =>
   stage === "deciding" || stage === "reschedule";
+
+/** How many requests wait for the team, by any way in. */
+export const waitingFor = (
+  data: Pick<CommunityData, "people" | "talks" | "entrySetup" | "settings" | "requests"> & {
+    now: Date;
+  },
+) => data.requests.filter((r) => needsAttention(requestStage(r, data, data.now))).length;
 
 /** Registered people this request may be about. Same telephone is certain; same name is a hint. */
 export function matchesOf(people: Person[], r: Pick<EntryRequest, "name" | "phone">) {
@@ -149,7 +170,7 @@ export const reschedule = (
   choice: Pick<EntryRequest, "eventId" | "talkId">,
 ) => patch(list, id, (r) => ({ ...r, ...choice, missedTalk: undefined }));
 
-/** The form chosen was the wrong one: the other team takes over, with what was already answered. */
+/** The form chosen was the wrong one: it goes on by the other way, with what was already answered. */
 export const moveTo = (list: EntryRequest[], id: string, kind: EntryKind) =>
   patch(list, id, (r) => ({ ...r, kind, talkId: undefined, missedTalk: undefined }));
 
@@ -173,19 +194,16 @@ export interface Acceptance {
  * Turns the request into a registration, on the list of the event that was chosen. Nobody enters in a
  * group this way: that is done afterwards, by whoever takes care of the group.
  */
-export function accept<T extends Pick<CommunityData, "people" | "events" | "requests">>(
-  data: T,
-  id: string,
-  choice: Acceptance,
-  by: string,
-  now: Date,
-) {
+export function accept<
+  T extends Pick<CommunityData, "people" | "events" | "requests" | "entrySetup" | "settings">,
+>(data: T, id: string, choice: Acceptance, by: string, now: Date) {
   const r = data.requests.find((x) => x.id === id);
   if (!r || r.status !== "waiting") return data;
   const existing = findPerson(data.people, choice.joinTo);
   // One registration per telephone, whatever the screen had in hand.
   const owner = phoneOwner(data.people, r.phone, existing?.personId);
   if (owner) return data;
+  const arrives = data.entrySetup[r.kind].newcomer && hasNewcomers(data.settings.modules);
   const person: Person = {
     ...(existing ?? {
       personId: newId("pessoa"),
@@ -193,7 +211,9 @@ export function accept<T extends Pick<CommunityData, "people" | "events" | "requ
       initials: initialsOf(r.name),
       role: "",
       privacy: { birthday: false, whatsapp: false },
-      ...(r.kind === "welcome" && { newcomer: true, newcomerSince: now, incomplete: true }),
+      ...(arrives && { newcomer: true, newcomerSince: now }),
+      // Nobody asked for the birthday and the photo yet.
+      incomplete: true,
     }),
     phone: r.phone,
     whatsapp: r.whatsapp,

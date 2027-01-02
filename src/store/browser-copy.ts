@@ -1,8 +1,8 @@
 /** The copy of the state kept in the browser. Goes away when there is a database. */
 import { DAY_MS, dayOf, daysBetween } from "@/domain/dates";
-import { roundMoney, tierOf } from "@/domain/money";
 import { COMMUNITY, type CommunityData, type CommunityEvent } from "@/domain/types";
 import { exampleIds } from "@/example";
+import { withEntries, withOneWelcome, withPayments } from "@/store/old-copies";
 import { freshState, type AppState } from "@/store/state";
 
 /** Change the number when an older copy can no longer be read: everyone restarts the example. */
@@ -64,55 +64,14 @@ function follow(data: Moving, days: number): Moving {
   };
 }
 
-/** Copies made before "Acolhida" and "Cadastro" receive their part of the example. */
-function withEntries(saved: Partial<AppState>, fresh: AppState): Partial<AppState> {
-  if (saved.requests) return saved;
-  const team = saved.groups?.["acolhimento"];
-  const known = new Set(saved.events?.map((e) => e.id));
-  return {
-    ...saved,
-    events: [...(saved.events ?? []), ...fresh.events.filter((e) => e.welcome && !known.has(e.id))],
-    ...(team?.accesses.includes("see_newcomers") && {
-      groups: {
-        ...saved.groups,
-        acolhimento: { ...team, accesses: [...team.accesses, "manage_welcome"] },
-      },
-    }),
-  };
-}
-
-/** Copies made when a payment was only a yes/no for each person and each guest. */
-function withPayments(events: CommunityEvent[]): CommunityEvent[] {
-  type OldLine = { tierId?: string; paid?: boolean };
-  const without = <T extends object>(line: T) => {
-    const { paid: _paid, ...rest } = line as T & OldLine;
-    return rest as T;
-  };
-  return events.map((e) => ({
-    ...e,
-    confirmations: e.confirmations.map((c) => {
-      const lines = [c, ...c.guests] as OldLine[];
-      if (!lines.some((line) => "paid" in line)) return c;
-      const amount = lines
-        .filter((line) => line.paid)
-        .reduce((sum, line) => sum + (tierOf(e, line.tierId)?.amount ?? 0), 0);
-      return {
-        ...without(c),
-        guests: c.guests.map(without),
-        ...(amount > 0 && { payment: { amount: roundMoney(amount) } }),
-      };
-    }),
-  }));
-}
-
 /** Null when the text is damaged or incomplete. Fields created later come from a fresh state. */
 export function deserialize(text: string, now: Date): AppState | null {
   try {
-    const copy = JSON.parse(text, unpack) as Partial<AppState>;
+    const fresh = freshState(now);
+    const copy = withOneWelcome(JSON.parse(text, unpack) as Partial<AppState>, fresh);
     if (!copy.people?.length || !copy.groups?.[COMMUNITY] || !copy.events || !copy.settings)
       return null;
     const today = dayOf(now);
-    const fresh = freshState(now);
     // What an older copy does not have is already relative to today.
     const old = follow(
       { talks: [], requests: [], ...copy } as Moving,

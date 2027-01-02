@@ -12,8 +12,11 @@ const question = (q: Pick<Question, "id" | "label"> & Partial<Question>): Questi
 });
 
 export const defaultEntrySetup: EntrySetup = {
+  name: "Acolhimento",
+  graduateAfter: 1,
   welcome: {
-    name: "Acolhida",
+    on: true,
+    newcomer: true,
     invite: "Quero conhecer",
     title: "Venha nos conhecer",
     intro:
@@ -59,11 +62,11 @@ export const defaultEntrySetup: EntrySetup = {
     talkTerm: "conversa",
     talkInfo: "Por vídeo, em grupo, cerca de 1 hora.",
     chooseEvent: true,
-    graduateAfter: 1,
     answersFor: "team",
   },
   registration: {
-    name: "Cadastro",
+    on: true,
+    newcomer: false,
     invite: "Já participo",
     title: "Entre no app",
     intro: "Para quem já participa da comunidade e ainda não está no app.",

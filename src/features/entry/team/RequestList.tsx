@@ -2,7 +2,7 @@ import { useState } from "react";
 import { needsAttention, requestStage, type RequestStage } from "@/domain/entry";
 import { digits } from "@/domain/people";
 import { capitalize, plain } from "@/domain/text";
-import type { EntryKind, EntryRequest } from "@/domain/types";
+import type { EntryRequest } from "@/domain/types";
 import { FilterChips } from "@/components/FilterChips";
 import { SearchField } from "@/components/SearchField";
 import { RequestRow } from "@/features/entry/team/RequestRow";
@@ -19,22 +19,15 @@ const inFilter: Record<Filter, RequestStage[] | null> = {
 };
 
 /** Every request ever made, including the ones of people who take part for years. */
-export function RequestList({
-  kind,
-  onOpen,
-}: {
-  kind: EntryKind;
-  onOpen: (request: EntryRequest) => void;
-}) {
+export function RequestList({ onOpen }: { onOpen: (request: EntryRequest) => void }) {
   const data = useApp();
   const newcomer = useNewcomerWords();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const term = plain(search);
   const number = digits(search);
-  const rows = data.requests
-    .filter((r) => r.kind === kind)
-    .map((r) => ({ r, stage: requestStage(r, data, data.now) }));
+  const rows = data.requests.map((r) => ({ r, stage: requestStage(r, data, data.now) }));
+  const mixed = new Set(data.requests.map((r) => r.kind)).size > 1;
   const list = rows
     .filter(
       ({ r, stage }) =>
@@ -49,7 +42,7 @@ export function RequestList({
     );
   const options: [Filter, string][] = [
     ["all", "Todos"],
-    ["waiting", kind === "welcome" ? "Em andamento" : "A aprovar"],
+    ["waiting", "Em andamento"],
     ["newcomer", capitalize(newcomer.many)],
     ["member", "Já participam"],
     ["declined", "Agora não"],
@@ -73,7 +66,7 @@ export function RequestList({
       />
       <div className="flex-1 px-3 pb-8">
         {list.map(({ r }) => (
-          <RequestRow key={r.id} request={r} onOpen={() => onOpen(r)} />
+          <RequestRow key={r.id} request={r} showWay={mixed} onOpen={() => onOpen(r)} />
         ))}
         {!list.length && (
           <p role="status" className="p-3 text-sm text-muted-foreground">

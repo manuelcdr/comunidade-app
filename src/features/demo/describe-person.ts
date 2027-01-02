@@ -1,4 +1,5 @@
 import { isGeneralAdmin } from "@/domain/access";
+import { hasNewcomers } from "@/domain/newcomers";
 import type { RuleContext } from "@/domain/permissions";
 import { newcomerWords } from "@/domain/terms";
 import { capitalize, listText } from "@/domain/text";
@@ -18,7 +19,7 @@ export function describePerson(ctx: RuleContext, person: Person, newcomerTerm: T
     teams.length && `Tem os acessos de ${listText(teams.map((g) => g.name))}`,
   ].filter(Boolean);
   if (parts.length) return parts.join(" · ");
-  return person.newcomer
+  return person.newcomer && hasNewcomers(ctx.modules)
     ? `${capitalize(newcomerWords(newcomerTerm).one)}, só participa`
     : "Só participa";
 }

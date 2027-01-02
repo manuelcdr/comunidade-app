@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RequestPage } from "@/features/entry/team/RequestPage";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/comunidade/$entrada/pedidos/$pedido")({
+export const Route = createFileRoute("/comunidade/acolhimento/pedidos/$pedido")({
   head: () =>
     pageHead({
       title: "Pedido · Comunidade Vila Serena",
